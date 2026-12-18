@@ -110,17 +110,24 @@ class PuzzleScoring {
   /// Prime pour un niveau terminé sans aucune erreur.
   static const perfectBonus = 200;
 
-  static int score({
+  /// Détail du score : utile pour l'afficher à la fin de la partie.
+  static ScoreBreakdown breakdown({
     required PuzzleLevel level,
     required int seconds,
     required int mistakes,
   }) {
     final base = level.pieces.length * pointsPerPiece;
     final timeBonus = (level.parSeconds - seconds).clamp(0, level.parSeconds) * bonusPerSecond;
-    final penalty = mistakes * penaltyPerMistake;
     final perfect = mistakes == 0 ? perfectBonus : 0;
-    return (base + timeBonus + perfect - penalty).clamp(0, 100000);
+    final penalty = mistakes * penaltyPerMistake;
+    return ScoreBreakdown(base: base, timeBonus: timeBonus, perfect: perfect, penalty: penalty);
   }
+
+  static int score({
+    required PuzzleLevel level,
+    required int seconds,
+    required int mistakes,
+  }) => breakdown(level: level, seconds: seconds, mistakes: mistakes).total;
 
   /// Étoiles de 1 à 3 selon la rapidité et les erreurs.
   static int stars({required PuzzleLevel level, required int seconds, required int mistakes}) {
@@ -131,4 +138,16 @@ class PuzzleScoring {
 
   /// Un meuble est bien placé si son centre est assez proche de son emplacement.
   static bool isSnapped(double distance, double tolerance) => distance <= tolerance;
+}
+
+/// Les différents éléments qui composent un score.
+class ScoreBreakdown {
+  final int base;
+  final int timeBonus;
+  final int perfect;
+  final int penalty;
+
+  const ScoreBreakdown({required this.base, required this.timeBonus, required this.perfect, required this.penalty});
+
+  int get total => (base + timeBonus + perfect - penalty).clamp(0, 100000);
 }

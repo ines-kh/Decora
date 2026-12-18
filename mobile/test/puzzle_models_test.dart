@@ -54,6 +54,17 @@ void main() {
     }
   });
 
+  test('le détail du score s\'additionne au score final', () {
+    for (final seconds in [0, 30, 500]) {
+      for (final mistakes in [0, 2, 9]) {
+        final b = PuzzleScoring.breakdown(level: level1, seconds: seconds, mistakes: mistakes);
+        expect(b.total, PuzzleScoring.score(level: level1, seconds: seconds, mistakes: mistakes));
+        expect(b.perfect, mistakes == 0 ? PuzzleScoring.perfectBonus : 0);
+        expect(b.penalty, mistakes * PuzzleScoring.penaltyPerMistake);
+      }
+    }
+  });
+
   test('aucun emplacement n\'en chevauche un autre dans un niveau', () {
     for (final level in kPuzzleLevels) {
       for (var i = 0; i < level.pieces.length; i++) {

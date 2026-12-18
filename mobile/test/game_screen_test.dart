@@ -31,7 +31,7 @@ class _Catalog implements CatalogRepository {
 
 Future<void> _open(WidgetTester tester) async {
   await initializeDateFormatting('fr_FR');
-  tester.view.physicalSize = const Size(900, 2000);
+  tester.view.physicalSize = const Size(900, 6000);
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
@@ -45,17 +45,55 @@ Future<void> _open(WidgetTester tester) async {
 }
 
 void main() {
-  testWidgets('affiche les niveaux, le record et le classement', (tester) async {
+  testWidgets('affiche les niveaux avec leurs étoiles, le record et le classement', (tester) async {
     await _open(tester);
     expect(find.text('La chambre'), findsOneWidget);
     expect(find.textContaining('record'), findsOneWidget);
+    expect(find.byIcon(Icons.star_rounded), findsWidgets);
     expect(find.text('Ines'), findsOneWidget);
     expect(find.text('Sami'), findsOneWidget);
   });
 
+  testWidgets('affiche le rang du joueur et sa progression', (tester) async {
+    await _open(tester);
+    expect(find.text('Décorateur'), findsOneWidget, reason: '640 points : rang Décorateur');
+    expect(find.textContaining('Designer'), findsOneWidget, reason: 'le prochain rang est annoncé');
+    expect(find.text('TON RANG'), findsOneWidget);
+  });
+
+  testWidgets('la collection 3D montre les trophées gagnés et verrouille les autres', (tester) async {
+    await _open(tester);
+    expect(find.text('Collection 3D'), findsOneWidget);
+    expect(find.text('1 / 10'), findsWidgets, reason: 'la lanterne est gagnée (niveau 1 terminé)');
+    expect(find.text('???'), findsWidgets);
+    expect(find.byIcon(Icons.lock_rounded), findsWidgets);
+  });
+
+  testWidgets('toucher un trophée verrouillé explique comment l\'obtenir', (tester) async {
+    await _open(tester);
+    await tester.tap(find.text('Termine le niveau 2').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Trophée 3D verrouillé'), findsOneWidget);
+    expect(find.text('Termine le niveau 2'), findsWidgets);
+  });
+
+  testWidgets('toucher un trophée gagné ouvre sa fiche', (tester) async {
+    await _open(tester);
+    await tester.tap(find.text('Lanterne rétro').first);
+    await tester.pumpAndSettle();
+    expect(find.text('Mon trophée'), findsOneWidget);
+    expect(find.text('Débloqué'), findsOneWidget);
+  });
+
+  testWidgets('les badges sont affichés', (tester) async {
+    await _open(tester);
+    expect(find.text('Badges'), findsOneWidget);
+    expect(find.text('Premiers pas'), findsOneWidget, reason: 'une partie jouée');
+  });
+
   testWidgets('le niveau 3 est verrouillé tant que le 2 n\'est pas réussi', (tester) async {
     await _open(tester);
-    expect(find.textContaining('Termine le niveau 2'), findsOneWidget);
+    expect(find.textContaining('Termine le niveau 2 pour le débloquer'), findsOneWidget);
   });
 
   testWidgets('ouvrir un niveau lance la partie sans erreur', (tester) async {
