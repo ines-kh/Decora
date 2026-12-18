@@ -24,8 +24,8 @@ class RoomFormScreen extends StatefulWidget {
 class _RoomFormScreenState extends State<RoomFormScreen> {
   final _formKey = GlobalKey<FormState>();
   late final _name = TextEditingController(text: widget.room?.name);
-  late final _width = TextEditingController(text: widget.room?.widthCm.toStringAsFixed(0));
-  late final _length = TextEditingController(text: widget.room?.lengthCm.toStringAsFixed(0));
+  late final _width = TextEditingController(text: _metersText(widget.room?.widthCm));
+  late final _length = TextEditingController(text: _metersText(widget.room?.lengthCm));
   late final _budget = TextEditingController(text: widget.room?.budget.toStringAsFixed(0));
   late RoomType _type = widget.room?.type ?? RoomType.chambre;
   late String _style = widget.room?.style ?? kRoomStyles.first;
@@ -44,6 +44,12 @@ class _RoomFormScreenState extends State<RoomFormScreen> {
 
   double _num(TextEditingController c) => double.parse(c.text.trim().replaceAll(',', '.'));
 
+  /// Les dimensions sont enregistrées en cm mais saisies en mètres.
+  static String? _metersText(double? cm) {
+    if (cm == null) return null;
+    return (cm / 100).toStringAsFixed(2).replaceAll(RegExp(r'\.?0+$'), '').replaceAll('.', ',');
+  }
+
   Future<void> _save() async {
     FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
@@ -52,8 +58,8 @@ class _RoomFormScreenState extends State<RoomFormScreen> {
       id: widget.room?.id ?? '',
       name: _name.text.trim(),
       type: _type,
-      widthCm: _num(_width),
-      lengthCm: _num(_length),
+      widthCm: _num(_width) * 100,
+      lengthCm: _num(_length) * 100,
       budget: _num(_budget),
       style: _style,
       photoUrl: widget.room?.photoUrl,
@@ -105,9 +111,10 @@ class _RoomFormScreenState extends State<RoomFormScreen> {
                   child: AppTextField(
                     controller: _width,
                     label: 'Largeur',
-                    suffixText: 'cm',
+                    suffixText: 'm',
+                    hint: 'ex. 4,5',
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    validator: (v) => Validators.positiveNumber(v, field: 'La largeur', max: 5000),
+                    validator: (v) => Validators.roomDimensionMeters(v, field: 'La largeur'),
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -115,9 +122,10 @@ class _RoomFormScreenState extends State<RoomFormScreen> {
                   child: AppTextField(
                     controller: _length,
                     label: 'Longueur',
-                    suffixText: 'cm',
+                    suffixText: 'm',
+                    hint: 'ex. 3,8',
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    validator: (v) => Validators.positiveNumber(v, field: 'La longueur', max: 5000),
+                    validator: (v) => Validators.roomDimensionMeters(v, field: 'La longueur'),
                   ),
                 ),
               ],
@@ -138,11 +146,13 @@ class _RoomFormScreenState extends State<RoomFormScreen> {
               spacing: 8,
               runSpacing: 8,
               children: kRoomStyles
-                  .map((s) => ChoiceChip(
-                        label: Text(s),
-                        selected: _style == s,
-                        onSelected: (_) => setState(() => _style = s),
-                      ))
+                  .map(
+                    (s) => ChoiceChip(
+                      label: Text(s),
+                      selected: _style == s,
+                      onSelected: (_) => setState(() => _style = s),
+                    ),
+                  )
                   .toList(),
             ),
             const SizedBox(height: 28),

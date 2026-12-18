@@ -113,7 +113,7 @@ class RoomsScreen extends StatelessWidget {
         closedColor: AppColors.primary,
         closedElevation: 6,
         openBuilder: (_, _) => ChangeNotifierProvider.value(value: vm, child: const RoomFormScreen()),
-        closedBuilder: (_, open) => InkWell(
+        closedBuilder: (_, open) => _Tappable(
           onTap: open,
           child: const Padding(
             padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
@@ -187,7 +187,7 @@ class _RoomCard extends StatelessWidget {
         value: vm,
         child: RoomDetailScreen(room: room),
       ),
-      closedBuilder: (_, open) => InkWell(
+      closedBuilder: (_, open) => _Tappable(
         onTap: open,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -233,4 +233,18 @@ class _RoomCard extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Zone cliquable avec effet d'encre. Le `Material` transparent est nécessaire pendant
+/// l'animation d'ouverture (OpenContainer), sinon Flutter signale « No Material widget found ».
+class _Tappable extends StatelessWidget {
+  final VoidCallback onTap;
+  final Widget child;
+  const _Tappable({required this.onTap, required this.child});
+
+  @override
+  Widget build(BuildContext context) => Material(
+    type: MaterialType.transparency,
+    child: InkWell(onTap: onTap, child: child),
+  );
 }

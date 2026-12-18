@@ -55,6 +55,22 @@ class Validators {
     return null;
   }
 
+  /// Dimension d'une pièce saisie en **mètres** (ex. 4,5). Évite de confondre avec des centimètres.
+  static String? roomDimensionMeters(String? value, {String field = 'La dimension'}) {
+    final text = value?.trim().replaceAll(',', '.') ?? '';
+    if (text.isEmpty) return '$field est obligatoire.';
+    final n = double.tryParse(text);
+    if (n == null) return '$field doit être un nombre (ex. 4,5).';
+    if (n < minRoomMeters) return '$field doit faire au moins ${_m(minRoomMeters)} m (écris-la en mètres, ex. 4,5).';
+    if (n > maxRoomMeters) return '$field est trop grande (max ${_m(maxRoomMeters)} m). Écris-la en mètres, ex. 4,5.';
+    return null;
+  }
+
+  static const double minRoomMeters = 0.5;
+  static const double maxRoomMeters = 50;
+
+  static String _m(double n) => n.toString().replaceAll('.', ',').replaceAll(RegExp(r',0$'), '');
+
   /// Force du mot de passe entre 0 et 1 (pour l'indicateur visuel).
   static double passwordStrength(String value) {
     var score = 0.0;

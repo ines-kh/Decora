@@ -13,6 +13,7 @@ class AppTextField extends StatefulWidget {
   final ValueChanged<String>? onSubmitted;
   final int maxLines;
   final String? suffixText;
+  final String? hint;
   final bool enabled;
 
   const AppTextField({
@@ -28,6 +29,7 @@ class AppTextField extends StatefulWidget {
     this.onSubmitted,
     this.maxLines = 1,
     this.suffixText,
+    this.hint,
     this.enabled = true,
   });
 
@@ -55,6 +57,7 @@ class _AppTextFieldState extends State<AppTextField> {
         labelText: widget.label,
         prefixIcon: widget.icon != null ? Icon(widget.icon) : null,
         suffixText: widget.suffixText,
+        hintText: widget.hint,
         suffixIcon: widget.isPassword
             ? IconButton(
                 tooltip: _obscure ? 'Afficher' : 'Masquer',
