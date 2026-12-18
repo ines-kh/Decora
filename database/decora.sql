@@ -119,7 +119,21 @@ INSERT INTO furniture_catalog
   (5, 'Appareil photo vintage', 'Objet de décoration rétro pour étagère.', 60, 30, 20, 35, 'Classique',
       CONCAT(@g, '/AntiqueCamera/screenshot/screenshot.jpg'), CONCAT(@g, '/AntiqueCamera/glTF-Binary/AntiqueCamera.glb')),
   (5, 'Renard décoratif (animé)', 'Figurine de renard avec animations (marche, course).', 45, 15, 40, 25, 'Bohème',
-      CONCAT(@g, '/Fox/screenshot/screenshot.jpg'), CONCAT(@g, '/Fox/glTF-Binary/Fox.glb'));
+      CONCAT(@g, '/Fox/screenshot/screenshot.jpg'), CONCAT(@g, '/Fox/glTF-Binary/Fox.glb'),
+  (5, 'Vase de fleurs en verre', 'Vase en verre soufflé avec bouquet de fleurs fraîches, parfait pour une table ou une console.', 59, 18, 18, 38, 'Moderne',
+      CONCAT(@g, '/GlassVaseFlowers/screenshot/screenshot.jpg'), CONCAT(@g, '/GlassVaseFlowers/glTF-Binary/GlassVaseFlowers.glb')),
+  (5, 'Photophore en verre', 'Photophore en verre pour bougie, crée une ambiance chaleureuse en soirée.', 39, 15, 15, 28, 'Scandinave',
+      CONCAT(@g, '/GlassHurricaneCandleHolder/screenshot/screenshot.jpg'), CONCAT(@g, '/GlassHurricaneCandleHolder/glTF-Binary/GlassHurricaneCandleHolder.glb')),
+  (3, 'Lampe d''atelier', 'Lampe suspendue style industriel avec abat-jour en métal brossé.', 129, 40, 40, 35, 'Industriel',
+      CONCAT(@g, '/AnisotropyBarnLamp/screenshot/screenshot.jpg'), CONCAT(@g, '/AnisotropyBarnLamp/glTF-Binary/AnisotropyBarnLamp.glb')),
+  (1, 'Pouf en soie', 'Pouf moelleux recouvert d''un tissu soyeux, siège d''appoint ou repose-pieds.', 95, 55, 55, 40, 'Glamour',
+      CONCAT(@g, '/SpecularSilkPouf/screenshot/screenshot.jpg'), CONCAT(@g, '/SpecularSilkPouf/glTF-Binary/SpecularSilkPouf.glb')),
+  (4, 'Panier en osier', 'Panier tressé en osier verni pour ranger plaids, jouets ou magazines.', 69, 45, 45, 40, 'Bohème',
+      CONCAT(@g, '/ClearcoatWicker/screenshot/screenshot.jpg'), CONCAT(@g, '/ClearcoatWicker/glTF-Binary/ClearcoatWicker.glb')),
+  (5, 'Plante décorative', 'Plante d''intérieur en pot, apporte de la fraîcheur à un coin salon ou bureau.', 79, 35, 35, 70, 'Naturel',
+      CONCAT(@g, '/DiffuseTransmissionPlant/screenshot/screenshot.jpg'), CONCAT(@g, '/DiffuseTransmissionPlant/glTF-Binary/DiffuseTransmissionPlant.glb')),
+  (5, 'Plat irisé aux olives', 'Plat décoratif irisé servi avec des olives, idéal pour une table basse.', 49, 30, 30, 8, 'Moderne',
+      CONCAT(@g, '/IridescentDishWithOlives/screenshot/screenshot.jpg'), CONCAT(@g, '/IridescentDishWithOlives/glTF-Binary/IridescentDishWithOlives.glb'));
 
 -- ---------------------------------------------------------
 --  Vue utile pour le classement du jeu
