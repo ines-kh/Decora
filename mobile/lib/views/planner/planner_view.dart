@@ -1,0 +1,337 @@
+import 'package:flutter/gestures.dart';
+import 'package:flutter/material.dart';
+
+import '../../core/theme/app_theme.dart';
+import '../../core/widgets/common_widgets.dart';
+import '../../planner/layout.dart';
+import '../../planner/plan_adapter.dart';
+import '../../planner/planner_controller.dart';
+import '../../planner/scene_painter.dart';
+
+/// La pièce en 3D (tourne à 360°) avec ses commandes : plateau, rotation, retrait.
+class PlannerView extends StatefulWidget {
+  final PlannerController controller;
+
+  /// Boutons supplémentaires affichés sous la scène (agencement automatique, idées de l'IA…).
+  final Widget? extraActions;
+
+  /// Texte d'aide affiché sur la scène.
+  final String hint;
+
+  /// Dessine la zone libre devant les portes (utile dans le jeu).
+  final bool showClearance;
+
+  const PlannerView({
+    super.key,
+    required this.controller,
+    this.extraActions,
+    this.hint = 'Glisse pour tourner à 360° · pince ou molette pour zoomer',
+    this.showClearance = false,
+  });
+
+  @override
+  State<PlannerView> createState() => _PlannerViewState();
+}
+
+class _PlannerViewState extends State<PlannerView> {
+  final _pointers = <int, Offset>{};
+  double _pinchDistance = 0;
+  bool _ignoreSingle = false;
+
+  PlannerController get c => widget.controller;
+
+  @override
+  void initState() {
+    super.initState();
+    c.addListener(_showNotice);
+  }
+
+  @override
+  void dispose() {
+    c.removeListener(_showNotice);
+    super.dispose();
+  }
+
+  void _showNotice() {
+    final message = c.notice;
+    if (message == null) return;
+    c.clearNotice();
+    if (mounted) showAppSnack(context, message, error: true);
+  }
+
+  double _distance() {
+    final pts = _pointers.values.toList();
+    return (pts[0] - pts[1]).distance;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Expanded(
+          child: Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xFF2A1A4A), Color(0xFF4A2D7A)],
+              ),
+            ),
+            child: LayoutBuilder(
+              builder: (context, box) {
+                final w = box.maxWidth, h = box.maxHeight;
+                return Stack(
+                  children: [
+                    Listener(
+                      behavior: HitTestBehavior.opaque,
+                      onPointerSignal: (e) {
+                        if (e is PointerScrollEvent) c.zoom(1 - e.scrollDelta.dy * 0.0012);
+                      },
+                      onPointerDown: (e) {
+                        _pointers[e.pointer] = e.localPosition;
+                        if (_pointers.length == 1) {
+                          _ignoreSingle = false;
+                          c.pointerDown(e.localPosition.dx, e.localPosition.dy, w, h);
+                        } else {
+                          c.pointerUp();
+                          _ignoreSingle = true;
+                          if (_pointers.length == 2) _pinchDistance = _distance();
+                        }
+                      },
+                      onPointerMove: (e) {
+                        if (!_pointers.containsKey(e.pointer)) return;
+                        _pointers[e.pointer] = e.localPosition;
+                        if (_pointers.length >= 2) {
+                          final d = _distance();
+                          if (_pinchDistance > 0) c.zoom(d / _pinchDistance);
+                          _pinchDistance = d;
+                        } else if (!_ignoreSingle) {
+                          c.pointerMove(e.localPosition.dx, e.localPosition.dy, e.delta.dx, e.delta.dy, w, h);
+                        }
+                      },
+                      onPointerUp: _release,
+                      onPointerCancel: _release,
+                      child: CustomPaint(
+                        size: Size(w, h),
+                        painter: RoomScenePainter(
+                          camera: c.camera,
+                          room: c.room,
+                          items: c.items,
+                          openings: c.openings,
+                          selectedId: c.selectedId,
+                          showClearance: widget.showClearance,
+                          repaint: c,
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      left: 12,
+                      right: 12,
+                      bottom: 10,
+                      child: IgnorePointer(
+                        child: Text(
+                          widget.hint,
+                          textAlign: TextAlign.center,
+                          style: const TextStyle(color: Colors.white70, fontSize: 11.5),
+                        ),
+                      ),
+                    ),
+                    Positioned(
+                      right: 10,
+                      top: 10,
+                      child: Column(
+                        children: [
+                          _RoundButton(icon: Icons.add, tooltip: 'Zoom avant', onTap: () => c.zoom(1.2)),
+                          const SizedBox(height: 8),
+                          _RoundButton(icon: Icons.remove, tooltip: 'Zoom arrière', onTap: () => c.zoom(1 / 1.2)),
+                          const SizedBox(height: 8),
+                          _RoundButton(icon: Icons.center_focus_strong, tooltip: 'Recentrer', onTap: c.resetCamera),
+                        ],
+                      ),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ),
+        ),
+        ListenableBuilder(
+          listenable: c,
+          builder: (context, _) => _BottomPanel(controller: c, extraActions: widget.extraActions),
+        ),
+      ],
+    );
+  }
+
+  void _release(PointerEvent e) {
+    _pointers.remove(e.pointer);
+    if (_pointers.isEmpty) {
+      c.pointerUp();
+      _ignoreSingle = false;
+      _pinchDistance = 0;
+    }
+  }
+}
+
+class _RoundButton extends StatelessWidget {
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+  const _RoundButton({required this.icon, required this.tooltip, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) => IconButton.filled(
+    tooltip: tooltip,
+    onPressed: onTap,
+    icon: Icon(icon, size: 20),
+    style: IconButton.styleFrom(backgroundColor: Colors.white.withValues(alpha: 0.9), foregroundColor: AppColors.night),
+  );
+}
+
+class _BottomPanel extends StatelessWidget {
+  final PlannerController controller;
+  final Widget? extraActions;
+  const _BottomPanel({required this.controller, required this.extraActions});
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = controller.selected;
+    final tray = controller.unplaced;
+    return Material(
+      color: AppColors.background,
+      elevation: 8,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(14, 10, 14, 10),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (selected != null && selected.isPlaced) _SelectionBar(controller: controller, item: selected),
+              if (tray.isNotEmpty) ...[
+                Padding(
+                  padding: const EdgeInsets.only(top: 4, bottom: 6),
+                  child: Text(
+                    'À placer dans la pièce (${tray.length})',
+                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
+                  ),
+                ),
+                SizedBox(
+                  height: 42,
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    children: [
+                      for (final item in tray)
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8),
+                          child: ActionChip(
+                            avatar: Text(categoryEmoji[item.category] ?? '📦'),
+                            label: Text(item.name),
+                            onPressed: () => controller.place(item.id),
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ] else if (controller.items.isEmpty)
+                const Padding(
+                  padding: EdgeInsets.symmetric(vertical: 6),
+                  child: Text(
+                    'Ajoute des meubles à la pièce pour les placer en 3D.',
+                    style: TextStyle(color: Colors.black54),
+                  ),
+                ),
+              if (extraActions != null) Padding(padding: const EdgeInsets.only(top: 8), child: extraActions),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SelectionBar extends StatelessWidget {
+  final PlannerController controller;
+  final PlanItem item;
+  const _SelectionBar({required this.controller, required this.item});
+
+  @override
+  Widget build(BuildContext context) {
+    final p = item.placement!;
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsets.fromLTRB(12, 8, 6, 8),
+      decoration: BoxDecoration(
+        color: AppColors.primary.withValues(alpha: 0.09),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.primary.withValues(alpha: 0.4)),
+      ),
+      child: Row(
+        children: [
+          Text(categoryEmoji[item.category] ?? '📦', style: const TextStyle(fontSize: 22)),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  item.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w800),
+                ),
+                Text(
+                  '${item.width.round()} × ${item.depth.round()} cm · ${p.rotationDeg.round()}°',
+                  style: const TextStyle(fontSize: 11.5, color: Colors.black54),
+                ),
+              ],
+            ),
+          ),
+          _Tool(
+            icon: Icons.rotate_90_degrees_ccw,
+            tooltip: 'Tourner de 90° à gauche',
+            onTap: () => controller.rotateSelected(-90),
+          ),
+          _Tool(
+            icon: Icons.rotate_left,
+            tooltip: 'Tourner de 15° à gauche',
+            onTap: () => controller.rotateSelected(-15),
+          ),
+          _Tool(
+            icon: Icons.rotate_right,
+            tooltip: 'Tourner de 15° à droite',
+            onTap: () => controller.rotateSelected(15),
+          ),
+          _Tool(
+            icon: Icons.rotate_90_degrees_cw,
+            tooltip: 'Tourner de 90° à droite',
+            onTap: () => controller.rotateSelected(90),
+          ),
+          _Tool(
+            icon: Icons.delete_outline,
+            tooltip: 'Retirer de la pièce',
+            color: AppColors.error,
+            onTap: controller.removeSelected,
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _Tool extends StatelessWidget {
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback onTap;
+  final Color? color;
+  const _Tool({required this.icon, required this.tooltip, required this.onTap, this.color});
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: tooltip,
+    onPressed: onTap,
+    icon: Icon(icon, color: color ?? AppColors.primary, size: 22),
+    visualDensity: VisualDensity.compact,
+  );
+}

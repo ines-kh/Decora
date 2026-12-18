@@ -16,6 +16,7 @@ import '../../repositories/interfaces/room_repository.dart';
 import '../../services/cloudinary_service.dart';
 import '../../viewmodels/room_detail_viewmodel.dart';
 import '../../viewmodels/rooms_viewmodel.dart';
+import '../planner/planner_screen.dart';
 import 'item_form_screen.dart';
 import 'room_form_screen.dart';
 
@@ -134,6 +135,21 @@ class _RoomDetailView extends StatelessWidget {
           ),
           SliverToBoxAdapter(
             child: _BudgetCard(vm: vm, room: room),
+          ),
+          SliverToBoxAdapter(
+            child: _PlannerBanner(
+              placed: vm.items.where((i) => i.isPlaced).length,
+              total: vm.items.length,
+              onTap: () => Navigator.push(
+                context,
+                fadeThroughRoute(
+                  ChangeNotifierProvider.value(
+                    value: vm,
+                    child: PlannerScreen(room: room),
+                  ),
+                ),
+              ),
+            ),
           ),
           SliverToBoxAdapter(
             child: SingleChildScrollView(
@@ -453,6 +469,72 @@ class _ItemTile extends StatelessWidget {
                     onPressed: () => vm.toggleBought(item),
                   ),
               ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Bandeau qui ouvre la pièce en 3D.
+class _PlannerBanner extends StatelessWidget {
+  final int placed;
+  final int total;
+  final VoidCallback onTap;
+  const _PlannerBanner({required this.placed, required this.total, required this.onTap});
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: AppGradients.deep,
+          borderRadius: BorderRadius.circular(22),
+          boxShadow: [
+            BoxShadow(color: AppColors.violet.withValues(alpha: 0.35), blurRadius: 14, offset: const Offset(0, 7)),
+          ],
+        ),
+        child: Material(
+          color: Colors.transparent,
+          child: InkWell(
+            borderRadius: BorderRadius.circular(22),
+            onTap: onTap,
+            child: Padding(
+              padding: const EdgeInsets.all(16),
+              child: Row(
+                children: [
+                  Container(
+                    width: 48,
+                    height: 48,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.16),
+                      borderRadius: BorderRadius.circular(15),
+                    ),
+                    child: const Icon(Icons.view_in_ar_rounded, color: Colors.white, size: 26),
+                  ),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Text(
+                          'Voir ma pièce en 3D',
+                          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 16),
+                        ),
+                        Text(
+                          total == 0
+                              ? 'Ajoute des meubles pour les placer'
+                              : '$placed / $total meubles placés · rotation à 360°',
+                          style: const TextStyle(color: Colors.white70, fontSize: 12),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const Icon(Icons.chevron_right_rounded, color: Colors.white),
+                ],
+              ),
             ),
           ),
         ),

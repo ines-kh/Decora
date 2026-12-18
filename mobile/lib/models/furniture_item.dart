@@ -41,6 +41,11 @@ class FurnitureItem {
   final String? photoUrl;
   final int? catalogId; // lien optionnel vers le catalogue MySQL
   final String? model3dUrl;
+
+  /// Place dans le plan 3D de la pièce (centre au sol en cm et rotation en degrés), null si pas encore posé.
+  final double? posX;
+  final double? posZ;
+  final double? rotationDeg;
   final DateTime createdAt;
 
   const FurnitureItem({
@@ -57,26 +62,34 @@ class FurnitureItem {
     this.photoUrl,
     this.catalogId,
     this.model3dUrl,
+    this.posX,
+    this.posZ,
+    this.rotationDeg,
     required this.createdAt,
   });
+
+  bool get isPlaced => posX != null && posZ != null;
 
   String get dimensionsLabel =>
       '${widthCm.toStringAsFixed(0)} × ${depthCm.toStringAsFixed(0)} × ${heightCm.toStringAsFixed(0)} cm';
 
   Map<String, dynamic> toMap() => {
-        'name': name,
-        'category': category,
-        'price': price,
-        'widthCm': widthCm,
-        'depthCm': depthCm,
-        'heightCm': heightCm,
-        'color': color,
-        'status': status.name,
-        'photoUrl': photoUrl,
-        'catalogId': catalogId,
-        'model3dUrl': model3dUrl,
-        'createdAt': Timestamp.fromDate(createdAt),
-      };
+    'name': name,
+    'category': category,
+    'price': price,
+    'widthCm': widthCm,
+    'depthCm': depthCm,
+    'heightCm': heightCm,
+    'color': color,
+    'status': status.name,
+    'photoUrl': photoUrl,
+    'catalogId': catalogId,
+    'model3dUrl': model3dUrl,
+    'posX': posX,
+    'posZ': posZ,
+    'rotationDeg': rotationDeg,
+    'createdAt': Timestamp.fromDate(createdAt),
+  };
 
   factory FurnitureItem.fromFirestore(DocumentSnapshot<Map<String, dynamic>> doc, String roomId) {
     final d = doc.data() ?? {};
@@ -94,6 +107,9 @@ class FurnitureItem {
       photoUrl: d['photoUrl'] as String?,
       catalogId: (d['catalogId'] as num?)?.toInt(),
       model3dUrl: d['model3dUrl'] as String?,
+      posX: (d['posX'] as num?)?.toDouble(),
+      posZ: (d['posZ'] as num?)?.toDouble(),
+      rotationDeg: (d['rotationDeg'] as num?)?.toDouble(),
       createdAt: (d['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
     );
   }
@@ -108,6 +124,10 @@ class FurnitureItem {
     String? color,
     ItemStatus? status,
     String? photoUrl,
+    double? posX,
+    double? posZ,
+    double? rotationDeg,
+    bool clearPlacement = false,
   }) {
     return FurnitureItem(
       id: id,
@@ -123,6 +143,9 @@ class FurnitureItem {
       photoUrl: photoUrl ?? this.photoUrl,
       catalogId: catalogId,
       model3dUrl: model3dUrl,
+      posX: clearPlacement ? null : (posX ?? this.posX),
+      posZ: clearPlacement ? null : (posZ ?? this.posZ),
+      rotationDeg: clearPlacement ? null : (rotationDeg ?? this.rotationDeg),
       createdAt: createdAt,
     );
   }

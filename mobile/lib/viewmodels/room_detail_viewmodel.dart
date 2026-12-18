@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:cross_file/cross_file.dart';
 
+import '../core/errors/app_exception.dart';
 import '../models/furniture_item.dart';
 import '../models/room.dart';
 import '../repositories/interfaces/auth_repository.dart';
@@ -109,6 +110,19 @@ class RoomDetailViewModel extends BaseViewModel {
   Future<bool> toggleBought(FurnitureItem item) {
     final next = item.status == ItemStatus.bought ? ItemStatus.wishlist : ItemStatus.bought;
     return runBusy(() => _itemsRepo.updateItem(_uid, item.copyWith(status: next)));
+  }
+
+  /// Enregistre la place des meubles dans le plan 3D (sans afficher d'indicateur de chargement).
+  Future<bool> savePlacements(Iterable<FurnitureItem> changed) async {
+    try {
+      for (final item in changed) {
+        await _itemsRepo.updateItem(_uid, item);
+      }
+      return true;
+    } catch (e) {
+      setError(AppException.from(e).message);
+      return false;
+    }
   }
 
   Future<bool> deleteItem(String itemId) => runBusy(() => _itemsRepo.deleteItem(_uid, roomId, itemId));
