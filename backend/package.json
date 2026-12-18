@@ -1,7 +1,7 @@
 {
   "name": "decora-backend",
   "version": "1.0.0",
-  "description": "API REST de Decora (Express + MySQL + Firebase Admin + Gemini)",
+  "description": "API REST de Decora (Express + MySQL + Firebase Admin + Groq)",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js",

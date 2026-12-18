@@ -3,7 +3,7 @@ import { AppError } from './error.js';
 
 const ALLOWED = ['image/jpeg', 'image/png', 'image/webp', 'image/heic', 'application/pdf', 'text/plain'];
 
-/** Fichiers gardés en mémoire (envoyés ensuite à Gemini / Cloudinary). */
+/** Fichiers gardés en mémoire (envoyés ensuite à Groq / Cloudinary). */
 export const upload = multer({
   storage: multer.memoryStorage(),
   limits: { fileSize: 8 * 1024 * 1024 },
