@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/room.dart';
+import '../../core/di/locator.dart';
 import '../../planner/layout.dart';
+import '../../planner/layout_advisor.dart';
 import '../../planner/plan_adapter.dart';
 import '../../planner/planner_controller.dart';
 import '../../viewmodels/room_detail_viewmodel.dart';
@@ -28,6 +30,9 @@ class _PlannerScreenState extends State<PlannerScreen> {
       room: widget.room.toSpace(),
       items: vm.items.map((i) => i.toPlanItem()).toList(),
       onPersist: _persist,
+      advisor: locator<LayoutAdvisor>(),
+      style: widget.room.style,
+      type: widget.room.type.label,
     );
   }
 
@@ -67,7 +72,10 @@ class _PlannerScreenState extends State<PlannerScreen> {
           ),
         ],
       ),
-      body: PlannerView(controller: _controller),
+      body: PlannerView(
+        controller: _controller,
+        extraActions: PlannerHelpers(controller: _controller),
+      ),
     );
   }
 }

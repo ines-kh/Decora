@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
 
+import 'auto_layout.dart';
 import 'camera.dart';
+import 'layout_advisor.dart';
 import 'layout.dart';
 import 'openings.dart';
 import 'vec3.dart';
@@ -16,19 +18,35 @@ class PlannerController extends ChangeNotifier {
   /// Appelé quand des meubles ont changé de place (pour les enregistrer).
   final void Function(List<PlanItem> changed)? onPersist;
 
+  /// Source d'idées de l'IA (null = pas d'IA disponible) et informations sur la pièce qu'elle reçoit.
+  final LayoutAdvisor? advisor;
+  final String style;
+  final String type;
+
   List<PlanItem> _items;
   String? selectedId;
 
   /// Message à afficher à l'utilisateur (ex. « plus de place »), puis effacé.
   String? notice;
 
+  /// Idée en attente d'être appliquée (affichée à l'utilisateur) et état de la demande à l'IA.
+  LayoutSuggestion? suggestion;
+  bool aiBusy = false;
+
   bool _dragging = false;
   bool _moved = false;
   Vec3 _grab = const Vec3(0, 0, 0);
 
-  PlannerController({required this.room, required List<PlanItem> items, this.openings = const [], this.onPersist})
-    : _items = List.of(items),
-      camera = OrbitCamera.framing(room.width, room.length);
+  PlannerController({
+    required this.room,
+    required List<PlanItem> items,
+    this.openings = const [],
+    this.onPersist,
+    this.advisor,
+    this.style = '',
+    this.type = '',
+  }) : _items = List.of(items),
+       camera = OrbitCamera.framing(room.width, room.length);
 
   List<PlanItem> get items => List.unmodifiable(_items);
   List<PlanItem> get placed => _items.where((i) => i.isPlaced).toList();
@@ -168,14 +186,69 @@ class PlannerController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Applique une disposition complète (agencement automatique ou proposé par l'IA).
-  void applyLayout(Map<String, Placement> layout) {
+  /// Applique une disposition. Avec [replaceAll], les meubles absents de [layout] retournent dans le plateau.
+  void applyLayout(Map<String, Placement> layout, {bool replaceAll = false}) {
     final changed = <PlanItem>[];
     _items = [
       for (final i in _items)
-        if (layout.containsKey(i.id)) _applied(i, layout[i.id]!, changed) else i,
+        if (layout.containsKey(i.id))
+          _applied(i, layout[i.id]!, changed)
+        else if (replaceAll && i.isPlaced)
+          _applied(i, const Placement(0, 0), changed).withPlacement(null)
+        else
+          i,
     ];
-    if (changed.isNotEmpty) onPersist?.call(changed);
+    if (changed.isNotEmpty) onPersist?.call(changed.map((c) => _items.firstWhere((i) => i.id == c.id)).toList());
+    notifyListeners();
+  }
+
+  /// Agencement automatique (sans réseau) : réorganise tous les meubles comme un décorateur.
+  void autoArrange() {
+    if (_items.isEmpty) return;
+    final layout = AutoLayout.arrange(room, _items, openings: openings);
+    applyLayout(layout, replaceAll: true);
+    final left = _items.where((i) => !i.isPlaced).length;
+    notice = left == 0
+        ? 'Pièce aménagée : tout est à sa place.'
+        : '$left meuble${left > 1 ? 's' : ''} ne tien${left > 1 ? 'nent' : 't'} pas dans la pièce.';
+    notifyListeners();
+  }
+
+  /// Demande une idée d'agencement à l'IA. Si elle est indisponible, on propose l'agencement automatique.
+  Future<void> askAi() async {
+    if (_items.isEmpty || aiBusy) return;
+    aiBusy = true;
+    suggestion = null;
+    notifyListeners();
+    try {
+      final raw = await advisor!.suggest(room: room, style: style, type: type, items: _items, openings: openings);
+      final fitted = raw.fitted(room, _items);
+      suggestion = fitted.placements.isEmpty ? _fallback(raw.tips) : fitted;
+    } catch (_) {
+      suggestion = _fallback(const []);
+      notice = "L'IA est indisponible : voici l'agencement automatique à la place.";
+    } finally {
+      aiBusy = false;
+      notifyListeners();
+    }
+  }
+
+  LayoutSuggestion _fallback(List<String> tips) => LayoutSuggestion(
+    summary: 'Agencement automatique : gros meubles contre les murs, chaises face à la table, lampes dans les coins.',
+    tips: tips,
+    placements: AutoLayout.arrange(room, _items, openings: openings),
+  );
+
+  /// Applique l'idée affichée.
+  void acceptSuggestion() {
+    final s = suggestion;
+    if (s == null) return;
+    suggestion = null;
+    applyLayout(s.placements, replaceAll: true);
+  }
+
+  void dismissSuggestion() {
+    suggestion = null;
     notifyListeners();
   }
 

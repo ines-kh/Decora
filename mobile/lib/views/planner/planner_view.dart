@@ -335,3 +335,148 @@ class _Tool extends StatelessWidget {
     visualDensity: VisualDensity.compact,
   );
 }
+
+/// Boutons d'aide à l'aménagement : agencement automatique et idées de l'IA.
+class PlannerHelpers extends StatefulWidget {
+  final PlannerController controller;
+  const PlannerHelpers({super.key, required this.controller});
+
+  @override
+  State<PlannerHelpers> createState() => _PlannerHelpersState();
+}
+
+class _PlannerHelpersState extends State<PlannerHelpers> {
+  PlannerController get c => widget.controller;
+  bool _sheetOpen = false;
+
+  @override
+  void initState() {
+    super.initState();
+    c.addListener(_maybeShowSheet);
+  }
+
+  @override
+  void dispose() {
+    c.removeListener(_maybeShowSheet);
+    super.dispose();
+  }
+
+  void _maybeShowSheet() {
+    if (c.suggestion == null || _sheetOpen || !mounted) return;
+    _sheetOpen = true;
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => _SuggestionSheet(controller: c),
+    ).whenComplete(() {
+      _sheetOpen = false;
+      if (c.suggestion != null) c.dismissSuggestion();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: c,
+      builder: (context, _) {
+        final empty = c.items.isEmpty;
+        return Row(
+          children: [
+            Expanded(
+              child: OutlinedButton.icon(
+                onPressed: empty || c.aiBusy ? null : c.autoArrange,
+                icon: const Icon(Icons.auto_fix_high_rounded, size: 18),
+                label: const Text('Agencer pour moi'),
+              ),
+            ),
+            if (c.advisor != null) ...[
+              const SizedBox(width: 10),
+              Expanded(
+                child: FilledButton.icon(
+                  onPressed: empty || c.aiBusy ? null : c.askAi,
+                  icon: c.aiBusy
+                      ? const SizedBox(
+                          width: 16,
+                          height: 16,
+                          child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                        )
+                      : const Icon(Icons.auto_awesome_rounded, size: 18),
+                  label: Text(c.aiBusy ? 'Réflexion…' : 'Idées de l\'IA'),
+                ),
+              ),
+            ],
+          ],
+        );
+      },
+    );
+  }
+}
+
+class _SuggestionSheet extends StatelessWidget {
+  final PlannerController controller;
+  const _SuggestionSheet({required this.controller});
+
+  @override
+  Widget build(BuildContext context) {
+    final s = controller.suggestion!;
+    final names = {for (final i in controller.items) i.id: i.name};
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.75),
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
+          children: [
+            const Text('Idée d\'aménagement', style: TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+            if (s.summary.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 8), child: Text(s.summary)),
+            if (s.reasons.isNotEmpty) ...[
+              const SizedBox(height: 14),
+              const Text('Pourquoi ici ?', style: TextStyle(fontWeight: FontWeight.w800)),
+              for (final e in s.reasons.entries)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Text('• ${names[e.key] ?? ''} : ${e.value}', style: const TextStyle(fontSize: 13)),
+                ),
+            ],
+            if (s.tips.isNotEmpty) ...[
+              const SizedBox(height: 14),
+              const Text('Conseils', style: TextStyle(fontWeight: FontWeight.w800)),
+              for (final t in s.tips)
+                Padding(
+                  padding: const EdgeInsets.only(top: 6),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text('💡 '),
+                      Expanded(child: Text(t, style: const TextStyle(fontSize: 13))),
+                    ],
+                  ),
+                ),
+            ],
+            const SizedBox(height: 18),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('Ignorer')),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  flex: 2,
+                  child: FilledButton.icon(
+                    onPressed: () {
+                      controller.acceptSuggestion();
+                      Navigator.pop(context);
+                    },
+                    icon: const Icon(Icons.check_rounded),
+                    label: const Text('Appliquer dans la pièce'),
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

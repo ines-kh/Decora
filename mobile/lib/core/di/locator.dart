@@ -1,5 +1,6 @@
 import 'package:get_it/get_it.dart';
 
+import '../../planner/layout_advisor.dart';
 import '../../repositories/impl/api_ai_repository.dart';
 import '../../repositories/impl/api_catalog_repository.dart';
 import '../../repositories/impl/api_score_repository.dart';
@@ -33,6 +34,7 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<ApiClient>(
     () => ApiClient(tokenProvider: () => locator<AuthRepository>().getIdToken()),
   );
+  locator.registerLazySingleton<LayoutAdvisor>(() => ApiLayoutAdvisor(locator<ApiClient>()));
   locator.registerLazySingleton<AiRepository>(() => ApiAiRepository(locator<ApiClient>()));
   locator.registerLazySingleton<CatalogRepository>(() => ApiCatalogRepository(locator<ApiClient>()));
   locator.registerLazySingleton<ScoreRepository>(() => ApiScoreRepository(locator<ApiClient>()));

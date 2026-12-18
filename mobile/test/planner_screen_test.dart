@@ -4,6 +4,8 @@ import 'package:decora/models/app_user.dart';
 import 'package:decora/models/furniture_item.dart';
 import 'package:decora/models/room.dart';
 import 'package:decora/planner/layout.dart';
+import 'package:decora/planner/layout_advisor.dart';
+import 'package:decora/planner/openings.dart';
 import 'package:decora/planner/planner_controller.dart';
 import 'package:decora/repositories/interfaces/auth_repository.dart';
 import 'package:decora/repositories/interfaces/item_repository.dart';
@@ -52,6 +54,17 @@ class _Auth implements AuthRepository {
   AppUser? get currentUser => _user;
   @override
   dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
+}
+
+class _NoAi implements LayoutAdvisor {
+  @override
+  Future<LayoutSuggestion> suggest({
+    required RoomSpace room,
+    required String style,
+    required String type,
+    required List<PlanItem> items,
+    List<RoomOpening> openings = const [],
+  }) async => throw Exception('hors ligne');
 }
 
 class _Rooms implements RoomRepository {
@@ -144,6 +157,42 @@ void main() {
       expect(c.camera.distance, lessThan(distance));
     });
 
+    testWidgets('« Agencer pour moi » place les meubles et l\'IA propose une idée à appliquer', (tester) async {
+      tester.view.physicalSize = const Size(900, 1600);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final c = PlannerController(
+        room: const RoomSpace(400, 500),
+        items: [_plan('Grand lit', 'Lit', 160, 200), _plan('Armoire', 'Armoire', 100, 55)],
+        advisor: _NoAi(),
+      );
+      addTearDown(c.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: PlannerView(
+              controller: c,
+              extraActions: PlannerHelpers(controller: c),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Idées de l\'IA'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 400));
+      expect(find.text('Idée d\'aménagement'), findsOneWidget, reason: 'repli sur l\'agencement automatique');
+      await tester.tap(find.text('Appliquer dans la pièce'));
+      await tester.pumpAndSettle();
+      expect(c.placed, hasLength(2));
+      c.clearAll();
+      await tester.pump(const Duration(seconds: 10));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Agencer pour moi'));
+      await tester.pump();
+      expect(c.placed, hasLength(2));
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets('les boutons de rotation tournent le meuble choisi', (tester) async {
       final c = await open(tester, [_plan('Grand lit', 'Lit', 160, 200, const Placement(200, 250))]);
       c.select('Grand lit');
@@ -162,6 +211,7 @@ void main() {
       locator
         ..registerSingleton<RoomRepository>(_Rooms())
         ..registerSingleton<ItemRepository>(items)
+        ..registerSingleton<LayoutAdvisor>(_NoAi())
         ..registerSingleton<AuthRepository>(_Auth())
         ..registerSingleton<CloudinaryService>(CloudinaryService());
       await initializeDateFormatting('fr_FR');
