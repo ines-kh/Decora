@@ -1,0 +1,109 @@
+import 'dart:async';
+import 'dart:io';
+
+import '../models/furniture_item.dart';
+import '../models/room.dart';
+import '../repositories/interfaces/auth_repository.dart';
+import '../repositories/interfaces/item_repository.dart';
+import '../repositories/interfaces/room_repository.dart';
+import '../services/cloudinary_service.dart';
+import 'base_viewmodel.dart';
+
+/// Détail d'une pièce : la pièce et ses meubles en temps réel.
+class RoomDetailViewModel extends BaseViewModel {
+  final String roomId;
+  final RoomRepository _rooms;
+  final ItemRepository _itemsRepo;
+  final AuthRepository _auth;
+  final CloudinaryService _cloudinary;
+
+  StreamSubscription<Room?>? _roomSub;
+  StreamSubscription<List<FurnitureItem>>? _itemsSub;
+
+  Room? room;
+  List<FurnitureItem> items = [];
+  bool loadingItems = true;
+  bool roomDeleted = false;
+  ItemStatus? filter;
+
+  RoomDetailViewModel({
+    required this.roomId,
+    required RoomRepository rooms,
+    required ItemRepository items,
+    required AuthRepository auth,
+    required CloudinaryService cloudinary,
+    Room? initialRoom,
+  })  : _rooms = rooms,
+        _itemsRepo = items,
+        _auth = auth,
+        _cloudinary = cloudinary,
+        room = initialRoom {
+    _listen();
+  }
+
+  String get _uid => _auth.currentUser!.uid;
+
+  List<FurnitureItem> get visibleItems => filter == null ? items : items.where((i) => i.status == filter).toList();
+
+  /// Total de ce qui est acheté ou à acheter (le déjà possédé ne coûte rien).
+  double get plannedSpend =>
+      items.where((i) => i.status != ItemStatus.owned).fold(0, (sum, i) => sum + i.price);
+
+  double get budgetUsage => (room == null || room!.budget <= 0) ? 0 : plannedSpend / room!.budget;
+
+  bool get overBudget => budgetUsage > 1;
+
+  void setFilter(ItemStatus? value) {
+    filter = value;
+    safeNotify();
+  }
+
+  void _listen() {
+    _roomSub = _rooms.watchRoom(_uid, roomId).listen((r) {
+      if (r == null) {
+        roomDeleted = true;
+      } else {
+        room = r;
+      }
+      safeNotify();
+    });
+    _itemsSub = _itemsRepo.watchItems(_uid, roomId).listen(
+      (data) {
+        items = data;
+        loadingItems = false;
+        safeNotify();
+      },
+      onError: (Object _) {
+        loadingItems = false;
+        setError('Impossible de charger les meubles.');
+      },
+    );
+  }
+
+  Future<bool> saveItem({FurnitureItem? existing, required FurnitureItem draft, File? photo}) {
+    return runBusy(() async {
+      String? photoUrl = draft.photoUrl;
+      if (photo != null) photoUrl = await _cloudinary.uploadImage(photo, folder: 'decora/items');
+      final item = draft.copyWith(photoUrl: photoUrl);
+      if (existing == null) {
+        await _itemsRepo.addItem(_uid, item);
+      } else {
+        await _itemsRepo.updateItem(_uid, item);
+      }
+    });
+  }
+
+  Future<bool> toggleBought(FurnitureItem item) {
+    final next = item.status == ItemStatus.bought ? ItemStatus.wishlist : ItemStatus.bought;
+    return runBusy(() => _itemsRepo.updateItem(_uid, item.copyWith(status: next)));
+  }
+
+  Future<bool> deleteItem(String itemId) => runBusy(() => _itemsRepo.deleteItem(_uid, roomId, itemId));
+
+  @override
+  void dispose() {
+    _roomSub?.cancel();
+    _itemsSub?.cancel();
+    super.dispose();
+  }
+}

@@ -7,6 +7,7 @@ import '../../core/utils/validators.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../core/widgets/photo_picker.dart';
 import '../../viewmodels/profile_viewmodel.dart';
+import '../../viewmodels/rooms_viewmodel.dart';
 
 class ProfileScreen extends StatelessWidget {
   const ProfileScreen({super.key});
@@ -53,18 +54,16 @@ class ProfileScreen extends StatelessWidget {
   }
 
   Future<void> _logout(BuildContext context) async {
-    final ok = await confirmDialog(
-      context,
-      title: 'Se déconnecter ?',
-      message: 'Tu devras te reconnecter pour accéder à tes pièces.',
-      confirmLabel: 'Déconnexion',
-    );
+    final ok = await confirmDialog(context,
+        title: 'Se déconnecter ?', message: 'Tu devras te reconnecter pour accéder à tes pièces.',
+        confirmLabel: 'Déconnexion');
     if (ok && context.mounted) await context.read<ProfileViewModel>().signOut();
   }
 
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<ProfileViewModel>();
+    final rooms = context.watch<RoomsViewModel>();
     final user = vm.user;
     if (user == null) return const Center(child: CircularProgressIndicator());
 
@@ -105,24 +104,28 @@ class ProfileScreen extends StatelessWidget {
           ).animate().scale(curve: Curves.easeOutBack, duration: 500.ms),
           const SizedBox(height: 16),
           Center(
-            child: Text(
-              user.displayName.isEmpty ? 'Sans nom' : user.displayName,
-              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
-            ),
+            child: Text(user.displayName.isEmpty ? 'Sans nom' : user.displayName,
+                style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
           ),
-          Center(
-            child: Text(user.email, style: TextStyle(color: Colors.grey.shade600)),
-          ),
+          Center(child: Text(user.email, style: TextStyle(color: Colors.grey.shade600))),
           const SizedBox(height: 8),
           Center(
             child: Chip(
-              avatar: Icon(
-                user.isGoogleAccount ? Icons.g_mobiledata : Icons.verified_outlined,
-                color: AppColors.success,
-                size: 20,
-              ),
+              avatar: Icon(user.isGoogleAccount ? Icons.g_mobiledata : Icons.verified_outlined,
+                  color: AppColors.success, size: 20),
               label: Text(user.isGoogleAccount ? 'Compte Google' : 'Email vérifié'),
             ),
+          ),
+          const SizedBox(height: 20),
+          Row(
+            children: [
+              Expanded(child: _StatTile(label: 'Pièces', value: '${rooms.rooms.length}', icon: Icons.meeting_room)),
+              const SizedBox(width: 12),
+              Expanded(
+                child: _StatTile(
+                    label: 'Budget total', value: rooms.totalBudget.toStringAsFixed(0), icon: Icons.savings_outlined),
+              ),
+            ],
           ),
           const SizedBox(height: 20),
           Card(
@@ -151,6 +154,30 @@ class ProfileScreen extends StatelessWidget {
             ),
           ),
         ],
+      ),
+    );
+  }
+}
+
+class _StatTile extends StatelessWidget {
+  final String label;
+  final String value;
+  final IconData icon;
+  const _StatTile({required this.label, required this.value, required this.icon});
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          children: [
+            Icon(icon, color: AppColors.primary),
+            const SizedBox(height: 6),
+            Text(value, style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700)),
+            Text(label, style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
+          ],
+        ),
       ),
     );
   }

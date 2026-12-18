@@ -1,0 +1,222 @@
+import 'package:animations/animations.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
+import 'package:intl/intl.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/theme/app_theme.dart';
+import '../../core/widgets/common_widgets.dart';
+import '../../models/room.dart';
+import '../../viewmodels/profile_viewmodel.dart';
+import '../../viewmodels/rooms_viewmodel.dart';
+import 'room_detail_screen.dart';
+import 'room_form_screen.dart';
+
+final _money = NumberFormat.currency(locale: 'fr_FR', symbol: 'DT', decimalDigits: 0);
+
+class RoomsScreen extends StatelessWidget {
+  const RoomsScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final vm = context.watch<RoomsViewModel>();
+    final user = context.watch<ProfileViewModel>().user;
+    final firstName = (user?.displayName ?? '').split(' ').first;
+
+    return Scaffold(
+      body: SafeArea(
+        child: CustomScrollView(
+          slivers: [
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text('Bonjour ${firstName.isEmpty ? '' : firstName} 👋',
+                              style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
+                          Text('Tes espaces à aménager', style: TextStyle(color: Colors.grey.shade600)),
+                        ],
+                      ),
+                    ),
+                    UserAvatar(photoUrl: user?.photoUrl, initials: user?.initials ?? '?', radius: 24),
+                  ],
+                ),
+              ),
+            ),
+            SliverToBoxAdapter(child: _SummaryCard(vm: vm)),
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+                child: TextField(
+                  onChanged: vm.search,
+                  decoration: const InputDecoration(
+                    hintText: 'Rechercher une pièce…',
+                    prefixIcon: Icon(Icons.search),
+                  ),
+                ),
+              ),
+            ),
+            if (vm.isFirstLoad)
+              SliverPadding(
+                padding: const EdgeInsets.all(20),
+                sliver: SliverGrid.count(
+                  crossAxisCount: 2,
+                  mainAxisSpacing: 14,
+                  crossAxisSpacing: 14,
+                  childAspectRatio: 0.82,
+                  children: List.generate(4, (_) => const ShimmerBox(radius: 18)),
+                ),
+              )
+            else if (vm.errorMessage != null && vm.rooms.isEmpty)
+              SliverFillRemaining(
+                hasScrollBody: false,
+                child: EmptyState(icon: Icons.cloud_off_rounded, title: 'Oups', message: vm.errorMessage!),
+              )
+            else if (vm.rooms.isEmpty)
+              const SliverFillRemaining(
+                hasScrollBody: false,
+                child: EmptyState(
+                  icon: Icons.add_home_outlined,
+                  title: 'Aucune pièce',
+                  message: 'Appuie sur « Nouvelle pièce » pour créer ta première pièce.',
+                ),
+              )
+            else
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 8, 20, 100),
+                sliver: SliverGrid.builder(
+                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                    crossAxisCount: 2,
+                    mainAxisSpacing: 14,
+                    crossAxisSpacing: 14,
+                    childAspectRatio: 0.82,
+                  ),
+                  itemCount: vm.rooms.length,
+                  itemBuilder: (context, i) => _RoomCard(room: vm.rooms[i])
+                      .animate()
+                      .fadeIn(delay: (60 * i).ms, duration: 350.ms)
+                      .slideY(begin: 0.15),
+                ),
+              ),
+          ],
+        ),
+      ),
+      floatingActionButton: OpenContainer(
+        transitionDuration: const Duration(milliseconds: 500),
+        closedShape: const StadiumBorder(),
+        closedColor: AppColors.primary,
+        closedElevation: 6,
+        openBuilder: (_, _) => ChangeNotifierProvider.value(value: vm, child: const RoomFormScreen()),
+        closedBuilder: (_, open) => InkWell(
+          onTap: open,
+          child: const Padding(
+            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.add, color: Colors.white),
+                SizedBox(width: 8),
+                Text('Nouvelle pièce', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _SummaryCard extends StatelessWidget {
+  final RoomsViewModel vm;
+  const _SummaryCard({required this.vm});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(20, 8, 20, 8),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(colors: [AppColors.primary, Color(0xFFD9967C)]),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: _stat('Pièces', '${vm.rooms.length}'),
+          ),
+          Container(width: 1, height: 36, color: Colors.white38),
+          Expanded(
+            child: _stat('Budget total', _money.format(vm.totalBudget)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _stat(String label, String value) => Column(
+        children: [
+          Text(value, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700)),
+          Text(label, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+        ],
+      );
+}
+
+class _RoomCard extends StatelessWidget {
+  final Room room;
+  const _RoomCard({required this.room});
+
+  @override
+  Widget build(BuildContext context) {
+    final vm = context.read<RoomsViewModel>();
+    return OpenContainer(
+      transitionDuration: const Duration(milliseconds: 500),
+      closedElevation: 0,
+      closedShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      openBuilder: (_, _) => ChangeNotifierProvider.value(value: vm, child: RoomDetailScreen(room: room)),
+      closedBuilder: (_, open) => InkWell(
+        onTap: open,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Expanded(
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  NetImage(room.photoUrl, fallbackIcon: Icons.chair_outlined),
+                  Positioned(
+                    top: 8,
+                    left: 8,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+                      child: Text('${room.type.emoji} ${room.type.label}', style: const TextStyle(fontSize: 11)),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(room.name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
+                  const SizedBox(height: 2),
+                  Text('${room.areaM2.toStringAsFixed(1)} m² · ${_money.format(room.budget)}',
+                      style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

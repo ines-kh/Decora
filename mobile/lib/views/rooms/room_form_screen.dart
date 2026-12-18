@@ -1,0 +1,160 @@
+import 'dart:io';
+
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../core/utils/validators.dart';
+import '../../core/widgets/app_text_field.dart';
+import '../../core/widgets/common_widgets.dart';
+import '../../core/widgets/photo_picker.dart';
+import '../../models/room.dart';
+import '../../viewmodels/rooms_viewmodel.dart';
+
+const kRoomStyles = ['Moderne', 'Scandinave', 'Industriel', 'Bohème', 'Classique', 'Minimaliste'];
+
+/// Formulaire d'ajout ou de modification d'une pièce.
+class RoomFormScreen extends StatefulWidget {
+  final Room? room;
+  const RoomFormScreen({super.key, this.room});
+
+  @override
+  State<RoomFormScreen> createState() => _RoomFormScreenState();
+}
+
+class _RoomFormScreenState extends State<RoomFormScreen> {
+  final _formKey = GlobalKey<FormState>();
+  late final _name = TextEditingController(text: widget.room?.name);
+  late final _width = TextEditingController(text: widget.room?.widthCm.toStringAsFixed(0));
+  late final _length = TextEditingController(text: widget.room?.lengthCm.toStringAsFixed(0));
+  late final _budget = TextEditingController(text: widget.room?.budget.toStringAsFixed(0));
+  late RoomType _type = widget.room?.type ?? RoomType.chambre;
+  late String _style = widget.room?.style ?? kRoomStyles.first;
+  File? _photo;
+
+  bool get _isEdit => widget.room != null;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    _width.dispose();
+    _length.dispose();
+    _budget.dispose();
+    super.dispose();
+  }
+
+  double _num(TextEditingController c) => double.parse(c.text.trim().replaceAll(',', '.'));
+
+  Future<void> _save() async {
+    FocusScope.of(context).unfocus();
+    if (!_formKey.currentState!.validate()) return;
+    final now = DateTime.now();
+    final draft = Room(
+      id: widget.room?.id ?? '',
+      name: _name.text.trim(),
+      type: _type,
+      widthCm: _num(_width),
+      lengthCm: _num(_length),
+      budget: _num(_budget),
+      style: _style,
+      photoUrl: widget.room?.photoUrl,
+      createdAt: widget.room?.createdAt ?? now,
+      updatedAt: now,
+    );
+    final vm = context.read<RoomsViewModel>();
+    final ok = await vm.saveRoom(existing: widget.room, draft: draft, photo: _photo);
+    if (!mounted) return;
+    if (ok) {
+      showAppSnack(context, _isEdit ? 'Pièce modifiée.' : 'Pièce ajoutée.');
+      Navigator.pop(context);
+    } else {
+      showAppSnack(context, vm.errorMessage!, error: true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final loading = context.watch<RoomsViewModel>().isLoading;
+    return Scaffold(
+      appBar: AppBar(title: Text(_isEdit ? 'Modifier la pièce' : 'Nouvelle pièce')),
+      body: Form(
+        key: _formKey,
+        child: ListView(
+          padding: const EdgeInsets.all(20),
+          children: [
+            PhotoPickerBox(file: _photo, url: widget.room?.photoUrl, onPicked: (f) => setState(() => _photo = f)),
+            const SizedBox(height: 20),
+            AppTextField(
+              controller: _name,
+              label: 'Nom de la pièce',
+              icon: Icons.label_outline,
+              validator: Validators.name,
+            ),
+            const SizedBox(height: 14),
+            DropdownButtonFormField<RoomType>(
+              initialValue: _type,
+              decoration: const InputDecoration(labelText: 'Type', prefixIcon: Icon(Icons.category_outlined)),
+              items: RoomType.values
+                  .map((t) => DropdownMenuItem(value: t, child: Text('${t.emoji}  ${t.label}')))
+                  .toList(),
+              onChanged: (v) => setState(() => _type = v!),
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: AppTextField(
+                    controller: _width,
+                    label: 'Largeur',
+                    suffixText: 'cm',
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    validator: (v) => Validators.positiveNumber(v, field: 'La largeur', max: 5000),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: AppTextField(
+                    controller: _length,
+                    label: 'Longueur',
+                    suffixText: 'cm',
+                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                    validator: (v) => Validators.positiveNumber(v, field: 'La longueur', max: 5000),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            AppTextField(
+              controller: _budget,
+              label: 'Budget',
+              icon: Icons.account_balance_wallet_outlined,
+              suffixText: 'DT',
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              validator: (v) => Validators.positiveNumber(v, field: 'Le budget'),
+            ),
+            const SizedBox(height: 18),
+            Text('Style', style: Theme.of(context).textTheme.titleSmall),
+            const SizedBox(height: 8),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: kRoomStyles
+                  .map((s) => ChoiceChip(
+                        label: Text(s),
+                        selected: _style == s,
+                        onSelected: (_) => setState(() => _style = s),
+                      ))
+                  .toList(),
+            ),
+            const SizedBox(height: 28),
+            PrimaryButton(
+              label: _isEdit ? 'Enregistrer' : 'Créer la pièce',
+              icon: Icons.check,
+              loading: loading,
+              onPressed: _save,
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
