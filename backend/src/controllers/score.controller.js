@@ -2,8 +2,8 @@ import { scoreRepository } from '../repositories/score.repository.js';
 
 export const scoreController = {
   async create(req, res) {
-    const { level, score, durationS } = req.body;
-    const id = await scoreRepository.create(req.user.uid, { level, score, durationS });
+    const { level, score, stars, durationS } = req.body;
+    const id = await scoreRepository.create(req.user.uid, { level, score, stars, durationS });
     res.status(201).json({ id });
   },
 
@@ -13,6 +13,10 @@ export const scoreController = {
   },
 
   async mine(req, res) {
-    res.json(await scoreRepository.bestByUser(req.user.uid));
+    const [levels, totals] = await Promise.all([
+      scoreRepository.bestByUser(req.user.uid),
+      scoreRepository.totals(req.user.uid),
+    ]);
+    res.json({ levels, ...totals });
   },
 };

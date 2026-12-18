@@ -83,6 +83,7 @@ CREATE TABLE game_scores (
   user_id     VARCHAR(128) NOT NULL,
   level       INT NOT NULL CHECK (level BETWEEN 1 AND 10),
   score       INT NOT NULL CHECK (score >= 0),
+  stars       TINYINT UNSIGNED NOT NULL DEFAULT 1 CHECK (stars BETWEEN 1 AND 3),
   duration_s  INT,
   created_at  TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_score_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,

@@ -1,10 +1,10 @@
 import { query } from '../config/db.js';
 
 export const scoreRepository = {
-  async create(uid, { level, score, durationS }) {
+  async create(uid, { level, score, stars, durationS }) {
     const res = await query(
-      'INSERT INTO game_scores (user_id, level, score, duration_s) VALUES (?, ?, ?, ?)',
-      [uid, level, score, durationS ?? null],
+      'INSERT INTO game_scores (user_id, level, score, stars, duration_s) VALUES (?, ?, ?, ?, ?)',
+      [uid, level, score, stars ?? 1, durationS ?? null],
     );
     return res.insertId;
   },
@@ -25,10 +25,21 @@ export const scoreRepository = {
     );
   },
 
+  /** Meilleur score et meilleures étoiles du joueur pour chaque niveau. */
   async bestByUser(uid) {
     return query(
-      'SELECT level, MAX(score) AS best_score FROM game_scores WHERE user_id = ? GROUP BY level ORDER BY level',
+      `SELECT level, MAX(score) AS best_score, MAX(stars) AS best_stars
+       FROM game_scores WHERE user_id = ? GROUP BY level ORDER BY level`,
       [uid],
     );
+  },
+
+  /** Totaux du joueur : points d'expérience (somme de tous ses scores) et nombre de parties. */
+  async totals(uid) {
+    const rows = await query(
+      'SELECT COALESCE(SUM(score), 0) AS total_score, COUNT(id) AS games FROM game_scores WHERE user_id = ?',
+      [uid],
+    );
+    return { totalScore: Number(rows[0].total_score), games: Number(rows[0].games) };
   },
 };

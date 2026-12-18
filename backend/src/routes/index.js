@@ -98,6 +98,7 @@ router.post(
   '/scores',
   body('level').isInt({ min: 1, max: 10 }).withMessage('Niveau invalide.'),
   body('score').isInt({ min: 0, max: 100000 }).withMessage('Score invalide.'),
+  body('stars').optional().isInt({ min: 1, max: 3 }).withMessage('Étoiles invalides (1 à 3).'),
   body('durationS').optional().isInt({ min: 0, max: 3600 }),
   validate,
   scoreController.create,
