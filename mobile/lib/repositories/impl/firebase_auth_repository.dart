@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:google_sign_in/google_sign_in.dart';
 
 import '../../core/errors/app_exception.dart';
@@ -71,6 +72,12 @@ class FirebaseAuthRepository implements AuthRepository {
   @override
   Future<void> signInWithGoogle() async {
     try {
+      if (kIsWeb) {
+        // Dans un navigateur, on passe par la fenêtre de connexion Google de Firebase.
+        final cred = await _auth.signInWithPopup(GoogleAuthProvider());
+        if (cred.user != null) await _saveProfile(cred.user!);
+        return;
+      }
       if (!_googleInitialized) {
         await _google.initialize();
         _googleInitialized = true;

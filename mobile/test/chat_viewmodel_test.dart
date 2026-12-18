@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:cross_file/cross_file.dart';
 
 import 'package:decora/models/chat_models.dart';
 import 'package:decora/models/room_analysis.dart';
@@ -12,7 +12,7 @@ class FakeAiRepository implements AiRepository {
   final List<String> received = [];
 
   @override
-  Future<ChatReply> sendMessage({required String message, int? sessionId, File? file}) async {
+  Future<ChatReply> sendMessage({required String message, int? sessionId, XFile? file}) async {
     received.add(message);
     if (fail) throw Exception('boom');
     return ChatReply(sessionId: sessionId ?? 7, reply: 'Réponse à : $message');
@@ -33,10 +33,10 @@ class FakeAiRepository implements AiRepository {
   Future<void> deleteSession(int sessionId) async {}
 
   @override
-  Future<String> transcribe(File audio) async => 'texte transcrit';
+  Future<String> transcribe(XFile audio) async => 'texte transcrit';
 
   @override
-  Future<RoomAnalysis> analyzeRoom(File image, {String note = ''}) => throw UnimplementedError();
+  Future<RoomAnalysis> analyzeRoom(XFile image, {String note = ''}) => throw UnimplementedError();
 }
 
 void main() {

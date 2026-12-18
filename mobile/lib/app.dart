@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'core/di/locator.dart';
 import 'core/theme/app_theme.dart';
 import 'core/widgets/offline_banner.dart';
+import 'core/widgets/phone_frame.dart';
 import 'repositories/interfaces/auth_repository.dart';
 import 'services/connectivity_service.dart';
 import 'viewmodels/auth_viewmodel.dart';
@@ -32,7 +33,7 @@ class DecoraApp extends StatelessWidget {
           GlobalWidgetsLocalizations.delegate,
           GlobalCupertinoLocalizations.delegate,
         ],
-        builder: (context, child) => OfflineBanner(child: child ?? const SizedBox()),
+        builder: (context, child) => PhoneFrame(child: OfflineBanner(child: child ?? const SizedBox())),
         home: AuthGate(onboardingSeen: onboardingSeen),
       ),
     );

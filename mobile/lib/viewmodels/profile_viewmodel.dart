@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:io';
+import 'package:cross_file/cross_file.dart';
 
 import '../models/app_user.dart';
 import '../repositories/interfaces/auth_repository.dart';
@@ -31,7 +31,7 @@ class ProfileViewModel extends BaseViewModel {
 
   Future<bool> updateName(String name) => runBusy(() => _profile.updateDisplayName(user!.uid, name));
 
-  Future<bool> updatePhoto(File file) async {
+  Future<bool> updatePhoto(XFile file) async {
     uploadingPhoto = true;
     safeNotify();
     final ok = await runBusy(() async {

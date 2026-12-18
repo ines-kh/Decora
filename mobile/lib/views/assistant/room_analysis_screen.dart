@@ -1,5 +1,3 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:intl/intl.dart';
@@ -9,6 +7,7 @@ import '../../core/di/locator.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../core/widgets/photo_picker.dart';
+import '../../core/widgets/picked_image.dart';
 import '../../models/catalog_item.dart';
 import '../../models/room_analysis.dart';
 import '../../repositories/interfaces/ai_repository.dart';
@@ -87,7 +86,7 @@ class _BodyState extends State<_Body> {
                           Text('Ajouter une photo', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600)),
                         ],
                       )
-                    : Image.file(File(vm.photo!.path), fit: BoxFit.cover, width: double.infinity),
+                    : PickedImage(vm.photo!, fit: BoxFit.cover, width: double.infinity),
               ),
             ),
           ),

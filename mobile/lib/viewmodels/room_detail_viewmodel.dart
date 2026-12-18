@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:io';
+import 'package:cross_file/cross_file.dart';
 
 import '../models/furniture_item.dart';
 import '../models/room.dart';
@@ -80,7 +80,7 @@ class RoomDetailViewModel extends BaseViewModel {
     );
   }
 
-  Future<bool> saveItem({FurnitureItem? existing, required FurnitureItem draft, File? photo}) {
+  Future<bool> saveItem({FurnitureItem? existing, required FurnitureItem draft, XFile? photo}) {
     return runBusy(() async {
       String? photoUrl = draft.photoUrl;
       if (photo != null) photoUrl = await _cloudinary.uploadImage(photo, folder: 'decora/items');

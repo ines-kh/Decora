@@ -1,13 +1,13 @@
-import 'dart:io';
 
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 
 import '../theme/app_theme.dart';
 import 'common_widgets.dart';
+import 'picked_image.dart';
 
 /// Ouvre un choix Caméra / Galerie et retourne le fichier choisi.
-Future<File?> pickImage(BuildContext context) async {
+Future<XFile?> pickImage(BuildContext context) async {
   final source = await showModalBottomSheet<ImageSource>(
     context: context,
     showDragHandle: true,
@@ -31,14 +31,14 @@ Future<File?> pickImage(BuildContext context) async {
   );
   if (source == null) return null;
   final picked = await ImagePicker().pickImage(source: source, imageQuality: 75, maxWidth: 1600);
-  return picked == null ? null : File(picked.path);
+  return picked;
 }
 
 /// Zone d'image cliquable pour les formulaires.
 class PhotoPickerBox extends StatelessWidget {
-  final File? file;
+  final XFile? file;
   final String? url;
-  final ValueChanged<File> onPicked;
+  final ValueChanged<XFile> onPicked;
   final double height;
 
   const PhotoPickerBox({super.key, this.file, this.url, required this.onPicked, this.height = 180});
@@ -60,7 +60,7 @@ class PhotoPickerBox extends StatelessWidget {
             fit: StackFit.expand,
             children: [
               if (file != null)
-                Image.file(file!, fit: BoxFit.cover)
+                PickedImage(file!, fit: BoxFit.cover)
               else if (hasImage)
                 NetImage(url)
               else

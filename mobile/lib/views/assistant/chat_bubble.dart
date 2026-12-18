@@ -1,11 +1,10 @@
-import 'dart:io';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/common_widgets.dart';
+import '../../core/widgets/picked_image.dart';
 import '../../models/chat_models.dart';
 
 /// Bulle d'un message (l'assistant répond en Markdown).
@@ -50,7 +49,7 @@ class ChatBubble extends StatelessWidget {
                       padding: const EdgeInsets.only(bottom: 8),
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(12),
-                        child: Image.file(File(message.localImagePath!), height: 160, fit: BoxFit.cover),
+                        child: imageFromPath(message.localImagePath!, height: 160, fit: BoxFit.cover),
                       ),
                     )
                   else if (message.hasImage)

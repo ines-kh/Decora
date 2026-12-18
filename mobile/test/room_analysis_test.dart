@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:cross_file/cross_file.dart';
 
 import 'package:decora/models/chat_models.dart';
 import 'package:decora/models/room_analysis.dart';
@@ -37,13 +37,13 @@ class _Repo implements AiRepository {
   bool fail = false;
 
   @override
-  Future<RoomAnalysis> analyzeRoom(File image, {String note = ''}) async {
+  Future<RoomAnalysis> analyzeRoom(XFile image, {String note = ''}) async {
     if (fail) throw Exception('réseau');
     return RoomAnalysis.fromJson(_json);
   }
 
   @override
-  Future<ChatReply> sendMessage({required String message, int? sessionId, File? file}) => throw UnimplementedError();
+  Future<ChatReply> sendMessage({required String message, int? sessionId, XFile? file}) => throw UnimplementedError();
   @override
   Future<List<ChatSession>> listSessions() => throw UnimplementedError();
   @override
@@ -51,7 +51,7 @@ class _Repo implements AiRepository {
   @override
   Future<void> deleteSession(int sessionId) => throw UnimplementedError();
   @override
-  Future<String> transcribe(File audio) => throw UnimplementedError();
+  Future<String> transcribe(XFile audio) => throw UnimplementedError();
 }
 
 void main() {
@@ -72,14 +72,14 @@ void main() {
   });
 
   test('analyse la photo choisie', () async {
-    final vm = RoomAnalysisViewModel(_Repo())..setPhoto(File('photo.jpg'));
+    final vm = RoomAnalysisViewModel(_Repo())..setPhoto(XFile('photo.jpg'));
     expect(vm.canAnalyze, isTrue);
     expect(await vm.analyze(note: 'petite pièce'), isTrue);
     expect(vm.result?.roomType, 'Chambre');
   });
 
   test('garde un message d\'erreur si l\'analyse échoue', () async {
-    final vm = RoomAnalysisViewModel(_Repo()..fail = true)..setPhoto(File('photo.jpg'));
+    final vm = RoomAnalysisViewModel(_Repo()..fail = true)..setPhoto(XFile('photo.jpg'));
     expect(await vm.analyze(), isFalse);
     expect(vm.errorMessage, isNotNull);
     expect(vm.result, isNull);

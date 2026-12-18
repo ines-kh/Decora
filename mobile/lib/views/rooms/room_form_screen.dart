@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:cross_file/cross_file.dart';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -29,7 +29,7 @@ class _RoomFormScreenState extends State<RoomFormScreen> {
   late final _budget = TextEditingController(text: widget.room?.budget.toStringAsFixed(0));
   late RoomType _type = widget.room?.type ?? RoomType.chambre;
   late String _style = widget.room?.style ?? kRoomStyles.first;
-  File? _photo;
+  XFile? _photo;
 
   bool get _isEdit => widget.room != null;
 

@@ -32,6 +32,9 @@ class AppException implements Exception {
       case 'wrong-password':
       case 'invalid-credential':
         return 'Email ou mot de passe incorrect.';
+      case 'popup-closed-by-user':
+      case 'cancelled-popup-request':
+        return 'Connexion Google annulée.';
       case 'user-disabled':
         return 'Ce compte a été désactivé.';
       case 'too-many-requests':

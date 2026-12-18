@@ -1,5 +1,5 @@
 import 'dart:async';
-import 'dart:io';
+import 'package:cross_file/cross_file.dart';
 
 import '../models/room.dart';
 import '../repositories/interfaces/auth_repository.dart';
@@ -53,7 +53,7 @@ class RoomsViewModel extends BaseViewModel {
     );
   }
 
-  Future<bool> saveRoom({Room? existing, required Room draft, File? photo}) {
+  Future<bool> saveRoom({Room? existing, required Room draft, XFile? photo}) {
     return runBusy(() async {
       String? photoUrl = draft.photoUrl;
       if (photo != null) photoUrl = await _cloudinary.uploadImage(photo, folder: 'decora/rooms');

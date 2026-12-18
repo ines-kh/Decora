@@ -122,6 +122,21 @@ flutter build apk --release --dart-define-from-file=config/phone.json
 ```
 L'APK se trouve dans `mobile/build/app/outputs/flutter-apk/app-release.apk`.
 
+## Lancer dans Chrome ou Edge (si l'émulateur ne démarre pas)
+
+L'application fonctionne aussi dans un navigateur, avec les mêmes écrans et le même backend :
+
+```powershell
+cd backend; npm start                      # le serveur doit tourner (http://localhost:3000)
+cd mobile
+flutter run -d chrome --dart-define-from-file=config/web.json
+```
+
+- `config/web.json` se crée à partir de `config/dev.example.json` avec `API_BASE_URL` à `http://localhost:3000`.
+- Dans un navigateur, l'adresse `10.0.2.2` (émulateur Android) est remplacée automatiquement par `localhost`.
+- La connexion Google passe par la fenêtre de connexion Firebase ; la dictée vocale dépend du navigateur (Chrome recommandé).
+- Sur un grand écran, l'application est centrée dans une colonne de la largeur d'un téléphone.
+
 ## Technologies
 
 Flutter · Provider · get_it · Firebase Auth · Cloud Firestore · Cloudinary · Dio · Flame ·

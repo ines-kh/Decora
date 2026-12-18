@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:cross_file/cross_file.dart';
 
 import '../core/errors/app_exception.dart';
 import '../models/chat_models.dart';
@@ -21,18 +21,18 @@ class ChatViewModel extends BaseViewModel {
 
   /// Envoie une question. L'aperçu du message apparaît tout de suite,
   /// la réponse est ajoutée quand le serveur répond.
-  Future<void> send(String text, {File? file}) async {
+  Future<void> send(String text, {XFile? file}) async {
     final question = text.trim();
     if ((question.isEmpty && file == null) || isSending) return;
 
-    final isImage = file != null && RegExp(r'\.(jpe?g|png|webp)$', caseSensitive: false).hasMatch(file.path);
+    final isImage = file != null && RegExp(r'\.(jpe?g|png|webp)$', caseSensitive: false).hasMatch(file.name);
     messages.add(
       ChatMessage(
         fromUser: true,
         content: question,
         localImagePath: isImage ? file.path : null,
         attachmentType: (file != null && !isImage) ? 'file' : null,
-        attachmentUrl: (file != null && !isImage) ? file.path.split(RegExp(r'[\\/]')).last : null,
+        attachmentUrl: (file != null && !isImage) ? file.name : null,
         createdAt: DateTime.now(),
       ),
     );
@@ -95,7 +95,7 @@ class ChatViewModel extends BaseViewModel {
     return ok;
   }
 
-  Future<String?> transcribe(File audio) async {
+  Future<String?> transcribe(XFile audio) async {
     String? text;
     final ok = await runBusy(() async => text = await _repo.transcribe(audio));
     return ok ? text : null;

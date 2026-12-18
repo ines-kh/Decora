@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:cross_file/cross_file.dart';
 
 import '../models/room_analysis.dart';
 import '../repositories/interfaces/ai_repository.dart';
@@ -10,12 +10,12 @@ class RoomAnalysisViewModel extends BaseViewModel {
 
   RoomAnalysisViewModel(this._repo);
 
-  File? photo;
+  XFile? photo;
   RoomAnalysis? result;
 
   bool get canAnalyze => photo != null && !isLoading;
 
-  void setPhoto(File file) {
+  void setPhoto(XFile file) {
     photo = file;
     result = null;
     clearError();

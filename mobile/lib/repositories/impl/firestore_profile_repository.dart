@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:cross_file/cross_file.dart';
 
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -39,7 +39,7 @@ class FirestoreProfileRepository implements ProfileRepository {
   }
 
   @override
-  Future<String> updatePhoto(String uid, File image) async {
+  Future<String> updatePhoto(String uid, XFile image) async {
     try {
       final url = await _cloudinary.uploadImage(image, folder: 'decora/avatars');
       await _auth.currentUser?.updatePhotoURL(url);

@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:cross_file/cross_file.dart';
 
 import 'package:dio/dio.dart';
 import 'package:http_parser/http_parser.dart';
@@ -37,8 +37,8 @@ class ApiAiRepository implements AiRepository {
     }
   }
 
-  Future<MultipartFile> _file(File f) =>
-      MultipartFile.fromFile(f.path, filename: f.path.split(RegExp(r'[\\/]')).last, contentType: _mediaType(f.path));
+  Future<MultipartFile> _file(XFile f) async =>
+      MultipartFile.fromBytes(await f.readAsBytes(), filename: f.name, contentType: _mediaType(f.name));
 
   Future<T> _guard<T>(Future<T> Function() action) async {
     try {
@@ -49,7 +49,7 @@ class ApiAiRepository implements AiRepository {
   }
 
   @override
-  Future<ChatReply> sendMessage({required String message, int? sessionId, File? file}) => _guard(() async {
+  Future<ChatReply> sendMessage({required String message, int? sessionId, XFile? file}) => _guard(() async {
         final form = FormData.fromMap({
           'message': message,
           'sessionId': ?sessionId,
@@ -80,14 +80,14 @@ class ApiAiRepository implements AiRepository {
   Future<void> deleteSession(int sessionId) => _guard(() => _dio.delete('/api/chat/sessions/$sessionId'));
 
   @override
-  Future<String> transcribe(File audio) => _guard(() async {
+  Future<String> transcribe(XFile audio) => _guard(() async {
         final form = FormData.fromMap({'audio': await _file(audio)});
         final res = await _dio.post<Map<String, dynamic>>('/api/ai/transcribe', data: form);
         return res.data?['text'] as String? ?? '';
       });
 
   @override
-  Future<RoomAnalysis> analyzeRoom(File image, {String note = ''}) => _guard(() async {
+  Future<RoomAnalysis> analyzeRoom(XFile image, {String note = ''}) => _guard(() async {
         final form = FormData.fromMap({'image': await _file(image), if (note.isNotEmpty) 'note': note});
         final res = await _dio.post<Map<String, dynamic>>('/api/ai/analyze-room', data: form);
         return RoomAnalysis.fromJson(res.data!);

@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:cross_file/cross_file.dart';
 
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
@@ -29,7 +29,7 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
   late final _color = TextEditingController(text: widget.item?.color);
   late String _category = widget.item?.category ?? kFurnitureCategories.first;
   late ItemStatus _status = widget.item?.status ?? ItemStatus.wishlist;
-  File? _photo;
+  XFile? _photo;
 
   bool get _isEdit => widget.item != null;
 

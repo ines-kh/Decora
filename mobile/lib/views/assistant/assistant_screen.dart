@@ -1,5 +1,4 @@
-import 'dart:io';
-
+import 'package:cross_file/cross_file.dart';
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -34,7 +33,7 @@ class _AssistantScreenState extends State<AssistantScreen> {
   final _controller = TextEditingController();
   final _scroll = ScrollController();
   final _voice = VoiceService();
-  File? _attachment;
+  XFile? _attachment;
   bool _listening = false;
   int? _speakingIndex;
 
@@ -100,12 +99,12 @@ class _AssistantScreenState extends State<AssistantScreen> {
     );
     if (choice == null || !mounted) return;
 
-    File? file;
+    XFile? file;
     if (choice == 'image') {
       file = await pickImage(context);
     } else {
       final picked = await FilePicker.pickFile(type: FileType.custom, allowedExtensions: ['pdf', 'txt']);
-      if (picked?.path != null) file = File(picked!.path!);
+      file = picked?.xFile;
     }
     if (file == null || !mounted) return;
     if (await file.length() > 8 * 1024 * 1024) {
@@ -288,7 +287,7 @@ class _InputBar extends StatelessWidget {
   final TextEditingController controller;
   final bool sending;
   final bool listening;
-  final File? attachment;
+  final XFile? attachment;
   final VoidCallback onSend;
   final VoidCallback onAttach;
   final VoidCallback onMic;
@@ -329,7 +328,7 @@ class _InputBar extends StatelessWidget {
                     avatar: const Icon(Icons.attach_file, size: 18),
                     label: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 220),
-                      child: Text(attachment!.uri.pathSegments.last, overflow: TextOverflow.ellipsis),
+                      child: Text(attachment!.name, overflow: TextOverflow.ellipsis),
                     ),
                     onDeleted: onClearAttachment,
                   ),
