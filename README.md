@@ -132,3 +132,9 @@ Node.js · Express · MySQL · Firebase Admin · Groq API
 
 Les modèles du catalogue de démonstration proviennent des
 [glTF Sample Assets de Khronos](https://github.com/KhronosGroup/glTF-Sample-Assets) (licences libres indiquées dans le dépôt d'origine).
+
+## Documentation
+
+- [Rapport de projet (PDF)](docs/Rapport_Decora.pdf) · [version Word](docs/Rapport_Decora.docx) : but de l'application, architecture, code expliqué, tests, sécurité.
+- [Script de démonstration (10 minutes)](docs/Script_Demo_Decora.md) · [version Word](docs/Script_Demo_Decora.docx) : plan minuté, plan B et questions probables.
+- Génération de l'APK : voir la section « Installation » (`flutter build apk --release --dart-define-from-file=config/phone.json`).
