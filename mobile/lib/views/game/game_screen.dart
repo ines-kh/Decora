@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/routing/transitions.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/app_drawer.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../game/puzzle_models.dart';
 import '../../models/score_models.dart';
@@ -33,7 +34,7 @@ class _GameScreenState extends State<GameScreen> {
   Widget build(BuildContext context) {
     final vm = context.watch<GameViewModel>();
     return Scaffold(
-      appBar: AppBar(title: const Text('Room Puzzle')),
+      appBar: AppBar(title: const Text('Room Puzzle'), leading: const AppMenuButton(), leadingWidth: 64),
       body: RefreshIndicator(
         onRefresh: vm.load,
         child: ListView(
@@ -44,13 +45,18 @@ class _GameScreenState extends State<GameScreen> {
               style: TextStyle(color: Colors.grey.shade700, height: 1.4),
             ),
             const SizedBox(height: 16),
-            ...kPuzzleLevels.indexed.map((e) => _LevelCard(level: e.$2).animate().fadeIn(delay: (100 * e.$1).ms).slideY(begin: 0.1)),
+            ...kPuzzleLevels.indexed.map(
+              (e) => _LevelCard(level: e.$2).animate().fadeIn(delay: (100 * e.$1).ms).slideY(begin: 0.1),
+            ),
             const SizedBox(height: 20),
             Row(
               children: [
                 const Icon(Icons.emoji_events_outlined, color: Color(0xFFE0A526)),
                 const SizedBox(width: 8),
-                Text('Classement', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                Text(
+                  'Classement',
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                ),
               ],
             ),
             const SizedBox(height: 8),
@@ -103,9 +109,14 @@ class _LevelCard extends StatelessWidget {
         trailing: Icon(unlocked ? Icons.play_circle_fill_rounded : null, color: AppColors.primary, size: 34),
         onTap: unlocked
             ? () => Navigator.push(
-              context,
-              sharedAxisRoute(ChangeNotifierProvider.value(value: vm, child: PuzzleScreen(level: level))),
-            )
+                context,
+                sharedAxisRoute(
+                  ChangeNotifierProvider.value(
+                    value: vm,
+                    child: PuzzleScreen(level: level),
+                  ),
+                ),
+              )
             : () => showAppSnack(context, 'Termine d\'abord le niveau ${level.number - 1}.'),
       ),
     );
@@ -140,8 +151,10 @@ class _Row extends StatelessWidget {
         ),
         title: Text(entry.name, maxLines: 1, overflow: TextOverflow.ellipsis),
         subtitle: Text('${entry.games} partie${entry.games > 1 ? 's' : ''}'),
-        trailing: Text('${_points.format(entry.bestScore)} pts',
-            style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary)),
+        trailing: Text(
+          '${_points.format(entry.bestScore)} pts',
+          style: const TextStyle(fontWeight: FontWeight.w800, color: AppColors.primary),
+        ),
       ),
     );
   }

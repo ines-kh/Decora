@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/di/locator.dart';
+import '../../core/widgets/app_drawer.dart';
+import '../../core/widgets/common_widgets.dart';
 import '../../repositories/interfaces/ai_repository.dart';
 import '../../repositories/interfaces/auth_repository.dart';
 import '../../repositories/interfaces/catalog_repository.dart';
@@ -32,32 +34,21 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
+  final _scaffoldKey = GlobalKey<ScaffoldState>();
 
-  static const _pages = <Widget>[
-    RoomsScreen(),
-    CatalogScreen(),
-    AssistantScreen(),
-    GameScreen(),
-    ProfileScreen(),
-  ];
+  static const _pages = <Widget>[RoomsScreen(), CatalogScreen(), AssistantScreen(), GameScreen(), ProfileScreen()];
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
         ChangeNotifierProvider(
-          create: (_) => RoomsViewModel(
-            locator<RoomRepository>(),
-            locator<AuthRepository>(),
-            locator<CloudinaryService>(),
-          ),
+          create: (_) =>
+              RoomsViewModel(locator<RoomRepository>(), locator<AuthRepository>(), locator<CloudinaryService>()),
         ),
         ChangeNotifierProvider(
-          create: (_) => CatalogViewModel(
-            locator<CatalogRepository>(),
-            locator<ItemRepository>(),
-            locator<AuthRepository>(),
-          ),
+          create: (_) =>
+              CatalogViewModel(locator<CatalogRepository>(), locator<ItemRepository>(), locator<AuthRepository>()),
         ),
         ChangeNotifierProvider(create: (_) => GameViewModel(locator<ScoreRepository>())),
         ChangeNotifierProvider(create: (_) => ChatViewModel(locator<AiRepository>())),
@@ -65,33 +56,69 @@ class _HomeShellState extends State<HomeShell> {
           create: (_) => ProfileViewModel(locator<ProfileRepository>(), locator<AuthRepository>()),
         ),
       ],
-      child: Scaffold(
-        body: PageTransitionSwitcher(
-          duration: const Duration(milliseconds: 400),
-          transitionBuilder: (child, primary, secondary) => FadeThroughTransition(
-            animation: primary,
-            secondaryAnimation: secondary,
-            child: child,
+      child: HomeShellScope(
+        index: _index,
+        select: (i) => setState(() => _index = i),
+        openMenu: () => _scaffoldKey.currentState?.openDrawer(),
+        child: Scaffold(
+          key: _scaffoldKey,
+          drawer: _ShellDrawer(currentIndex: _index, onSelect: (i) => setState(() => _index = i)),
+          body: PageTransitionSwitcher(
+            duration: const Duration(milliseconds: 400),
+            transitionBuilder: (child, primary, secondary) =>
+                FadeThroughTransition(animation: primary, secondaryAnimation: secondary, child: child),
+            child: KeyedSubtree(key: ValueKey(_index), child: _pages[_index]),
           ),
-          child: KeyedSubtree(key: ValueKey(_index), child: _pages[_index]),
-        ),
-        bottomNavigationBar: NavigationBar(
-          selectedIndex: _index,
-          onDestinationSelected: (i) => setState(() => _index = i),
-          destinations: const [
-            NavigationDestination(
-                icon: Icon(Icons.meeting_room_outlined), selectedIcon: Icon(Icons.meeting_room), label: 'Pièces'),
-            NavigationDestination(
-                icon: Icon(Icons.view_in_ar_outlined), selectedIcon: Icon(Icons.view_in_ar), label: 'Catalogue'),
-            NavigationDestination(
-                icon: Icon(Icons.auto_awesome_outlined), selectedIcon: Icon(Icons.auto_awesome), label: 'Assistant'),
-            NavigationDestination(
-                icon: Icon(Icons.extension_outlined), selectedIcon: Icon(Icons.extension), label: 'Jeu'),
-            NavigationDestination(
-                icon: Icon(Icons.person_outline), selectedIcon: Icon(Icons.person), label: 'Profil'),
-          ],
+          bottomNavigationBar: NavigationBar(
+            selectedIndex: _index,
+            onDestinationSelected: (i) => setState(() => _index = i),
+            destinations: [
+              for (final page in kNavPages)
+                NavigationDestination(icon: Icon(page.icon), selectedIcon: Icon(page.selectedIcon), label: page.label),
+            ],
+          ),
         ),
       ),
+    );
+  }
+}
+
+/// Contenu du menu latéral : lit le profil et les pièces fournis plus haut.
+class _ShellDrawer extends StatelessWidget {
+  final int currentIndex;
+  final ValueChanged<int> onSelect;
+
+  const _ShellDrawer({required this.currentIndex, required this.onSelect});
+
+  @override
+  Widget build(BuildContext context) {
+    final profile = context.watch<ProfileViewModel>();
+    final rooms = context.watch<RoomsViewModel>();
+    final user = profile.user;
+    return AppDrawer(
+      name: user?.displayName ?? '',
+      email: user?.email ?? '',
+      photoUrl: user?.photoUrl,
+      verified: (user?.emailVerified ?? false) || (user?.isGoogleAccount ?? false),
+      roomCount: rooms.rooms.length,
+      totalBudget: rooms.totalBudget,
+      currentIndex: currentIndex,
+      onSelect: (i) {
+        Navigator.pop(context);
+        onSelect(i);
+      },
+      onLogout: () async {
+        // La confirmation s'affiche par-dessus le menu, qui se ferme seulement après le « oui ».
+        final ok = await confirmDialog(
+          context,
+          title: 'Se déconnecter ?',
+          message: 'Tu devras te reconnecter pour accéder à tes pièces.',
+          confirmLabel: 'Déconnexion',
+        );
+        if (!ok || !context.mounted) return;
+        Navigator.pop(context);
+        await profile.signOut();
+      },
     );
   }
 }

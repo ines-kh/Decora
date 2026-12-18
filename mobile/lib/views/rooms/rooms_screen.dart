@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/app_drawer.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../models/room.dart';
 import '../../viewmodels/profile_viewmodel.dart';
@@ -32,12 +33,15 @@ class RoomsScreen extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
                 child: Row(
                   children: [
+                    const AppMenuButton(padding: EdgeInsets.only(right: 14)),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('Bonjour ${firstName.isEmpty ? '' : firstName} 👋',
-                              style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
+                          Text(
+                            'Bonjour ${firstName.isEmpty ? '' : firstName} 👋',
+                            style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+                          ),
                           Text('Tes espaces à aménager', style: TextStyle(color: Colors.grey.shade600)),
                         ],
                       ),
@@ -53,10 +57,7 @@ class RoomsScreen extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(20, 8, 20, 8),
                 child: TextField(
                   onChanged: vm.search,
-                  decoration: const InputDecoration(
-                    hintText: 'Rechercher une pièce…',
-                    prefixIcon: Icon(Icons.search),
-                  ),
+                  decoration: const InputDecoration(hintText: 'Rechercher une pièce…', prefixIcon: Icon(Icons.search)),
                 ),
               ),
             ),
@@ -96,10 +97,11 @@ class RoomsScreen extends StatelessWidget {
                     childAspectRatio: 0.82,
                   ),
                   itemCount: vm.rooms.length,
-                  itemBuilder: (context, i) => _RoomCard(room: vm.rooms[i])
-                      .animate()
-                      .fadeIn(delay: (60 * i).ms, duration: 350.ms)
-                      .slideY(begin: 0.15),
+                  itemBuilder: (context, i) =>
+                      _RoomCard(room: vm.rooms[i])
+                          .animate()
+                          .fadeIn(delay: (60 * i).ms, duration: 350.ms)
+                          .slideY(begin: 0.15),
                 ),
               ),
           ],
@@ -120,7 +122,10 @@ class RoomsScreen extends StatelessWidget {
               children: [
                 Icon(Icons.add, color: Colors.white),
                 SizedBox(width: 8),
-                Text('Nouvelle pièce', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+                Text(
+                  'Nouvelle pièce',
+                  style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600),
+                ),
               ],
             ),
           ),
@@ -140,29 +145,31 @@ class _SummaryCard extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(20, 8, 20, 8),
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        gradient: const LinearGradient(colors: [AppColors.primary, Color(0xFFD9967C)]),
-        borderRadius: BorderRadius.circular(20),
+        gradient: AppGradients.hero,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [
+          BoxShadow(color: AppColors.primary.withValues(alpha: 0.4), blurRadius: 18, offset: const Offset(0, 8)),
+        ],
       ),
       child: Row(
         children: [
-          Expanded(
-            child: _stat('Pièces', '${vm.rooms.length}'),
-          ),
+          Expanded(child: _stat('Pièces', '${vm.rooms.length}')),
           Container(width: 1, height: 36, color: Colors.white38),
-          Expanded(
-            child: _stat('Budget total', _money.format(vm.totalBudget)),
-          ),
+          Expanded(child: _stat('Budget total', _money.format(vm.totalBudget))),
         ],
       ),
     );
   }
 
   Widget _stat(String label, String value) => Column(
-        children: [
-          Text(value, style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700)),
-          Text(label, style: const TextStyle(color: Colors.white70, fontSize: 12)),
-        ],
-      );
+    children: [
+      Text(
+        value,
+        style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700),
+      ),
+      Text(label, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+    ],
+  );
 }
 
 class _RoomCard extends StatelessWidget {
@@ -176,7 +183,10 @@ class _RoomCard extends StatelessWidget {
       transitionDuration: const Duration(milliseconds: 500),
       closedElevation: 0,
       closedShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-      openBuilder: (_, _) => ChangeNotifierProvider.value(value: vm, child: RoomDetailScreen(room: room)),
+      openBuilder: (_, _) => ChangeNotifierProvider.value(
+        value: vm,
+        child: RoomDetailScreen(room: room),
+      ),
       closedBuilder: (_, open) => InkWell(
         onTap: open,
         child: Column(
@@ -204,13 +214,17 @@ class _RoomCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(room.name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
+                  Text(
+                    room.name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+                  ),
                   const SizedBox(height: 2),
-                  Text('${room.areaM2.toStringAsFixed(1)} m² · ${_money.format(room.budget)}',
-                      style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
+                  Text(
+                    '${room.areaM2.toStringAsFixed(1)} m² · ${_money.format(room.budget)}',
+                    style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+                  ),
                 ],
               ),
             ),

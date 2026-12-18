@@ -11,18 +11,12 @@ class SplashScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            colors: [AppColors.background, Color(0xFFF3E6DC)],
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-          ),
-        ),
+        decoration: const BoxDecoration(gradient: AppGradients.deep),
         child: Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
             children: [
-              const DecoraLogo(size: 110)
+              const DecoraLogo(size: 110, light: true)
                   .animate()
                   .scale(begin: const Offset(0.6, 0.6), duration: 700.ms, curve: Curves.easeOutBack)
                   .fadeIn(duration: 500.ms)
@@ -31,13 +25,13 @@ class SplashScreen extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 'Ta déco, imaginée et organisée',
-                style: TextStyle(color: Colors.grey.shade700),
+                style: const TextStyle(color: Colors.white70, fontSize: 15),
               ).animate().fadeIn(delay: 600.ms).slideY(begin: 0.4),
               const SizedBox(height: 40),
               const SizedBox(
                 width: 26,
                 height: 26,
-                child: CircularProgressIndicator(strokeWidth: 2.5),
+                child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white),
               ).animate().fadeIn(delay: 900.ms),
             ],
           ),

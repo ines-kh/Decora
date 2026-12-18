@@ -95,10 +95,15 @@ class _CatalogDetailScreenState extends State<CatalogDetailScreen> {
                 Row(
                   children: [
                     Expanded(
-                      child: Text(item.name, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+                      child: Text(
+                        item.name,
+                        style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+                      ),
                     ),
-                    Text('${_money.format(item.price)} DT',
-                        style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800, fontSize: 20)),
+                    Text(
+                      '${_money.format(item.price)} DT',
+                      style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800, fontSize: 20),
+                    ),
                   ],
                 ),
                 const SizedBox(height: 10),
@@ -107,7 +112,8 @@ class _CatalogDetailScreenState extends State<CatalogDetailScreen> {
                   runSpacing: 4,
                   children: [
                     Chip(avatar: const Icon(Icons.category_outlined, size: 18), label: Text(item.category)),
-                    if (item.style.isNotEmpty) Chip(avatar: const Icon(Icons.palette_outlined, size: 18), label: Text(item.style)),
+                    if (item.style.isNotEmpty)
+                      Chip(avatar: const Icon(Icons.palette_outlined, size: 18), label: Text(item.style)),
                     Chip(avatar: const Icon(Icons.straighten, size: 18), label: Text(item.dimensionsLabel)),
                   ],
                 ),
@@ -155,7 +161,7 @@ class _CatalogDetailScreenState extends State<CatalogDetailScreen> {
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xFFF3E9E2), Color(0xFFE6D8CD)],
+              colors: [Color(0xFFFFE3D1), Color(0xFFFFC7A8)],
             ),
           ),
           child: Flutter3DViewer(
@@ -182,7 +188,11 @@ class _CatalogDetailScreenState extends State<CatalogDetailScreen> {
                   onTap: _toggleRotation,
                 ),
                 const SizedBox(height: 8),
-                _RoundButton(icon: Icons.center_focus_strong, tooltip: 'Recentrer', onTap: _controller.resetCameraOrbit),
+                _RoundButton(
+                  icon: Icons.center_focus_strong,
+                  tooltip: 'Recentrer',
+                  onTap: _controller.resetCameraOrbit,
+                ),
               ],
             ),
           ),
@@ -193,8 +203,10 @@ class _CatalogDetailScreenState extends State<CatalogDetailScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(14)),
-              child: const Text('Glisse pour tourner · pince pour zoomer',
-                  style: TextStyle(color: Colors.white, fontSize: 11)),
+              child: const Text(
+                'Glisse pour tourner · pince pour zoomer',
+                style: TextStyle(color: Colors.white, fontSize: 11),
+              ),
             ),
           ),
       ],
@@ -211,9 +223,9 @@ class _RoundButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => IconButton.filled(
-        tooltip: tooltip,
-        style: IconButton.styleFrom(backgroundColor: Colors.white, foregroundColor: AppColors.primary),
-        onPressed: onTap,
-        icon: Icon(icon),
-      );
+    tooltip: tooltip,
+    style: IconButton.styleFrom(backgroundColor: Colors.white, foregroundColor: AppColors.primary),
+    onPressed: onTap,
+    icon: Icon(icon),
+  );
 }

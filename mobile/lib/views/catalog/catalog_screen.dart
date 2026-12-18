@@ -5,6 +5,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/app_drawer.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../models/catalog_item.dart';
 import '../../viewmodels/catalog_viewmodel.dart';
@@ -40,7 +41,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
   Widget build(BuildContext context) {
     final vm = context.watch<CatalogViewModel>();
     return Scaffold(
-      appBar: AppBar(title: const Text('Catalogue 3D')),
+      appBar: AppBar(title: const Text('Catalogue 3D'), leading: const AppMenuButton(), leadingWidth: 64),
       body: Column(
         children: [
           Padding(
@@ -85,9 +86,9 @@ class _CatalogScreenState extends State<CatalogScreen> {
   }
 
   Widget _chip(String label, bool selected, VoidCallback onTap) => Padding(
-        padding: const EdgeInsets.only(right: 8),
-        child: ChoiceChip(label: Text(label), selected: selected, onSelected: (_) => onTap()),
-      );
+    padding: const EdgeInsets.only(right: 8),
+    child: ChoiceChip(label: Text(label), selected: selected, onSelected: (_) => onTap()),
+  );
 
   Widget _content(CatalogViewModel vm) {
     if (!vm.loaded && vm.isLoading) {
@@ -119,9 +120,11 @@ class _CatalogScreenState extends State<CatalogScreen> {
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         gridDelegate: _grid,
         itemCount: vm.items.length,
-        itemBuilder: (context, i) => _ItemCard(item: vm.items[i]).animate().fadeIn(delay: (60 * (i % 6)).ms).scale(
-              begin: const Offset(0.95, 0.95),
-            ),
+        itemBuilder: (context, i) =>
+            _ItemCard(item: vm.items[i])
+                .animate()
+                .fadeIn(delay: (60 * (i % 6)).ms)
+                .scale(begin: const Offset(0.95, 0.95)),
       ),
     );
   }
@@ -177,7 +180,10 @@ class _ItemCard extends StatelessWidget {
                         children: [
                           Icon(Icons.view_in_ar, size: 14, color: Colors.white),
                           SizedBox(width: 4),
-                          Text('3D', style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700)),
+                          Text(
+                            '3D',
+                            style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
+                          ),
                         ],
                       ),
                     ),
@@ -190,10 +196,17 @@ class _ItemCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontWeight: FontWeight.w600)),
+                Text(
+                  item.name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
                 const SizedBox(height: 2),
-                Text('${_money.format(item.price)} DT',
-                    style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700)),
+                Text(
+                  '${_money.format(item.price)} DT',
+                  style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700),
+                ),
               ],
             ),
           ),

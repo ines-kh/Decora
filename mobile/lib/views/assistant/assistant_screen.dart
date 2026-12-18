@@ -7,6 +7,7 @@ import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/app_drawer.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../core/widgets/photo_picker.dart';
 import '../../services/voice_service.dart';
@@ -146,9 +147,12 @@ class _AssistantScreenState extends State<AssistantScreen> {
       return;
     }
     setState(() => _speakingIndex = index);
-    await _voice.speak(text, onDone: () {
-      if (mounted && _speakingIndex == index) setState(() => _speakingIndex = null);
-    });
+    await _voice.speak(
+      text,
+      onDone: () {
+        if (mounted && _speakingIndex == index) setState(() => _speakingIndex = null);
+      },
+    );
   }
 
   Future<void> _openHistory() async {
@@ -168,7 +172,9 @@ class _AssistantScreenState extends State<AssistantScreen> {
     final vm = context.watch<ChatViewModel>();
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Assistant Decora'),
+        title: const Text('Assistant'),
+        leading: const AppMenuButton(),
+        leadingWidth: 64,
         actions: [
           IconButton(
             tooltip: 'Analyser une pièce',
@@ -307,7 +313,9 @@ class _InputBar extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(8, 8, 12, 8),
         decoration: BoxDecoration(
           color: AppColors.background,
-          boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 8, offset: const Offset(0, -2))],
+          boxShadow: [
+            BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 8, offset: const Offset(0, -2)),
+          ],
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../services/connectivity_service.dart';
+import '../theme/app_theme.dart';
 
 /// Enveloppe toute l'application : affiche une bannière animée quand le réseau est coupé.
 class OfflineBanner extends StatelessWidget {
@@ -18,7 +19,7 @@ class OfflineBanner extends StatelessWidget {
           curve: Curves.easeOut,
           height: online ? 0 : MediaQuery.paddingOf(context).top + 34,
           width: double.infinity,
-          color: const Color(0xFF424242),
+          color: AppColors.night,
           padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
           child: online
               ? null
@@ -38,9 +39,7 @@ class OfflineBanner extends StatelessWidget {
                 ),
         ),
         Expanded(
-          child: online
-              ? child
-              : MediaQuery.removePadding(context: context, removeTop: true, child: child),
+          child: online ? child : MediaQuery.removePadding(context: context, removeTop: true, child: child),
         ),
       ],
     );

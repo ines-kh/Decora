@@ -3,6 +3,7 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/app_drawer.dart';
 import '../../core/utils/validators.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../core/widgets/photo_picker.dart';
@@ -54,9 +55,12 @@ class ProfileScreen extends StatelessWidget {
   }
 
   Future<void> _logout(BuildContext context) async {
-    final ok = await confirmDialog(context,
-        title: 'Se déconnecter ?', message: 'Tu devras te reconnecter pour accéder à tes pièces.',
-        confirmLabel: 'Déconnexion');
+    final ok = await confirmDialog(
+      context,
+      title: 'Se déconnecter ?',
+      message: 'Tu devras te reconnecter pour accéder à tes pièces.',
+      confirmLabel: 'Déconnexion',
+    );
     if (ok && context.mounted) await context.read<ProfileViewModel>().signOut();
   }
 
@@ -68,7 +72,7 @@ class ProfileScreen extends StatelessWidget {
     if (user == null) return const Center(child: CircularProgressIndicator());
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Mon profil')),
+      appBar: AppBar(title: const Text('Mon profil'), leading: const AppMenuButton(), leadingWidth: 64),
       body: ListView(
         padding: const EdgeInsets.all(20),
         children: [
@@ -104,26 +108,38 @@ class ProfileScreen extends StatelessWidget {
           ).animate().scale(curve: Curves.easeOutBack, duration: 500.ms),
           const SizedBox(height: 16),
           Center(
-            child: Text(user.displayName.isEmpty ? 'Sans nom' : user.displayName,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700)),
+            child: Text(
+              user.displayName.isEmpty ? 'Sans nom' : user.displayName,
+              style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
+            ),
           ),
-          Center(child: Text(user.email, style: TextStyle(color: Colors.grey.shade600))),
+          Center(
+            child: Text(user.email, style: TextStyle(color: Colors.grey.shade600)),
+          ),
           const SizedBox(height: 8),
           Center(
             child: Chip(
-              avatar: Icon(user.isGoogleAccount ? Icons.g_mobiledata : Icons.verified_outlined,
-                  color: AppColors.success, size: 20),
+              avatar: Icon(
+                user.isGoogleAccount ? Icons.g_mobiledata : Icons.verified_outlined,
+                color: AppColors.success,
+                size: 20,
+              ),
               label: Text(user.isGoogleAccount ? 'Compte Google' : 'Email vérifié'),
             ),
           ),
           const SizedBox(height: 20),
           Row(
             children: [
-              Expanded(child: _StatTile(label: 'Pièces', value: '${rooms.rooms.length}', icon: Icons.meeting_room)),
+              Expanded(
+                child: _StatTile(label: 'Pièces', value: '${rooms.rooms.length}', icon: Icons.meeting_room),
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: _StatTile(
-                    label: 'Budget total', value: rooms.totalBudget.toStringAsFixed(0), icon: Icons.savings_outlined),
+                  label: 'Budget total',
+                  value: rooms.totalBudget.toStringAsFixed(0),
+                  icon: Icons.savings_outlined,
+                ),
               ),
             ],
           ),

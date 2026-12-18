@@ -13,13 +13,24 @@ class _Slide {
 }
 
 const _slides = [
-  _Slide(Icons.meeting_room_rounded, 'Organise tes pièces',
-      'Crée tes pièces, ajoute tes meubles et suis ton budget en temps réel.', AppColors.primary),
-  _Slide(Icons.view_in_ar_rounded, 'Visualise en 3D',
-      'Fais tourner les meubles du catalogue en 3D avant de les choisir.', AppColors.secondary),
-  _Slide(Icons.auto_awesome_rounded, 'Ton assistant déco',
-      'Pose tes questions à la voix ou envoie la photo de ta chambre pour recevoir des conseils.',
-      Color(0xFF6D5D8C)),
+  _Slide(
+    Icons.meeting_room_rounded,
+    'Organise tes pièces',
+    'Crée tes pièces, ajoute tes meubles et suis ton budget en temps réel.',
+    AppColors.primary,
+  ),
+  _Slide(
+    Icons.view_in_ar_rounded,
+    'Visualise en 3D',
+    'Fais tourner les meubles du catalogue en 3D avant de les choisir.',
+    AppColors.secondary,
+  ),
+  _Slide(
+    Icons.auto_awesome_rounded,
+    'Ton assistant déco',
+    'Pose tes questions à la voix ou envoie la photo de ta chambre pour recevoir des conseils.',
+    AppColors.violet,
+  ),
 ];
 
 class OnboardingScreen extends StatefulWidget {
@@ -70,11 +81,25 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Container(
-                          width: 200,
-                          height: 200,
-                          decoration: BoxDecoration(color: s.color.withValues(alpha: 0.12), shape: BoxShape.circle),
-                          child: Icon(s.icon, size: 96, color: s.color),
-                        )
+                              width: 200,
+                              height: 200,
+                              decoration: BoxDecoration(
+                                gradient: LinearGradient(
+                                  colors: [s.color, Color.lerp(s.color, Colors.black, 0.28)!],
+                                  begin: Alignment.topLeft,
+                                  end: Alignment.bottomRight,
+                                ),
+                                shape: BoxShape.circle,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: s.color.withValues(alpha: 0.45),
+                                    blurRadius: 30,
+                                    offset: const Offset(0, 14),
+                                  ),
+                                ],
+                              ),
+                              child: Icon(s.icon, size: 96, color: Colors.white),
+                            )
                             .animate(key: ValueKey(i))
                             .scale(duration: 600.ms, curve: Curves.easeOutBack)
                             .then()
@@ -82,21 +107,17 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             .then()
                             .moveY(begin: -8, end: 0, duration: 1200.ms),
                         const SizedBox(height: 40),
-                        Text(s.title,
-                                textAlign: TextAlign.center,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .headlineSmall
-                                    ?.copyWith(fontWeight: FontWeight.w700))
-                            .animate(key: ValueKey('t$i'))
-                            .fadeIn(delay: 200.ms)
-                            .slideY(begin: 0.3),
+                        Text(
+                          s.title,
+                          textAlign: TextAlign.center,
+                          style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+                        ).animate(key: ValueKey('t$i')).fadeIn(delay: 200.ms).slideY(begin: 0.3),
                         const SizedBox(height: 14),
-                        Text(s.text,
-                                textAlign: TextAlign.center,
-                                style: TextStyle(color: Colors.grey.shade700, fontSize: 15, height: 1.5))
-                            .animate(key: ValueKey('d$i'))
-                            .fadeIn(delay: 350.ms),
+                        Text(
+                          s.text,
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: Colors.grey.shade700, fontSize: 15, height: 1.5),
+                        ).animate(key: ValueKey('d$i')).fadeIn(delay: 350.ms),
                       ],
                     ),
                   );

@@ -9,12 +9,13 @@ import 'package:flutter/animation.dart' show Curves;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
+import '../core/theme/app_theme.dart';
 import 'puzzle_models.dart';
 
-const _wood = Color(0xFFE9D8C4);
-const _woodLine = Color(0xFFD8C2A8);
-const _terracotta = Color(0xFFB5654A);
-const _sage = Color(0xFF8A9A5B);
+const _wood = Color(0xFFF1D9B8);
+const _woodLine = Color(0xFFDDBF93);
+const _terracotta = AppColors.primary;
+const _sage = AppColors.secondary;
 
 /// Mini-jeu : glisse chaque meuble depuis le bas vers son emplacement dans la pièce.
 class RoomPuzzleGame extends FlameGame {
@@ -41,7 +42,7 @@ class RoomPuzzleGame extends FlameGame {
   List<PuzzlePiece> get pieces => List.unmodifiable(_pieces);
 
   @override
-  Color backgroundColor() => const Color(0xFFFAF7F2);
+  Color backgroundColor() => AppColors.background;
 
   @override
   Future<void> onLoad() async {
@@ -230,12 +231,12 @@ class _Slot extends PositionComponent {
 class PuzzlePiece extends PositionComponent with DragCallbacks, HasGameReference<RoomPuzzleGame> {
   PuzzlePiece(this.spec, int index)
       : _color = [
-          const Color(0xFFD9A58F),
-          const Color(0xFFB9C48F),
-          const Color(0xFFE5C48A),
-          const Color(0xFF9FBFC9),
-          const Color(0xFFC9A2C4),
-          const Color(0xFFE2A9A0),
+          const Color(0xFFFF8A65),
+          const Color(0xFF35C2B0),
+          const Color(0xFFFFCA4D),
+          const Color(0xFF6C9BFF),
+          const Color(0xFFB07CFF),
+          const Color(0xFFFF7FA0),
         ][index % 6],
         super(anchor: Anchor.center, priority: 2);
 
