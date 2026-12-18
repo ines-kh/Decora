@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:cross_file/cross_file.dart';
 
 import '../models/furniture_item.dart';
@@ -33,11 +34,11 @@ class RoomDetailViewModel extends BaseViewModel {
     required AuthRepository auth,
     required CloudinaryService cloudinary,
     Room? initialRoom,
-  })  : _rooms = rooms,
-        _itemsRepo = items,
-        _auth = auth,
-        _cloudinary = cloudinary,
-        room = initialRoom {
+  }) : _rooms = rooms,
+       _itemsRepo = items,
+       _auth = auth,
+       _cloudinary = cloudinary,
+       room = initialRoom {
     _listen();
   }
 
@@ -46,8 +47,18 @@ class RoomDetailViewModel extends BaseViewModel {
   List<FurnitureItem> get visibleItems => filter == null ? items : items.where((i) => i.status == filter).toList();
 
   /// Total de ce qui est acheté ou à acheter (le déjà possédé ne coûte rien).
-  double get plannedSpend =>
-      items.where((i) => i.status != ItemStatus.owned).fold(0, (sum, i) => sum + i.price);
+  double get plannedSpend => items.where((i) => i.status != ItemStatus.owned).fold(0, (sum, i) => sum + i.price);
+
+  /// Montant des meubles déjà achetés.
+  double get boughtSpend => items.where((i) => i.status == ItemStatus.bought).fold(0, (sum, i) => sum + i.price);
+
+  /// Montant des meubles qu'il reste à acheter.
+  double get wishlistSpend => items.where((i) => i.status == ItemStatus.wishlist).fold(0, (sum, i) => sum + i.price);
+
+  int get ownedCount => items.where((i) => i.status == ItemStatus.owned).length;
+
+  /// Ce qu'il reste du budget (négatif en cas de dépassement).
+  double get remaining => (room?.budget ?? 0) - plannedSpend;
 
   double get budgetUsage => (room == null || room!.budget <= 0) ? 0 : plannedSpend / room!.budget;
 
@@ -67,17 +78,19 @@ class RoomDetailViewModel extends BaseViewModel {
       }
       safeNotify();
     });
-    _itemsSub = _itemsRepo.watchItems(_uid, roomId).listen(
-      (data) {
-        items = data;
-        loadingItems = false;
-        safeNotify();
-      },
-      onError: (Object _) {
-        loadingItems = false;
-        setError('Impossible de charger les meubles.');
-      },
-    );
+    _itemsSub = _itemsRepo
+        .watchItems(_uid, roomId)
+        .listen(
+          (data) {
+            items = data;
+            loadingItems = false;
+            safeNotify();
+          },
+          onError: (Object _) {
+            loadingItems = false;
+            setError('Impossible de charger les meubles.');
+          },
+        );
   }
 
   Future<bool> saveItem({FurnitureItem? existing, required FurnitureItem draft, XFile? photo}) {

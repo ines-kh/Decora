@@ -7,6 +7,7 @@ import '../../core/di/locator.dart';
 import '../../core/routing/transitions.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/common_widgets.dart';
+import '../../core/widgets/room_cover.dart';
 import '../../models/furniture_item.dart';
 import '../../models/room.dart';
 import '../../repositories/interfaces/auth_repository.dart';
@@ -67,7 +68,12 @@ class _RoomDetailView extends StatelessWidget {
     final vm = context.read<RoomDetailViewModel>();
     Navigator.push(
       context,
-      fadeThroughRoute(ChangeNotifierProvider.value(value: vm, child: ItemFormScreen(item: item))),
+      fadeThroughRoute(
+        ChangeNotifierProvider.value(
+          value: vm,
+          child: ItemFormScreen(item: item),
+        ),
+      ),
     );
   }
 
@@ -82,14 +88,17 @@ class _RoomDetailView extends StatelessWidget {
           SliverAppBar(
             expandedHeight: 220,
             pinned: true,
-            backgroundColor: AppColors.primary,
+            backgroundColor: room.type.colors.first,
             foregroundColor: Colors.white,
             flexibleSpace: FlexibleSpaceBar(
-              title: Text(room.name, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+              title: Text(
+                room.name,
+                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800),
+              ),
               background: Stack(
                 fit: StackFit.expand,
                 children: [
-                  NetImage(room.photoUrl, fallbackIcon: Icons.chair_outlined),
+                  RoomCover(room: room, emojiSize: 72),
                   const DecoratedBox(
                     decoration: BoxDecoration(
                       gradient: LinearGradient(
@@ -108,10 +117,12 @@ class _RoomDetailView extends StatelessWidget {
                 icon: const Icon(Icons.edit_outlined),
                 onPressed: () => Navigator.push(
                   context,
-                  fadeThroughRoute(ChangeNotifierProvider.value(
-                    value: context.read<RoomsViewModel>(),
-                    child: RoomFormScreen(room: room),
-                  )),
+                  fadeThroughRoute(
+                    ChangeNotifierProvider.value(
+                      value: context.read<RoomsViewModel>(),
+                      child: RoomFormScreen(room: room),
+                    ),
+                  ),
                 ),
               ),
               IconButton(
@@ -121,7 +132,9 @@ class _RoomDetailView extends StatelessWidget {
               ),
             ],
           ),
-          SliverToBoxAdapter(child: _BudgetCard(vm: vm, room: room)),
+          SliverToBoxAdapter(
+            child: _BudgetCard(vm: vm, room: room),
+          ),
           SliverToBoxAdapter(
             child: SingleChildScrollView(
               scrollDirection: Axis.horizontal,
@@ -129,8 +142,9 @@ class _RoomDetailView extends StatelessWidget {
               child: Row(
                 children: [
                   _filterChip(context, vm, null, 'Tous (${vm.items.length})'),
-                  ...ItemStatus.values.map((s) =>
-                      _filterChip(context, vm, s, '${s.label} (${vm.items.where((i) => i.status == s).length})')),
+                  ...ItemStatus.values.map(
+                    (s) => _filterChip(context, vm, s, '${s.label} (${vm.items.where((i) => i.status == s).length})'),
+                  ),
                 ],
               ),
             ),
@@ -179,11 +193,7 @@ class _RoomDetailView extends StatelessWidget {
   Widget _filterChip(BuildContext context, RoomDetailViewModel vm, ItemStatus? status, String label) {
     return Padding(
       padding: const EdgeInsets.only(right: 8),
-      child: FilterChip(
-        label: Text(label),
-        selected: vm.filter == status,
-        onSelected: (_) => vm.setFilter(status),
-      ),
+      child: FilterChip(label: Text(label), selected: vm.filter == status, onSelected: (_) => vm.setFilter(status)),
     );
   }
 }
@@ -193,54 +203,161 @@ class _BudgetCard extends StatelessWidget {
   final Room room;
   const _BudgetCard({required this.vm, required this.room});
 
+  /// Vert-turquoise tant que tout va bien, orange quand on approche du budget, rouge au-delà.
+  Color get _color {
+    if (vm.overBudget) return AppColors.error;
+    if (vm.budgetUsage >= 0.8) return AppColors.orange;
+    return AppColors.secondary;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final color = vm.overBudget ? AppColors.error : AppColors.secondary;
-    return Card(
-      margin: const EdgeInsets.all(16),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Text('${room.type.emoji} ${room.type.label} · ${room.style}',
-                    style: TextStyle(color: Colors.grey.shade700)),
-                const Spacer(),
-                Text('${room.areaM2.toStringAsFixed(1)} m²', style: const TextStyle(fontWeight: FontWeight.w600)),
-              ],
-            ),
-            const SizedBox(height: 14),
-            Row(
-              children: [
-                Text(_money.format(vm.plannedSpend),
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, color: color)),
-                Text(' / ${_money.format(room.budget)}', style: TextStyle(color: Colors.grey.shade600)),
-                const Spacer(),
-                if (vm.overBudget)
-                  const Chip(
-                    label: Text('Budget dépassé', style: TextStyle(color: Colors.white, fontSize: 11)),
-                    backgroundColor: AppColors.error,
-                    visualDensity: VisualDensity.compact,
-                  ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(6),
-              child: TweenAnimationBuilder<double>(
-                tween: Tween(begin: 0, end: vm.budgetUsage.clamp(0, 1)),
-                duration: const Duration(milliseconds: 700),
-                curve: Curves.easeOutCubic,
-                builder: (_, v, _) => LinearProgressIndicator(
-                  value: v,
-                  minHeight: 10,
-                  color: color,
-                  backgroundColor: Colors.grey.shade200,
+    final color = _color;
+    final percent = (vm.budgetUsage * 100).round();
+    final remaining = vm.remaining;
+    return Container(
+      margin: const EdgeInsets.fromLTRB(16, 16, 16, 12),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: [BoxShadow(color: color.withValues(alpha: 0.18), blurRadius: 18, offset: const Offset(0, 8))],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Wrap(
+            spacing: 8,
+            runSpacing: 6,
+            children: [
+              _InfoChip(icon: Icons.palette_outlined, text: room.style),
+              _InfoChip(icon: Icons.straighten, text: room.dimensionsLabel),
+              _InfoChip(icon: Icons.crop_square_rounded, text: '${room.areaM2.toStringAsFixed(1)} m²'),
+            ],
+          ),
+          const SizedBox(height: 18),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('Budget engagé', style: TextStyle(color: Colors.grey.shade600, fontSize: 12.5)),
+                    Text(
+                      _money.format(vm.plannedSpend),
+                      style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: color),
+                    ),
+                    Text(
+                      'sur ${_money.format(room.budget)}',
+                      style: TextStyle(color: Colors.grey.shade600, fontSize: 12.5),
+                    ),
+                  ],
                 ),
               ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: color.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Column(
+                  children: [
+                    Text(
+                      remaining >= 0 ? 'Il reste' : 'Dépassé de',
+                      style: TextStyle(color: color, fontSize: 11.5, fontWeight: FontWeight.w600),
+                    ),
+                    Text(
+                      _money.format(remaining.abs()),
+                      style: TextStyle(color: color, fontSize: 17, fontWeight: FontWeight.w800),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 14),
+          ClipRRect(
+            borderRadius: BorderRadius.circular(8),
+            child: TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: vm.budgetUsage.clamp(0, 1)),
+              duration: const Duration(milliseconds: 700),
+              curve: Curves.easeOutCubic,
+              builder: (_, v, _) =>
+                  LinearProgressIndicator(value: v, minHeight: 12, color: color, backgroundColor: Colors.grey.shade200),
             ),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            vm.overBudget ? 'Budget dépassé ($percent %)' : '$percent % du budget utilisé',
+            style: TextStyle(color: color, fontSize: 12, fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              _MiniStat(label: 'Acheté', value: _money.format(vm.boughtSpend), color: AppColors.success),
+              _MiniStat(label: 'À acheter', value: _money.format(vm.wishlistSpend), color: AppColors.orange),
+              _MiniStat(
+                label: 'Possédé',
+                value: '${vm.ownedCount} meuble${vm.ownedCount > 1 ? 's' : ''}',
+                color: Colors.blueGrey,
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _InfoChip extends StatelessWidget {
+  final IconData icon;
+  final String text;
+  const _InfoChip({required this.icon, required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      decoration: BoxDecoration(
+        color: AppColors.primary.withValues(alpha: 0.09),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 15, color: AppColors.primary),
+          const SizedBox(width: 5),
+          Text(text, style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
+        ],
+      ),
+    );
+  }
+}
+
+class _MiniStat extends StatelessWidget {
+  final String label;
+  final String value;
+  final Color color;
+  const _MiniStat({required this.label, required this.value, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Expanded(
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 3),
+        padding: const EdgeInsets.symmetric(vertical: 9, horizontal: 6),
+        decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(14)),
+        child: Column(
+          children: [
+            Text(
+              value,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 13),
+            ),
+            const SizedBox(height: 1),
+            Text(label, style: TextStyle(color: Colors.grey.shade700, fontSize: 11)),
           ],
         ),
       ),
@@ -254,10 +371,10 @@ class _ItemTile extends StatelessWidget {
   const _ItemTile({required this.item, required this.onTap});
 
   Color get _statusColor => switch (item.status) {
-        ItemStatus.owned => Colors.blueGrey,
-        ItemStatus.wishlist => Colors.orange.shade700,
-        ItemStatus.bought => AppColors.success,
-      };
+    ItemStatus.owned => Colors.blueGrey,
+    ItemStatus.wishlist => Colors.orange.shade700,
+    ItemStatus.bought => AppColors.success,
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -307,8 +424,10 @@ class _ItemTile extends StatelessWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(item.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-                      Text('${item.category} · ${_money.format(item.price)}',
-                          style: TextStyle(color: Colors.grey.shade600, fontSize: 13)),
+                      Text(
+                        '${item.category} · ${_money.format(item.price)}',
+                        style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
+                      ),
                       const SizedBox(height: 4),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -316,8 +435,10 @@ class _ItemTile extends StatelessWidget {
                           color: _statusColor.withValues(alpha: 0.12),
                           borderRadius: BorderRadius.circular(10),
                         ),
-                        child: Text(item.status.label,
-                            style: TextStyle(color: _statusColor, fontSize: 11, fontWeight: FontWeight.w600)),
+                        child: Text(
+                          item.status.label,
+                          style: TextStyle(color: _statusColor, fontSize: 11, fontWeight: FontWeight.w600),
+                        ),
                       ),
                     ],
                   ),

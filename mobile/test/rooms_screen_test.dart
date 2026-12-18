@@ -52,8 +52,11 @@ class _Rooms implements RoomRepository {
 }
 
 class _Items implements ItemRepository {
+  final List<FurnitureItem> items;
+  _Items([this.items = const []]);
+
   @override
-  Stream<List<FurnitureItem>> watchItems(String uid, String roomId) => Stream.value(const []);
+  Stream<List<FurnitureItem>> watchItems(String uid, String roomId) => Stream.value(items);
   @override
   Future<void> addItem(String uid, FurnitureItem item) async {}
   @override
@@ -109,5 +112,55 @@ void main() {
     }
     await tester.pump(const Duration(seconds: 1));
     expect(find.text('Aucun meuble'), findsOneWidget, reason: 'la pièce est ouverte');
+  });
+
+  testWidgets('le détail de la pièce montre ce qu\'il reste du budget et la répartition', (tester) async {
+    final now = DateTime(2026);
+    FurnitureItem item(String id, double price, ItemStatus status) => FurnitureItem(
+      id: id,
+      roomId: 'r1',
+      name: 'Meuble $id',
+      category: 'Table',
+      price: price,
+      status: status,
+      createdAt: now,
+    );
+    await locator.unregister<ItemRepository>();
+    locator.registerSingleton<ItemRepository>(
+      _Items([
+        item('a', 100, ItemStatus.owned),
+        item('b', 300, ItemStatus.bought),
+        item('c', 600, ItemStatus.wishlist),
+      ]),
+    );
+    await initializeDateFormatting('fr_FR');
+    tester.view.physicalSize = const Size(900, 2400);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(
+      MultiProvider(
+        providers: [
+          ChangeNotifierProvider(create: (_) => RoomsViewModel(_Rooms(), _Auth(), CloudinaryService())),
+          ChangeNotifierProvider(create: (_) => ProfileViewModel(_Profile(), _Auth())),
+        ],
+        child: const MaterialApp(home: RoomsScreen()),
+      ),
+    );
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.text('Test'));
+    for (var i = 0; i < 20; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+
+    expect(tester.takeException(), isNull);
+    expect(find.text('Il reste'), findsOneWidget, reason: '3 500 − 900 = 2 600 DT');
+    expect(find.textContaining('26 % du budget utilisé'), findsOneWidget);
+    expect(find.text('Acheté'), findsWidgets);
+    expect(find.text('À acheter'), findsWidgets);
+    expect(find.text('1 meuble'), findsOneWidget, reason: 'un meuble déjà possédé');
+    expect(find.text('4 × 5 m'), findsOneWidget, reason: 'dimensions en mètres');
   });
 }

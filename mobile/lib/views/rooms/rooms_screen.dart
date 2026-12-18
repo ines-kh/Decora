@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_drawer.dart';
 import '../../core/widgets/common_widgets.dart';
+import '../../core/widgets/room_cover.dart';
 import '../../models/room.dart';
 import '../../viewmodels/profile_viewmodel.dart';
 import '../../viewmodels/rooms_viewmodel.dart';
@@ -196,7 +197,7 @@ class _RoomCard extends StatelessWidget {
               child: Stack(
                 fit: StackFit.expand,
                 children: [
-                  NetImage(room.photoUrl, fallbackIcon: Icons.chair_outlined),
+                  RoomCover(room: room),
                   Positioned(
                     top: 8,
                     left: 8,
@@ -218,12 +219,17 @@ class _RoomCard extends StatelessWidget {
                     room.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15),
+                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
                   ),
                   const SizedBox(height: 2),
                   Text(
-                    '${room.areaM2.toStringAsFixed(1)} m² · ${_money.format(room.budget)}',
-                    style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+                    '${room.dimensionsLabel} · ${room.areaM2.toStringAsFixed(1)} m²',
+                    style: TextStyle(color: Colors.grey.shade600, fontSize: 11.5),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    _money.format(room.budget),
+                    style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w800, fontSize: 14),
                   ),
                 ],
               ),

@@ -46,6 +46,12 @@ class Room {
   /// Surface en m².
   double get areaM2 => (widthCm * lengthCm) / 10000;
 
+  /// Dimensions en mètres, par exemple « 4 × 5,5 m ».
+  String get dimensionsLabel {
+    String m(double cm) => (cm / 100).toStringAsFixed(2).replaceAll(RegExp(r'\.?0+$'), '').replaceAll('.', ',');
+    return '${m(widthCm)} × ${m(lengthCm)} m';
+  }
+
   Room copyWith({
     String? name,
     RoomType? type,
@@ -70,16 +76,16 @@ class Room {
   }
 
   Map<String, dynamic> toMap() => {
-        'name': name,
-        'type': type.name,
-        'widthCm': widthCm,
-        'lengthCm': lengthCm,
-        'budget': budget,
-        'style': style,
-        'photoUrl': photoUrl,
-        'createdAt': Timestamp.fromDate(createdAt),
-        'updatedAt': Timestamp.fromDate(updatedAt),
-      };
+    'name': name,
+    'type': type.name,
+    'widthCm': widthCm,
+    'lengthCm': lengthCm,
+    'budget': budget,
+    'style': style,
+    'photoUrl': photoUrl,
+    'createdAt': Timestamp.fromDate(createdAt),
+    'updatedAt': Timestamp.fromDate(updatedAt),
+  };
 
   factory Room.fromFirestore(DocumentSnapshot<Map<String, dynamic>> doc) {
     final d = doc.data() ?? {};
