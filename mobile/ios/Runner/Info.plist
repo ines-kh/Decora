@@ -14,6 +14,19 @@
 	<string>Poser tes questions à la voix.</string>
 	<key>NSSpeechRecognitionUsageDescription</key>
 	<string>Transformer ta voix en texte.</string>
+	<key>GIDClientID</key>
+	<string>900885254526-at0dkofb6d4245n71jlegaav6q9civ7e.apps.googleusercontent.com</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleTypeRole</key>
+			<string>Editor</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>com.googleusercontent.apps.900885254526-at0dkofb6d4245n71jlegaav6q9civ7e</string>
+			</array>
+		</dict>
+	</array>
 	<key>CFBundleDisplayName</key>
 	<string>Decora</string>
 	<key>CFBundleExecutable</key>
@@ -23,7 +36,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>decora</string>
+	<string>Decora</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>

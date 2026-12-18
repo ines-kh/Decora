@@ -12,7 +12,20 @@
           "package_name": "com.decora.decora"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "900885254526-m61lch690aj17e5bpvp59kh8pf8v1mpp.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.decora.decora",
+            "certificate_hash": "d26a5006ccd75d056c3ef9a997102b05271134f7"
+          }
+        },
+        {
+          "client_id": "900885254526-3a8smcqjae2qlasl7q7jqt0l25lb6usl.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyBCgbu23bE4poLpBhdqD3qIeKWAo8UpLok"
@@ -20,7 +33,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "900885254526-3a8smcqjae2qlasl7q7jqt0l25lb6usl.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "900885254526-at0dkofb6d4245n71jlegaav6q9civ7e.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.decora.decora"
+              }
+            }
+          ]
         }
       }
     }

@@ -107,16 +107,18 @@ et ajouter l'empreinte SHA-1 de l'application Android.
 ### 4. Application mobile
 ```bash
 cd mobile
+cp config/dev.example.json config/dev.json   # puis remplir les valeurs
 flutter pub get
-flutter run \
-  --dart-define=API_BASE_URL=http://<IP_DU_PC>:3000 \
-  --dart-define=CLOUDINARY_CLOUD_NAME=<cloud_name> \
-  --dart-define=CLOUDINARY_UPLOAD_PRESET=<preset_non_signe>
+flutter run --dart-define-from-file=config/dev.json
 ```
+- `config/dev.json` : émulateur Android (`API_BASE_URL` = `http://10.0.2.2:3000`)
+- `config/phone.json` : téléphone réel sur le même Wi-Fi (`API_BASE_URL` = `http://<IP_DU_PC>:3000`)
+
+Ces fichiers contiennent les valeurs réelles et ne sont pas versionnés.
 
 ### Générer l'APK
 ```bash
-flutter build apk --release --dart-define=API_BASE_URL=... --dart-define=CLOUDINARY_CLOUD_NAME=... --dart-define=CLOUDINARY_UPLOAD_PRESET=...
+flutter build apk --release --dart-define-from-file=config/phone.json
 ```
 L'APK se trouve dans `mobile/build/app/outputs/flutter-apk/app-release.apk`.
 

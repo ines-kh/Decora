@@ -56,13 +56,14 @@ class DefaultFirebaseOptions {
     projectId: 'decora-app-2612',
     storageBucket: 'decora-app-2612.firebasestorage.app',
   );
-
   static const FirebaseOptions ios = FirebaseOptions(
     apiKey: 'AIzaSyBIixddWfPO3_3RhOEdXafR5ifR9oZxudw',
     appId: '1:900885254526:ios:42f04ee673d115825c632f',
     messagingSenderId: '900885254526',
     projectId: 'decora-app-2612',
     storageBucket: 'decora-app-2612.firebasestorage.app',
+    androidClientId: '900885254526-m61lch690aj17e5bpvp59kh8pf8v1mpp.apps.googleusercontent.com',
+    iosClientId: '900885254526-at0dkofb6d4245n71jlegaav6q9civ7e.apps.googleusercontent.com',
     iosBundleId: 'com.decora.decora',
   );
 }
