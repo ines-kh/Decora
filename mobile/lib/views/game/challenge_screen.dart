@@ -132,7 +132,8 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
         key: ValueKey('${_challenge.number}-${_controller.hashCode}'),
         controller: _controller,
         showClearance: true,
-        hint: 'Ta pièce fait ${_challenge.sizeLabel} · glisse pour tourner, la zone orange doit rester libre',
+        hint:
+            'Ta pièce fait ${_challenge.sizeLabel} · glisse pour tourner, la zone verte devant la porte doit rester libre',
         extraActions: ListenableBuilder(
           listenable: _controller,
           builder: (context, _) {
