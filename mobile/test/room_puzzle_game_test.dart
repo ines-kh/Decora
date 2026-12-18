@@ -1,5 +1,6 @@
 import 'package:decora/game/puzzle_models.dart';
 import 'package:decora/game/room_puzzle_game.dart';
+import 'package:flame/components.dart';
 import 'package:flame/game.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -80,5 +81,27 @@ void main() {
     expect(game.placed.value, 3);
     expect(game.finished, isTrue);
     expect(doneMistakes, 0);
+  });
+
+  testWidgets('un meuble bien placé déclenche des confettis qui disparaissent ensuite', (tester) async {
+    final game = await _start(tester, kPuzzleLevels.first);
+    final piece = game.pieces.first;
+    final target = game.slotCenter(piece.spec);
+    await _drag(tester, Offset(piece.position.x, piece.position.y), Offset(target.x, target.y));
+
+    int confetti() => game.children.whereType<ParticleSystemComponent>().length;
+    expect(confetti(), greaterThan(0));
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump();
+    expect(confetti(), 0, reason: 'les particules se retirent seules après leur durée de vie');
+  });
+
+  testWidgets('les 5 niveaux se construisent sans erreur', (tester) async {
+    for (final level in kPuzzleLevels) {
+      final game = await _start(tester, level);
+      expect(tester.takeException(), isNull, reason: 'niveau ${level.number}');
+      expect(game.pieces.length, level.pieces.length);
+      await tester.pumpWidget(const SizedBox());
+    }
   });
 }
