@@ -59,6 +59,7 @@ dependencies:
   intl: ^0.20.3
   flutter_localizations:
     sdk: flutter
+  http_parser: ^4.1.3
 
 dev_dependencies:
   flutter_test:
