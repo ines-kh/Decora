@@ -95,7 +95,7 @@ class AutoLayout {
     var s = 0.0;
 
     if (_againstWall.contains(item.category)) {
-      s += wallGap * 4 + _backGap(room, item, p) * 6; // dos au mur
+      s += wallGap * 4 + backGap(room, item, p) * 6; // dos au mur
       s += _windowPenalty(room, item, p, openings);
       if (item.category == 'Lit') s += _distance(p.x, p.z, cx, cz) * 0.15; // plutôt vers le milieu du mur
     } else if (item.category == 'Table') {
@@ -113,7 +113,7 @@ class AutoLayout {
         );
         s +=
             _distance(p.x, p.z, target.placement!.x, target.placement!.z) * 2 +
-            _facingError(p, target.placement!.x, target.placement!.z) * 1.5;
+            facingError(p, target.placement!.x, target.placement!.z) * 1.5;
       }
     } else if (item.isRug) {
       final bed = placed.where((o) => o.category == 'Lit');
@@ -137,7 +137,7 @@ class AutoLayout {
   }
 
   /// Distance entre le dos du meuble et le mur vers lequel il est tourné (0 = collé).
-  static double _backGap(RoomSpace room, PlanItem item, Placement p) {
+  static double backGap(RoomSpace room, PlanItem item, Placement p) {
     final e = item.halfExtents(p.rotationDeg);
     switch (((p.rotationDeg % 360) + 360) % 360 ~/ 90) {
       case 0:
@@ -152,7 +152,7 @@ class AutoLayout {
   }
 
   /// Écart (en degrés) entre là où regarde le meuble et le point (tx, tz).
-  static double _facingError(Placement p, double tx, double tz) {
+  static double facingError(Placement p, double tx, double tz) {
     final want = math.atan2(tx - p.x, tz - p.z) * 180 / math.pi;
     var diff = (want - p.rotationDeg) % 360;
     if (diff > 180) diff -= 360;
@@ -160,19 +160,26 @@ class AutoLayout {
     return diff.abs();
   }
 
-  /// Évite de cacher une fenêtre derrière un meuble haut.
-  static double _windowPenalty(RoomSpace room, PlanItem item, Placement p, List<RoomOpening> openings) {
+  /// Vrai si un meuble haut cache une fenêtre (ou presque) à cette position.
+  static bool blocksWindow(RoomSpace room, PlanItem item, Placement p, List<RoomOpening> openings) =>
+      _blockedWindows(room, item, p, openings) > 0;
+
+  static int _blockedWindows(RoomSpace room, PlanItem item, Placement p, List<RoomOpening> openings) {
     if (item.height < 120) return 0;
     final e = item.halfExtents(p.rotationDeg);
-    var penalty = 0.0;
+    var count = 0;
     for (final o in openings.where((o) => !o.isDoor)) {
       final a = o.pointOnWall(room, o.center - o.width / 2, 0), b = o.pointOnWall(room, o.center + o.width / 2, 0);
       final x0 = math.min(a.x, b.x), x1 = math.max(a.x, b.x), z0 = math.min(a.z, b.z), z1 = math.max(a.z, b.z);
       final near = p.x + e.hx > x0 - 20 && p.x - e.hx < x1 + 20 && p.z + e.hz > z0 - 20 && p.z - e.hz < z1 + 20;
-      if (near) penalty += 400;
+      if (near) count++;
     }
-    return penalty;
+    return count;
   }
+
+  /// Évite de cacher une fenêtre derrière un meuble haut.
+  static double _windowPenalty(RoomSpace room, PlanItem item, Placement p, List<RoomOpening> openings) =>
+      _blockedWindows(room, item, p, openings) * 400.0;
 
   static double _distance(double ax, double az, double bx, double bz) =>
       math.sqrt((ax - bx) * (ax - bx) + (az - bz) * (az - bz));

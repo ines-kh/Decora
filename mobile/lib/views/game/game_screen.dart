@@ -11,6 +11,8 @@ import '../../game/puzzle_models.dart';
 import '../../game/rewards.dart';
 import '../../models/score_models.dart';
 import '../../viewmodels/game_viewmodel.dart';
+import '../../game/room_challenges.dart';
+import 'challenge_screen.dart';
 import 'puzzle_screen.dart';
 import 'reward_widgets.dart';
 import 'trophy_screen.dart';
@@ -60,7 +62,49 @@ class _GameScreenState extends State<GameScreen> {
             ),
             const SizedBox(height: 10),
             ...kPuzzleLevels.indexed.map(
-              (e) => _LevelCard(level: e.$2).animate().fadeIn(delay: (80 * e.$1).ms).slideY(begin: 0.1),
+              (e) => _LevelCard(
+                number: e.$2.number,
+                title: e.$2.title,
+                subtitle: e.$2.subtitle,
+                unlocked: vm.isUnlocked(e.$2),
+                lockedText: 'Termine le niveau ${e.$2.number - 1} pour le débloquer',
+                onPlay: () => Navigator.push(
+                  context,
+                  sharedAxisRoute(
+                    ChangeNotifierProvider.value(
+                      value: vm,
+                      child: PuzzleScreen(level: e.$2),
+                    ),
+                  ),
+                ),
+              ).animate().fadeIn(delay: (80 * e.$1).ms).slideY(begin: 0.1),
+            ),
+            const SizedBox(height: 14),
+            const _SectionTitle(icon: Icons.view_in_ar_rounded, title: 'Aménagement 3D', color: AppColors.secondary),
+            Text(
+              'Des pièces de toutes tailles, avec portes et fenêtres : place chaque meuble en 3D comme dans la réalité et respecte les règles de décoration.',
+              style: TextStyle(color: Colors.grey.shade700, height: 1.4, fontSize: 13),
+            ),
+            const SizedBox(height: 10),
+            ...kRoomChallenges.map(
+              (c) => _LevelCard(
+                number: c.number,
+                title: c.title,
+                subtitle: c.subtitle,
+                icon: Icons.view_in_ar_rounded,
+                unlocked: vm.isChallengeUnlocked(c),
+                lockedText:
+                    'Termine le niveau ${c.number == kRoomChallenges.first.number ? 1 : c.number - 1} pour le débloquer',
+                onPlay: () => Navigator.push(
+                  context,
+                  sharedAxisRoute(
+                    ChangeNotifierProvider.value(
+                      value: vm,
+                      child: ChallengeScreen(challenge: c),
+                    ),
+                  ),
+                ),
+              ),
             ),
             const SizedBox(height: 14),
             _SectionTitle(
@@ -146,15 +190,29 @@ class _GameScreenState extends State<GameScreen> {
 }
 
 class _LevelCard extends StatelessWidget {
-  final PuzzleLevel level;
-  const _LevelCard({required this.level});
+  final int number;
+  final String title;
+  final String subtitle;
+  final bool unlocked;
+  final String lockedText;
+  final VoidCallback onPlay;
+  final IconData? icon;
+
+  const _LevelCard({
+    required this.number,
+    required this.title,
+    required this.subtitle,
+    required this.unlocked,
+    required this.lockedText,
+    required this.onPlay,
+    this.icon,
+  });
 
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<GameViewModel>();
-    final unlocked = vm.isUnlocked(level);
-    final best = vm.progress.bestScore[level.number];
-    final stars = vm.progress.bestStars[level.number] ?? 0;
+    final best = vm.progress.bestScore[number];
+    final stars = vm.progress.bestStars[number] ?? 0;
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
@@ -168,17 +226,7 @@ class _LevelCard extends StatelessWidget {
         color: Colors.transparent,
         child: InkWell(
           borderRadius: BorderRadius.circular(20),
-          onTap: unlocked
-              ? () => Navigator.push(
-                  context,
-                  sharedAxisRoute(
-                    ChangeNotifierProvider.value(
-                      value: vm,
-                      child: PuzzleScreen(level: level),
-                    ),
-                  ),
-                )
-              : () => showAppSnack(context, 'Termine d\'abord le niveau ${level.number - 1}.'),
+          onTap: unlocked ? onPlay : () => showAppSnack(context, lockedText),
           child: Padding(
             padding: const EdgeInsets.all(14),
             child: Row(
@@ -193,10 +241,12 @@ class _LevelCard extends StatelessWidget {
                     borderRadius: BorderRadius.circular(15),
                   ),
                   child: unlocked
-                      ? Text(
-                          '${level.number}',
-                          style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 18),
-                        )
+                      ? (icon != null
+                            ? Icon(icon, color: Colors.white, size: 24)
+                            : Text(
+                                '$number',
+                                style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 18),
+                              ))
                       : const Icon(Icons.lock_rounded, color: Colors.black38, size: 22),
                 ),
                 const SizedBox(width: 14),
@@ -204,12 +254,12 @@ class _LevelCard extends StatelessWidget {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(level.title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
+                      Text(title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15.5)),
                       const SizedBox(height: 2),
                       Text(
                         unlocked
-                            ? '${level.subtitle}${best != null ? ' · record ${_points.format(best)} pts' : ''}'
-                            : 'Termine le niveau ${level.number - 1} pour le débloquer',
+                            ? '$subtitle${best != null ? ' · record ${_points.format(best)} pts' : ''}'
+                            : lockedText,
                         style: const TextStyle(fontSize: 12, color: Colors.black54),
                       ),
                     ],
@@ -367,7 +417,7 @@ class _RankCard extends StatelessWidget {
               _Stat(
                 icon: Icons.star_rounded,
                 color: AppColors.accent,
-                text: '${vm.progress.totalStars} / ${kPuzzleLevels.length * 3}',
+                text: '${vm.progress.totalStars} / ${(kPuzzleLevels.length + kRoomChallenges.length) * 3}',
                 label: 'étoiles',
               ),
               _Stat(

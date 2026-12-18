@@ -27,12 +27,7 @@ class PuzzleLevel {
   final String subtitle;
   final List<PuzzlePieceSpec> pieces;
 
-  const PuzzleLevel({
-    required this.number,
-    required this.title,
-    required this.subtitle,
-    required this.pieces,
-  });
+  const PuzzleLevel({required this.number, required this.title, required this.subtitle, required this.pieces});
 
   /// Temps de référence : en dessous, le joueur gagne un bonus.
   int get parSeconds => 20 + pieces.length * 10;
@@ -111,11 +106,7 @@ class PuzzleScoring {
   static const perfectBonus = 200;
 
   /// Détail du score : utile pour l'afficher à la fin de la partie.
-  static ScoreBreakdown breakdown({
-    required PuzzleLevel level,
-    required int seconds,
-    required int mistakes,
-  }) {
+  static ScoreBreakdown breakdown({required PuzzleLevel level, required int seconds, required int mistakes}) {
     final base = level.pieces.length * pointsPerPiece;
     final timeBonus = (level.parSeconds - seconds).clamp(0, level.parSeconds) * bonusPerSecond;
     final perfect = mistakes == 0 ? perfectBonus : 0;
@@ -123,11 +114,8 @@ class PuzzleScoring {
     return ScoreBreakdown(base: base, timeBonus: timeBonus, perfect: perfect, penalty: penalty);
   }
 
-  static int score({
-    required PuzzleLevel level,
-    required int seconds,
-    required int mistakes,
-  }) => breakdown(level: level, seconds: seconds, mistakes: mistakes).total;
+  static int score({required PuzzleLevel level, required int seconds, required int mistakes}) =>
+      breakdown(level: level, seconds: seconds, mistakes: mistakes).total;
 
   /// Étoiles de 1 à 3 selon la rapidité et les erreurs.
   static int stars({required PuzzleLevel level, required int seconds, required int mistakes}) {

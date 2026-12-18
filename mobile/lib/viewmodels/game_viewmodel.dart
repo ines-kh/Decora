@@ -1,4 +1,5 @@
 import '../game/puzzle_models.dart';
+import '../game/room_challenges.dart';
 import '../game/rewards.dart';
 import '../models/catalog_item.dart';
 import '../models/score_models.dart';
@@ -44,6 +45,10 @@ class GameViewModel extends BaseViewModel {
   /// Niveau 1 toujours ouvert ; les suivants s'ouvrent quand le précédent est réussi.
   bool isUnlocked(PuzzleLevel level) => level.number == 1 || progress.cleared(level.number - 1);
 
+  /// Les niveaux 3D s'ouvrent après le premier niveau, puis un par un.
+  bool isChallengeUnlocked(RoomChallenge c) =>
+      c.number == kRoomChallenges.first.number ? progress.cleared(1) : progress.cleared(c.number - 1);
+
   CatalogItem? itemFor(Reward reward) => reward.catalogId == null ? null : catalogById[reward.catalogId];
 
   Future<void> load() async {
@@ -67,13 +72,21 @@ class GameViewModel extends BaseViewModel {
     required int score,
     required int stars,
     required int seconds,
+  }) => submitResult(levelNumber: level.number, score: score, stars: stars, seconds: seconds);
+
+  /// Même chose pour n'importe quel niveau (puzzle 2D ou pièce 3D), désigné par son numéro.
+  Future<ScoreOutcome> submitResult({
+    required int levelNumber,
+    required int score,
+    required int stars,
+    required int seconds,
   }) async {
     final before = progress;
-    final after = before.withResult(level: level.number, score: score, stars: stars);
+    final after = before.withResult(level: levelNumber, score: score, stars: stars);
     progress = after;
     safeNotify();
 
-    final ok = await runBusy(() => _scores.submit(level: level.number, score: score, stars: stars, durationS: seconds));
+    final ok = await runBusy(() => _scores.submit(level: levelNumber, score: score, stars: stars, durationS: seconds));
     if (ok) {
       try {
         leaderboard = await _scores.leaderboard();

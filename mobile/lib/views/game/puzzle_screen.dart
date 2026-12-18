@@ -40,11 +40,16 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     final action = await showDialog<String>(
       context: context,
       barrierDismissible: false,
-      builder: (_) => _ResultDialog(
-        breakdown: breakdown,
+      builder: (_) => ResultDialog(
+        total: breakdown.total,
         stars: stars,
-        seconds: seconds,
-        mistakes: mistakes,
+        subtitle: '$seconds s · $mistakes erreur${mistakes > 1 ? 's' : ''}',
+        lines: [
+          ResultLine('Meubles placés', breakdown.base),
+          ResultLine('Rapidité', breakdown.timeBonus),
+          if (breakdown.perfect > 0) ResultLine('Sans faute', breakdown.perfect, highlight: true),
+          if (breakdown.penalty > 0) ResultLine('Erreurs', -breakdown.penalty),
+        ],
         outcome: outcome,
         vm: vm,
         hasNext: next != null,
@@ -134,20 +139,34 @@ class _Stat extends StatelessWidget {
 
 final _points = NumberFormat.decimalPattern('fr_FR');
 
-class _ResultDialog extends StatelessWidget {
-  final ScoreBreakdown breakdown;
+/// Une ligne du détail du score (valeur négative = pénalité).
+class ResultLine {
+  final String label;
+  final int value;
+  final bool highlight;
+  const ResultLine(this.label, this.value, {this.highlight = false});
+}
+
+/// Fin de partie : étoiles, score, détail, récompenses débloquées et choix de la suite.
+class ResultDialog extends StatelessWidget {
+  final String title;
   final int stars;
-  final int seconds;
-  final int mistakes;
+  final int total;
+  final String subtitle;
+  final List<ResultLine> lines;
+  final Widget? extra;
   final Future<ScoreOutcome> outcome;
   final GameViewModel vm;
   final bool hasNext;
 
-  const _ResultDialog({
-    required this.breakdown,
+  const ResultDialog({
+    super.key,
+    this.title = 'Pièce aménagée ! 🎉',
     required this.stars,
-    required this.seconds,
-    required this.mistakes,
+    required this.total,
+    required this.subtitle,
+    required this.lines,
+    this.extra,
     required this.outcome,
     required this.vm,
     required this.hasNext,
@@ -171,9 +190,9 @@ class _ResultDialog extends StatelessWidget {
                 decoration: const BoxDecoration(gradient: AppGradients.deep),
                 child: Column(
                   children: [
-                    const Text(
-                      'Pièce aménagée ! 🎉',
-                      style: TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w800),
+                    Text(
+                      title,
+                      style: const TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w800),
                     ),
                     const SizedBox(height: 10),
                     Row(
@@ -192,13 +211,10 @@ class _ResultDialog extends StatelessWidget {
                     ),
                     const SizedBox(height: 6),
                     Text(
-                      '${_points.format(breakdown.total)} points',
+                      '${_points.format(total)} points',
                       style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w800),
                     ),
-                    Text(
-                      '$seconds s · $mistakes erreur${mistakes > 1 ? 's' : ''}',
-                      style: const TextStyle(color: Colors.white70, fontSize: 13),
-                    ),
+                    Text(subtitle, style: const TextStyle(color: Colors.white70, fontSize: 13)),
                   ],
                 ),
               ),
@@ -206,10 +222,8 @@ class _ResultDialog extends StatelessWidget {
                 padding: const EdgeInsets.fromLTRB(20, 14, 20, 6),
                 child: Column(
                   children: [
-                    _Line('Meubles placés', breakdown.base),
-                    _Line('Rapidité', breakdown.timeBonus),
-                    if (breakdown.perfect > 0) _Line('Sans faute', breakdown.perfect, highlight: true),
-                    if (breakdown.penalty > 0) _Line('Erreurs', -breakdown.penalty),
+                    for (final l in lines) _Line(l.label, l.value, highlight: l.highlight),
+                    ?extra,
                   ],
                 ),
               ),
