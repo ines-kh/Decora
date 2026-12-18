@@ -73,6 +73,32 @@ const kPuzzleLevels = <PuzzleLevel>[
       PuzzlePieceSpec(id: 'lamp', label: 'Lampe', emoji: '💡', x: 0.70, y: 0.12, w: 0.11, h: 0.15),
     ],
   ),
+  PuzzleLevel(
+    number: 4,
+    title: 'La cuisine',
+    subtitle: '6 meubles',
+    pieces: [
+      PuzzlePieceSpec(id: 'fridge', label: 'Réfrigérateur', emoji: '🧊', x: 0.10, y: 0.20, w: 0.16, h: 0.34),
+      PuzzlePieceSpec(id: 'stove', label: 'Cuisinière', emoji: '🍳', x: 0.30, y: 0.12, w: 0.18, h: 0.20),
+      PuzzlePieceSpec(id: 'sink', label: 'Évier', emoji: '🚰', x: 0.58, y: 0.12, w: 0.22, h: 0.20),
+      PuzzlePieceSpec(id: 'table', label: 'Table', emoji: '🍽️', x: 0.50, y: 0.58, w: 0.40, h: 0.30),
+      PuzzlePieceSpec(id: 'chair', label: 'Chaise', emoji: '🪑', x: 0.12, y: 0.62, w: 0.14, h: 0.18),
+      PuzzlePieceSpec(id: 'lamp', label: 'Lampe', emoji: '💡', x: 0.88, y: 0.20, w: 0.12, h: 0.16),
+    ],
+  ),
+  PuzzleLevel(
+    number: 5,
+    title: 'La salle de bain',
+    subtitle: '6 meubles',
+    pieces: [
+      PuzzlePieceSpec(id: 'bath', label: 'Baignoire', emoji: '🛁', x: 0.30, y: 0.25, w: 0.52, h: 0.30),
+      PuzzlePieceSpec(id: 'toilet', label: 'Toilettes', emoji: '🚽', x: 0.80, y: 0.20, w: 0.16, h: 0.22),
+      PuzzlePieceSpec(id: 'sink', label: 'Lavabo', emoji: '🚰', x: 0.80, y: 0.55, w: 0.18, h: 0.18),
+      PuzzlePieceSpec(id: 'mirror', label: 'Miroir', emoji: '🪞', x: 0.30, y: 0.68, w: 0.34, h: 0.12),
+      PuzzlePieceSpec(id: 'plant', label: 'Plante', emoji: '🪴', x: 0.10, y: 0.88, w: 0.12, h: 0.14),
+      PuzzlePieceSpec(id: 'towels', label: 'Serviettes', emoji: '🧺', x: 0.62, y: 0.86, w: 0.20, h: 0.14),
+    ],
+  ),
 ];
 
 /// Calcul du score, séparé du jeu pour pouvoir être testé.
@@ -80,6 +106,9 @@ class PuzzleScoring {
   static const pointsPerPiece = 100;
   static const bonusPerSecond = 10;
   static const penaltyPerMistake = 20;
+
+  /// Prime pour un niveau terminé sans aucune erreur.
+  static const perfectBonus = 200;
 
   static int score({
     required PuzzleLevel level,
@@ -89,7 +118,8 @@ class PuzzleScoring {
     final base = level.pieces.length * pointsPerPiece;
     final timeBonus = (level.parSeconds - seconds).clamp(0, level.parSeconds) * bonusPerSecond;
     final penalty = mistakes * penaltyPerMistake;
-    return (base + timeBonus - penalty).clamp(0, 100000);
+    final perfect = mistakes == 0 ? perfectBonus : 0;
+    return (base + timeBonus + perfect - penalty).clamp(0, 100000);
   }
 
   /// Étoiles de 1 à 3 selon la rapidité et les erreurs.

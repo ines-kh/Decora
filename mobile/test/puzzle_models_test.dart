@@ -5,8 +5,8 @@ void main() {
   final level1 = kPuzzleLevels.first;
 
   test('3 niveaux avec de plus en plus de meubles', () {
-    expect(kPuzzleLevels.map((l) => l.pieces.length), [3, 4, 6]);
-    expect(kPuzzleLevels.map((l) => l.number), [1, 2, 3]);
+    expect(kPuzzleLevels.map((l) => l.pieces.length), [3, 4, 6, 6, 6]);
+    expect(kPuzzleLevels.map((l) => l.number), [1, 2, 3, 4, 5]);
   });
 
   test('les identifiants de meubles sont uniques dans un niveau', () {
@@ -31,13 +31,19 @@ void main() {
     final fast = PuzzleScoring.score(level: level1, seconds: 5, mistakes: 0);
     final slow = PuzzleScoring.score(level: level1, seconds: 120, mistakes: 0);
     expect(fast, greaterThan(slow));
-    expect(slow, level1.pieces.length * PuzzleScoring.pointsPerPiece);
+    expect(slow, level1.pieces.length * PuzzleScoring.pointsPerPiece + PuzzleScoring.perfectBonus);
+  });
+
+  test('un niveau sans erreur rapporte une prime', () {
+    final clean = PuzzleScoring.score(level: level1, seconds: 100, mistakes: 0);
+    final oneMistake = PuzzleScoring.score(level: level1, seconds: 100, mistakes: 1);
+    expect(clean - oneMistake, PuzzleScoring.perfectBonus + PuzzleScoring.penaltyPerMistake);
   });
 
   test('chaque erreur retire des points sans descendre sous zéro', () {
-    final clean = PuzzleScoring.score(level: level1, seconds: 100, mistakes: 0);
-    final errors = PuzzleScoring.score(level: level1, seconds: 100, mistakes: 2);
-    expect(clean - errors, 2 * PuzzleScoring.penaltyPerMistake);
+    final one = PuzzleScoring.score(level: level1, seconds: 100, mistakes: 1);
+    final three = PuzzleScoring.score(level: level1, seconds: 100, mistakes: 3);
+    expect(one - three, 2 * PuzzleScoring.penaltyPerMistake);
     expect(PuzzleScoring.score(level: level1, seconds: 100, mistakes: 500), 0);
   });
 
@@ -45,6 +51,19 @@ void main() {
     for (final level in kPuzzleLevels) {
       final best = PuzzleScoring.score(level: level, seconds: 0, mistakes: 0);
       expect(best, lessThanOrEqualTo(100000));
+    }
+  });
+
+  test('aucun emplacement n\'en chevauche un autre dans un niveau', () {
+    for (final level in kPuzzleLevels) {
+      for (var i = 0; i < level.pieces.length; i++) {
+        for (var j = i + 1; j < level.pieces.length; j++) {
+          final a = level.pieces[i], b = level.pieces[j];
+          final overlapX = (a.x - b.x).abs() < (a.w + b.w) / 2;
+          final overlapY = (a.y - b.y).abs() < (a.h + b.h) / 2;
+          expect(overlapX && overlapY, isFalse, reason: 'niveau ${level.number} : ${a.id} chevauche ${b.id}');
+        }
+      }
     }
   });
 
