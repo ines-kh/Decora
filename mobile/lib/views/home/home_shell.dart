@@ -3,12 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/di/locator.dart';
+import '../../repositories/interfaces/ai_repository.dart';
 import '../../repositories/interfaces/auth_repository.dart';
 import '../../repositories/interfaces/profile_repository.dart';
 import '../../repositories/interfaces/room_repository.dart';
 import '../../services/cloudinary_service.dart';
+import '../../viewmodels/chat_viewmodel.dart';
 import '../../viewmodels/profile_viewmodel.dart';
 import '../../viewmodels/rooms_viewmodel.dart';
+import '../assistant/assistant_screen.dart';
 import '../common/coming_soon_screen.dart';
 import '../profile/profile_screen.dart';
 import '../rooms/rooms_screen.dart';
@@ -31,11 +34,7 @@ class _HomeShellState extends State<HomeShell> {
       icon: Icons.view_in_ar_rounded,
       message: 'Le catalogue de meubles en 3D arrive bientôt.',
     ),
-    ComingSoonScreen(
-      title: 'Assistant Decora',
-      icon: Icons.auto_awesome_rounded,
-      message: "L'assistant déco (texte, voix, photo) arrive bientôt.",
-    ),
+    AssistantScreen(),
     ComingSoonScreen(
       title: 'Room Puzzle',
       icon: Icons.extension_rounded,
@@ -55,6 +54,7 @@ class _HomeShellState extends State<HomeShell> {
             locator<CloudinaryService>(),
           ),
         ),
+        ChangeNotifierProvider(create: (_) => ChatViewModel(locator<AiRepository>())),
         ChangeNotifierProvider(
           create: (_) => ProfileViewModel(locator<ProfileRepository>(), locator<AuthRepository>()),
         ),
