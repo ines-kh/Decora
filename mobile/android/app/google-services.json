@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "900885254526",
+    "project_id": "decora-app-2612",
+    "storage_bucket": "decora-app-2612.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:900885254526:android:4222fb4fb3d7f1885c632f",
+        "android_client_info": {
+          "package_name": "com.decora.decora"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBCgbu23bE4poLpBhdqD3qIeKWAo8UpLok"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
