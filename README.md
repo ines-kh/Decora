@@ -1,0 +1,132 @@
+# Decora 🛋️
+
+**Decora** est une application mobile Flutter d'aide à la décoration et à l'aménagement intérieur.
+L'utilisateur crée ses pièces, y ajoute ses meubles, suit son budget en temps réel, visualise des meubles en 3D,
+discute avec un assistant déco (texte, voix, photo, fichier) et joue à un mini-jeu d'aménagement.
+
+---
+
+## Fonctionnalités
+
+| Domaine | Détails |
+|---|---|
+| Authentification (Firebase Auth) | Inscription email + vérification de l'email, connexion email, connexion Google, mot de passe oublié, déconnexion, session conservée |
+| Base de données (Cloud Firestore) | CRUD complet des **pièces** et des **meubles**, listes en temps réel, règles de sécurité par utilisateur |
+| Profil | Modification du nom et de la photo (images stockées sur **Cloudinary**) |
+| Backend REST | Node.js / Express + **MySQL** : catalogue de meubles 3D, historique de l'assistant, analyses de pièces, scores du jeu |
+| Assistant déco | API **Groq** : chat (`openai/gpt-oss-120b`), analyse de photo (modèle vision), lecture de PDF, voix → texte |
+| 3D | Visualisation des meubles du catalogue (`flutter_3d_controller`, fichiers `.glb`) |
+| Jeu | Mini-jeu **Room Puzzle** réalisé avec **Flame** |
+| UX | Transitions animées (OpenContainer, SharedAxis, FadeThrough), indicateurs de chargement, mode hors connexion |
+
+## Architecture
+
+```
+decora/
+├── mobile/      Application Flutter (MVVM)
+├── backend/     API REST Node.js / Express
+├── database/    Script SQL (schéma + données de démonstration)
+└── firebase/    Règles de sécurité Firestore
+```
+
+### Application mobile (MVVM)
+
+```
+lib/
+├── core/            thème, constantes, erreurs, validateurs, DI, transitions, widgets communs
+├── models/          AppUser, Room, FurnitureItem …
+├── repositories/
+│   ├── interfaces/  contrats abstraits (AuthRepository, RoomRepository …)
+│   └── impl/        implémentations Firebase / API
+├── services/        Cloudinary, connectivité …
+├── viewmodels/      logique de présentation (ChangeNotifier + Provider)
+└── views/           écrans
+```
+
+- Les **vues** n'appellent jamais Firebase directement : elles passent par un **ViewModel**,
+  qui utilise des **interfaces de repository**. Les implémentations sont injectées avec `get_it`.
+- Les erreurs techniques sont converties en messages clairs (`AppException`), par exemple
+  « Cet email est déjà utilisé », « Mot de passe trop court ».
+
+### Backend
+
+```
+src/
+├── config/        env, pool MySQL, Firebase Admin
+├── middleware/    auth (vérification du token Firebase), validation, upload, erreurs
+├── repositories/  requêtes SQL préparées
+├── services/      IA (Groq), Cloudinary
+├── controllers/
+└── routes/
+```
+
+Chaque requête envoie le jeton Firebase (`Authorization: Bearer <idToken>`). Le serveur le vérifie,
+puis filtre toutes les requêtes SQL par l'`uid` de l'utilisateur.
+
+| Méthode | Route | Rôle |
+|---|---|---|
+| GET | `/api/health` | État du serveur et de la base |
+| POST | `/api/users/sync` | Synchronise le profil dans MySQL |
+| GET | `/api/users/me/stats` | Statistiques de l'utilisateur |
+| GET | `/api/catalog` | Catalogue (filtres `category`, `q`, `maxPrice`) |
+| GET | `/api/catalog/categories` | Catégories |
+| GET | `/api/catalog/:id` | Fiche d'un meuble |
+| POST | `/api/ai/chat` | Message à l'assistant (+ image / PDF optionnel) |
+| POST | `/api/ai/analyze-room` | Analyse d'une photo de pièce |
+| POST | `/api/ai/transcribe` | Transcription audio |
+| GET / DELETE | `/api/ai/analyses` | Historique des analyses |
+| GET / DELETE | `/api/chat/sessions` | Historique des conversations |
+| POST | `/api/scores` | Enregistre un score |
+| GET | `/api/scores/leaderboard` | Classement |
+| GET | `/api/cloudinary/signature` | Signature d'envoi Cloudinary |
+
+## Installation
+
+### 1. Base de données
+Démarrer MySQL (XAMPP ou WAMP), puis :
+```bash
+mysql -u root < database/decora.sql
+```
+
+### 2. Backend
+```bash
+cd backend
+cp .env.example .env      # puis remplir les clés
+npm install
+npm run dev               # http://localhost:3000
+```
+
+### 3. Firebase
+```bash
+cd firebase
+firebase deploy --only firestore:rules
+```
+Dans la console Firebase, activer les fournisseurs **Email/Mot de passe** et **Google**,
+et ajouter l'empreinte SHA-1 de l'application Android.
+
+### 4. Application mobile
+```bash
+cd mobile
+flutter pub get
+flutter run \
+  --dart-define=API_BASE_URL=http://<IP_DU_PC>:3000 \
+  --dart-define=CLOUDINARY_CLOUD_NAME=<cloud_name> \
+  --dart-define=CLOUDINARY_UPLOAD_PRESET=<preset_non_signe>
+```
+
+### Générer l'APK
+```bash
+flutter build apk --release --dart-define=API_BASE_URL=... --dart-define=CLOUDINARY_CLOUD_NAME=... --dart-define=CLOUDINARY_UPLOAD_PRESET=...
+```
+L'APK se trouve dans `mobile/build/app/outputs/flutter-apk/app-release.apk`.
+
+## Technologies
+
+Flutter · Provider · get_it · Firebase Auth · Cloud Firestore · Cloudinary · Dio · Flame ·
+flutter_3d_controller · animations · flutter_animate · speech_to_text · flutter_tts ·
+Node.js · Express · MySQL · Firebase Admin · Groq API
+
+## Modèles 3D
+
+Les modèles du catalogue de démonstration proviennent des
+[glTF Sample Assets de Khronos](https://github.com/KhronosGroup/glTF-Sample-Assets) (licences libres indiquées dans le dépôt d'origine).

@@ -1,0 +1,15 @@
+# Secrets
+.env
+**/.env
+
+# Dépendances / build
+node_modules/
+**/node_modules/
+
+# Firebase CLI
+.firebase/
+*-debug.log
+
+# IDE
+.vscode/
+.idea/
