@@ -1,0 +1,56 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // L'utilisateur est connecté, propriétaire du document et a vérifié son email
+    // (les comptes Google sont vérifiés automatiquement).
+    function isOwner(uid) {
+      return request.auth != null
+        && request.auth.uid == uid
+        && request.auth.token.email_verified == true;
+    }
+
+    function validRoom() {
+      let d = request.resource.data;
+      return d.name is string && d.name.size() > 0 && d.name.size() <= 40
+        && d.budget is number && d.budget > 0
+        && d.widthCm is number && d.widthCm > 0
+        && d.lengthCm is number && d.lengthCm > 0;
+    }
+
+    function validItem() {
+      let d = request.resource.data;
+      return d.name is string && d.name.size() > 0 && d.name.size() <= 40
+        && d.price is number && d.price > 0
+        && d.status in ['owned', 'wishlist', 'bought'];
+    }
+
+    // Profil : users/{uid}
+    // (créé à l'inscription, avant la vérification de l'email)
+    match /users/{uid} {
+      allow read, write: if request.auth != null && request.auth.uid == uid;
+
+      // Pièces : users/{uid}/rooms/{roomId}
+      match /rooms/{roomId} {
+        allow read, delete: if isOwner(uid);
+        allow create, update: if isOwner(uid) && validRoom();
+
+        // Meubles : users/{uid}/rooms/{roomId}/items/{itemId}
+        match /items/{itemId} {
+          allow read, delete: if isOwner(uid);
+          allow create, update: if isOwner(uid) && validItem();
+        }
+      }
+
+      match /favorites/{favId} {
+        allow read, write: if isOwner(uid);
+      }
+    }
+
+    // Tout le reste est interdit.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
