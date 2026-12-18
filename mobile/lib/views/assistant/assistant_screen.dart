@@ -10,8 +10,10 @@ import '../../core/theme/app_theme.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../core/widgets/photo_picker.dart';
 import '../../services/voice_service.dart';
+import '../../core/routing/transitions.dart';
 import '../../viewmodels/chat_viewmodel.dart';
 import 'chat_bubble.dart';
+import 'room_analysis_screen.dart';
 
 const _suggestions = [
   'Comment agrandir visuellement une petite chambre ?',
@@ -168,6 +170,11 @@ class _AssistantScreenState extends State<AssistantScreen> {
       appBar: AppBar(
         title: const Text('Assistant Decora'),
         actions: [
+          IconButton(
+            tooltip: 'Analyser une pièce',
+            icon: const Icon(Icons.camera_enhance_outlined),
+            onPressed: () => Navigator.push(context, sharedAxisRoute(const RoomAnalysisScreen())),
+          ),
           IconButton(tooltip: 'Historique', icon: const Icon(Icons.history), onPressed: _openHistory),
           IconButton(
             tooltip: 'Nouvelle conversation',

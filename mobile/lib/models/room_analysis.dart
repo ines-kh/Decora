@@ -42,7 +42,7 @@ class RoomAnalysis {
       strengths: _strings(r['points_forts']),
       improvements: _strings(r['a_ameliorer']),
       tips: _strings(r['conseils']),
-      estimatedBudget: (r['budget_estime_dt'] as num?)?.toDouble() ?? 0,
+      estimatedBudget: double.tryParse('${r['budget_estime_dt']}') ?? 0,
       suggestions: ((j['suggestions'] as List?) ?? [])
           .map((e) => CatalogItem.fromJson((e as Map).cast<String, dynamic>()))
           .toList(),

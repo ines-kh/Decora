@@ -34,11 +34,14 @@ class CatalogItem {
 
   String get dimensionsLabel => '$widthCm × $depthCm × $heightCm cm';
 
+  /// MySQL renvoie les DECIMAL sous forme de texte ("899.00") : on accepte les deux.
+  static double _toDouble(dynamic v) => v is num ? v.toDouble() : double.tryParse('$v') ?? 0;
+
   factory CatalogItem.fromJson(Map<String, dynamic> j) => CatalogItem(
         id: (j['id'] as num).toInt(),
         name: j['name'] as String? ?? '',
         description: j['description'] as String? ?? '',
-        price: (j['price'] as num?)?.toDouble() ?? 0,
+        price: _toDouble(j['price']),
         widthCm: (j['width_cm'] as num?)?.toInt() ?? 0,
         depthCm: (j['depth_cm'] as num?)?.toInt() ?? 0,
         heightCm: (j['height_cm'] as num?)?.toInt() ?? 0,
