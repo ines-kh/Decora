@@ -9,14 +9,16 @@ import '../../repositories/interfaces/catalog_repository.dart';
 import '../../repositories/interfaces/item_repository.dart';
 import '../../repositories/interfaces/profile_repository.dart';
 import '../../repositories/interfaces/room_repository.dart';
+import '../../repositories/interfaces/score_repository.dart';
 import '../../services/cloudinary_service.dart';
 import '../../viewmodels/catalog_viewmodel.dart';
 import '../../viewmodels/chat_viewmodel.dart';
+import '../../viewmodels/game_viewmodel.dart';
 import '../../viewmodels/profile_viewmodel.dart';
 import '../../viewmodels/rooms_viewmodel.dart';
 import '../assistant/assistant_screen.dart';
 import '../catalog/catalog_screen.dart';
-import '../common/coming_soon_screen.dart';
+import '../game/game_screen.dart';
 import '../profile/profile_screen.dart';
 import '../rooms/rooms_screen.dart';
 
@@ -35,11 +37,7 @@ class _HomeShellState extends State<HomeShell> {
     RoomsScreen(),
     CatalogScreen(),
     AssistantScreen(),
-    ComingSoonScreen(
-      title: 'Room Puzzle',
-      icon: Icons.extension_rounded,
-      message: 'Le mini-jeu arrive bientôt.',
-    ),
+    GameScreen(),
     ProfileScreen(),
   ];
 
@@ -61,6 +59,7 @@ class _HomeShellState extends State<HomeShell> {
             locator<AuthRepository>(),
           ),
         ),
+        ChangeNotifierProvider(create: (_) => GameViewModel(locator<ScoreRepository>())),
         ChangeNotifierProvider(create: (_) => ChatViewModel(locator<AiRepository>())),
         ChangeNotifierProvider(
           create: (_) => ProfileViewModel(locator<ProfileRepository>(), locator<AuthRepository>()),
