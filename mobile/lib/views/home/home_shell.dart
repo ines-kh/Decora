@@ -5,13 +5,17 @@ import 'package:provider/provider.dart';
 import '../../core/di/locator.dart';
 import '../../repositories/interfaces/ai_repository.dart';
 import '../../repositories/interfaces/auth_repository.dart';
+import '../../repositories/interfaces/catalog_repository.dart';
+import '../../repositories/interfaces/item_repository.dart';
 import '../../repositories/interfaces/profile_repository.dart';
 import '../../repositories/interfaces/room_repository.dart';
 import '../../services/cloudinary_service.dart';
+import '../../viewmodels/catalog_viewmodel.dart';
 import '../../viewmodels/chat_viewmodel.dart';
 import '../../viewmodels/profile_viewmodel.dart';
 import '../../viewmodels/rooms_viewmodel.dart';
 import '../assistant/assistant_screen.dart';
+import '../catalog/catalog_screen.dart';
 import '../common/coming_soon_screen.dart';
 import '../profile/profile_screen.dart';
 import '../rooms/rooms_screen.dart';
@@ -29,11 +33,7 @@ class _HomeShellState extends State<HomeShell> {
 
   static const _pages = <Widget>[
     RoomsScreen(),
-    ComingSoonScreen(
-      title: 'Catalogue 3D',
-      icon: Icons.view_in_ar_rounded,
-      message: 'Le catalogue de meubles en 3D arrive bientôt.',
-    ),
+    CatalogScreen(),
     AssistantScreen(),
     ComingSoonScreen(
       title: 'Room Puzzle',
@@ -52,6 +52,13 @@ class _HomeShellState extends State<HomeShell> {
             locator<RoomRepository>(),
             locator<AuthRepository>(),
             locator<CloudinaryService>(),
+          ),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => CatalogViewModel(
+            locator<CatalogRepository>(),
+            locator<ItemRepository>(),
+            locator<AuthRepository>(),
           ),
         ),
         ChangeNotifierProvider(create: (_) => ChatViewModel(locator<AiRepository>())),
