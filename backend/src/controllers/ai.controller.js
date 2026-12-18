@@ -76,6 +76,56 @@ export const aiController = {
     res.json({ id, imageUrl, result, suggestions });
   },
 
+  /**
+   * POST /api/ai/layout (JSON) : room{width,length,style,type}, items[{id,name,category,width,depth}], openings[]
+   * La réponse de l'IA est nettoyée : seuls les meubles envoyés, avec des nombres bornés à la pièce.
+   */
+  async layout(req, res) {
+    const { room, items, openings = [] } = req.body ?? {};
+    const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : NaN);
+    const width = num(room?.width);
+    const length = num(room?.length);
+    if (!(width >= 100 && width <= 5000 && length >= 100 && length <= 5000)) throw new AppError(400, 'Dimensions de pièce invalides.');
+    if (!Array.isArray(items) || items.length === 0 || items.length > 30) throw new AppError(400, 'Envoie entre 1 et 30 meubles.');
+
+    const clean = items.map((i) => ({
+      id: String(i.id ?? '').slice(0, 60),
+      name: String(i.name ?? '').slice(0, 60),
+      category: String(i.category ?? 'Autre').slice(0, 30),
+      width: Math.round(num(i.width) || 60),
+      depth: Math.round(num(i.depth) || 60),
+    }));
+    const ids = new Set(clean.map((i) => i.id));
+    const safeOpenings = (Array.isArray(openings) ? openings : []).slice(0, 10).map((o) => ({
+      type: o.type === 'door' ? 'porte' : 'fenêtre',
+      wall: ['nord', 'sud', 'est', 'ouest'].includes(o.wall) ? o.wall : 'nord',
+      center: Math.round(num(o.center) || 0),
+    }));
+
+    const result = await aiService.suggestLayout({
+      room: { width, length, style: String(room.style ?? '').slice(0, 40), type: String(room.type ?? '').slice(0, 40) },
+      items: clean,
+      openings: safeOpenings,
+    });
+
+    const seen = new Set();
+    const placements = [];
+    for (const p of Array.isArray(result.placements) ? result.placements : []) {
+      const id = String(p.id ?? '');
+      if (!ids.has(id) || seen.has(id) || ![p.x, p.z].every((v) => Number.isFinite(Number(v)))) continue;
+      seen.add(id);
+      placements.push({
+        id,
+        x: Math.min(width, Math.max(0, Number(p.x))),
+        z: Math.min(length, Math.max(0, Number(p.z))),
+        rotation: (((Math.round(Number(p.rotation) / 90) * 90) % 360) + 360) % 360 || 0,
+        reason: String(p.raison ?? '').slice(0, 160),
+      });
+    }
+    const tips = (Array.isArray(result.conseils) ? result.conseils : []).slice(0, 5).map((t) => String(t).slice(0, 220));
+    res.json({ summary: String(result.resume ?? '').slice(0, 300), placements, tips });
+  },
+
   async listAnalyses(req, res) {
     res.json(await analysisRepository.listByUser(req.user.uid));
   },

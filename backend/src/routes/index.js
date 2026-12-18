@@ -84,6 +84,7 @@ router.post(
   aiController.chat,
 );
 router.post('/ai/analyze-room', aiLimiter, upload.single('image'), aiController.analyzeRoom);
+router.post('/ai/layout', aiLimiter, aiController.layout);
 router.post('/ai/transcribe', aiLimiter, audioUpload.single('audio'), aiController.transcribe);
 router.get('/ai/analyses', aiController.listAnalyses);
 router.delete('/ai/analyses/:id', idParam, validate, aiController.deleteAnalysis);

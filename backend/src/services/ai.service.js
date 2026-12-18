@@ -145,6 +145,51 @@ Choisis 1 à 3 "meubles_suggeres" UNIQUEMENT parmi les identifiants du catalogue
     }
   },
 
+  /** Propose une disposition des meubles dans une pièce (coordonnées en cm, origine au coin nord-ouest). */
+  async suggestLayout({ room, items, openings }) {
+    const itemsText = items.map((i) => `- id "${i.id}" : ${i.name} (${i.category}) ${i.width} x ${i.depth} cm`).join('\n');
+    const openingsText = openings.length
+      ? openings.map((o) => `- ${o.type} sur le mur ${o.wall}, centrée à ${o.center} cm`).join('\n')
+      : '- aucune information';
+    const prompt = `Tu es décorateur d'intérieur. Dispose ces meubles dans la pièce comme dans la réalité.
+
+Pièce : ${room.type}, style ${room.style}, largeur ${room.width} cm (axe x, de 0 à ${room.width}) et longueur ${room.length} cm (axe z, de 0 à ${room.length}).
+Murs : "nord" z=0, "sud" z=${room.length}, "ouest" x=0, "est" x=${room.width}.
+Portes et fenêtres :
+${openingsText}
+
+Meubles (centre du meuble au sol) :
+${itemsText}
+
+Règles : le dos d'un lit, d'une armoire, d'un canapé, d'une étagère est contre un mur ; laisse 90 cm libres devant une porte ; ne cache pas une fenêtre avec un meuble haut ; les chaises sont face à la table ou au bureau ; garde des passages d'au moins 60 cm ; rien ne se chevauche (sauf un tapis sous un meuble) ; tout reste dans la pièce.
+"rotation" : 0 = dos au mur nord, 90 = dos au mur ouest, 180 = dos au mur sud, 270 = dos au mur est.
+
+Réponds UNIQUEMENT avec un objet JSON valide :
+{
+  "resume": "une phrase sur l'organisation choisie",
+  "placements": [{ "id": "id du meuble", "x": 0, "z": 0, "rotation": 0, "raison": "courte raison" }],
+  "conseils": ["conseil concret 1", "conseil concret 2", "conseil concret 3"]
+}
+Tout en français.`;
+
+    const data = await groqRequest('/chat/completions', {
+      model: env.groq.chatModel,
+      messages: [{ role: 'user', content: prompt }],
+      temperature: 0.3,
+      max_tokens: 6000,
+      reasoning_effort: 'low',
+      response_format: { type: 'json_object' },
+    });
+    const raw = cleanAnswer(data.choices?.[0]?.message?.content);
+    const json = raw.slice(raw.indexOf('{'), raw.lastIndexOf('}') + 1);
+    try {
+      return JSON.parse(json);
+    } catch {
+      console.error('[Groq] JSON invalide :', raw.slice(0, 300));
+      throw new AppError(502, "L'idée d'agencement n'a pas pu être lue. Réessaie.");
+    }
+  },
+
   /** Transcription audio -> texte (whisper). */
   async transcribe(file) {
     const form = new FormData();
