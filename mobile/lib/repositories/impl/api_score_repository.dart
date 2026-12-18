@@ -19,16 +19,13 @@ class ApiScoreRepository implements ScoreRepository {
   }
 
   @override
-  Future<void> submit({required int level, required int score, required int durationS}) =>
-      _guard(() => _dio.post('/api/scores', data: {'level': level, 'score': score, 'durationS': durationS}));
+  Future<void> submit({required int level, required int score, required int stars, required int durationS}) =>
+      _guard(() => _dio.post('/api/scores', data: {'level': level, 'score': score, 'stars': stars, 'durationS': durationS}));
 
   @override
-  Future<Map<int, int>> myBest() => _guard(() async {
-        final res = await _dio.get<List<dynamic>>('/api/scores/me');
-        return {
-          for (final row in res.data ?? [])
-            (row['level'] as num).toInt(): (row['best_score'] as num).toInt(),
-        };
+  Future<GameProgress> myProgress() => _guard(() async {
+        final res = await _dio.get<Map<String, dynamic>>('/api/scores/me');
+        return GameProgress.fromJson(res.data ?? {});
       });
 
   @override

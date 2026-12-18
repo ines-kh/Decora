@@ -50,7 +50,7 @@ class _HomeShellState extends State<HomeShell> {
           create: (_) =>
               CatalogViewModel(locator<CatalogRepository>(), locator<ItemRepository>(), locator<AuthRepository>()),
         ),
-        ChangeNotifierProvider(create: (_) => GameViewModel(locator<ScoreRepository>())),
+        ChangeNotifierProvider(create: (_) => GameViewModel(locator<ScoreRepository>(), locator<CatalogRepository>())),
         ChangeNotifierProvider(create: (_) => ChatViewModel(locator<AiRepository>())),
         ChangeNotifierProvider(
           create: (_) => ProfileViewModel(locator<ProfileRepository>(), locator<AuthRepository>()),

@@ -90,7 +90,7 @@ class _LevelCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final vm = context.watch<GameViewModel>();
     final unlocked = vm.isUnlocked(level);
-    final best = vm.best[level.number];
+    final best = vm.progress.bestScore[level.number];
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
       child: ListTile(

@@ -27,7 +27,7 @@ class _PuzzleScreenState extends State<PuzzleScreen> {
     final score = PuzzleScoring.score(level: level, seconds: seconds, mistakes: mistakes);
     final stars = PuzzleScoring.stars(level: level, seconds: seconds, mistakes: mistakes);
     final vm = context.read<GameViewModel>();
-    final saved = vm.submitScore(level: level, score: score, seconds: seconds);
+    final saved = vm.submitScore(level: level, score: score, stars: stars, seconds: seconds).then((o) => o.saved);
 
     await Future<void>.delayed(const Duration(milliseconds: 700));
     if (!mounted) return;

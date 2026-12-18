@@ -1,4 +1,6 @@
+import 'package:decora/models/catalog_item.dart';
 import 'package:decora/models/score_models.dart';
+import 'package:decora/repositories/interfaces/catalog_repository.dart';
 import 'package:decora/repositories/interfaces/score_repository.dart';
 import 'package:decora/viewmodels/game_viewmodel.dart';
 import 'package:decora/views/game/game_screen.dart';
@@ -9,14 +11,22 @@ import 'package:provider/provider.dart';
 
 class _Scores implements ScoreRepository {
   @override
-  Future<void> submit({required int level, required int score, required int durationS}) async {}
+  Future<void> submit({required int level, required int score, required int stars, required int durationS}) async {}
   @override
-  Future<Map<int, int>> myBest() async => {1: 640};
+  Future<GameProgress> myProgress() async =>
+      const GameProgress(bestScore: {1: 640}, bestStars: {1: 2}, totalScore: 640, games: 1);
   @override
   Future<List<LeaderboardEntry>> leaderboard({int? level}) async => const [
         LeaderboardEntry(userId: 'u1', name: 'Ines', bestScore: 1200, games: 4),
         LeaderboardEntry(userId: 'u2', name: 'Sami', bestScore: 900, games: 2),
       ];
+}
+
+class _Catalog implements CatalogRepository {
+  @override
+  Future<List<CatalogCategory>> categories() async => const [];
+  @override
+  Future<List<CatalogItem>> items({int? categoryId, String? query}) async => const [];
 }
 
 Future<void> _open(WidgetTester tester) async {
@@ -26,7 +36,7 @@ Future<void> _open(WidgetTester tester) async {
   addTearDown(tester.view.reset);
   await tester.pumpWidget(
     ChangeNotifierProvider(
-      create: (_) => GameViewModel(_Scores()),
+      create: (_) => GameViewModel(_Scores(), _Catalog()),
       child: const MaterialApp(home: GameScreen()),
     ),
   );
