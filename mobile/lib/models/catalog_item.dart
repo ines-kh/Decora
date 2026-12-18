@@ -54,3 +54,15 @@ class CatalogItem {
         reason: j['reason'] as String?,
       );
 }
+
+/// Catégorie du catalogue (Lit, Canapé, Lampe…).
+class CatalogCategory {
+  final int id;
+  final String name;
+  final String? icon;
+
+  const CatalogCategory({required this.id, required this.name, this.icon});
+
+  factory CatalogCategory.fromJson(Map<String, dynamic> j) =>
+      CatalogCategory(id: (j['id'] as num).toInt(), name: j['name'] as String? ?? '', icon: j['icon'] as String?);
+}

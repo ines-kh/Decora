@@ -1,12 +1,14 @@
 import 'package:get_it/get_it.dart';
 
 import '../../repositories/impl/api_ai_repository.dart';
+import '../../repositories/impl/api_catalog_repository.dart';
 import '../../repositories/impl/firebase_auth_repository.dart';
 import '../../repositories/impl/firestore_item_repository.dart';
 import '../../repositories/impl/firestore_profile_repository.dart';
 import '../../repositories/impl/firestore_room_repository.dart';
 import '../../repositories/interfaces/ai_repository.dart';
 import '../../repositories/interfaces/auth_repository.dart';
+import '../../repositories/interfaces/catalog_repository.dart';
 import '../../repositories/interfaces/item_repository.dart';
 import '../../repositories/interfaces/profile_repository.dart';
 import '../../repositories/interfaces/room_repository.dart';
@@ -30,6 +32,7 @@ Future<void> setupLocator() async {
     () => ApiClient(tokenProvider: () => locator<AuthRepository>().getIdToken()),
   );
   locator.registerLazySingleton<AiRepository>(() => ApiAiRepository(locator<ApiClient>()));
+  locator.registerLazySingleton<CatalogRepository>(() => ApiCatalogRepository(locator<ApiClient>()));
   locator.registerLazySingleton<RoomRepository>(() => FirestoreRoomRepository());
   locator.registerLazySingleton<ItemRepository>(() => FirestoreItemRepository());
   locator.registerLazySingleton<ProfileRepository>(
