@@ -24,6 +24,8 @@ class ProfileViewModel extends BaseViewModel {
         photoUrl: p.photoUrl ?? user!.photoUrl,
       );
       safeNotify();
+    }, onError: (Object _) {
+      // À la déconnexion, Firestore refuse l'accès au profil : rien à afficher.
     });
   }
 
