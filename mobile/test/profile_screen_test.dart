@@ -110,12 +110,25 @@ void main() {
     expect(find.text('Pièces'), findsOneWidget);
     expect(find.text('Étoiles'), findsOneWidget);
     expect(find.text('5'), findsOneWidget, reason: '2 + 3 étoiles');
-    expect(find.text('Designer'), findsOneWidget, reason: '1 700 points : rang Designer');
+    expect(find.textContaining('Designer'), findsOneWidget, reason: '1 700 points : rang Designer');
+    for (final entry in ['Mes pièces', 'Mes favoris', 'Paramètres', 'Aide & Support', 'À propos']) {
+      expect(find.text(entry), findsOneWidget);
+    }
+
+    await tester.tap(find.text('Mes trophées'));
+    expect(selected, 3, reason: 'les trophées ouvrent l\'onglet Jeu');
+
+    await tester.tap(find.text('Mon budget total'));
+    await tester.pumpAndSettle();
     expect(find.text('Répartition du budget'), findsOneWidget);
     expect(find.text('Salon'), findsOneWidget);
     expect(find.text('Chambre'), findsOneWidget);
+    Navigator.of(tester.element(find.text('Répartition du budget'))).pop();
+    await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Designer'));
-    expect(selected, 3, reason: 'toucher le rang ouvre l\'onglet Jeu');
+    await tester.tap(find.text('Paramètres'));
+    await tester.pumpAndSettle();
+    expect(find.text('Changer mon mot de passe'), findsOneWidget);
+    expect(find.text('Mes favoris'), findsOneWidget, reason: 'favoris accessibles depuis les paramètres');
   });
 }

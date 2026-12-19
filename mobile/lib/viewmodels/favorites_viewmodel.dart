@@ -24,6 +24,8 @@ class FavoritesViewModel extends BaseViewModel {
   static String inspirationKey(String id) => 'insp-$id';
   static String catalogKey(int id) => 'meuble-$id';
 
+  int get count => _ids.length;
+
   bool isFavorite(String key) => _ids.contains(key);
 
   /// Retourne false si l'enregistrement a échoué.

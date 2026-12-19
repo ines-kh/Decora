@@ -3,16 +3,23 @@ import 'package:flutter_animate/flutter_animate.dart';
 import 'package:intl/intl.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/routing/transitions.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_drawer.dart';
-import '../../core/utils/validators.dart';
 import '../../core/widgets/common_widgets.dart';
-import '../../core/widgets/photo_picker.dart';
 import '../../core/widgets/room_cover.dart';
 import '../../game/rewards.dart';
+import '../../viewmodels/catalog_viewmodel.dart';
+import '../../viewmodels/favorites_viewmodel.dart';
 import '../../viewmodels/game_viewmodel.dart';
 import '../../viewmodels/profile_viewmodel.dart';
 import '../../viewmodels/rooms_viewmodel.dart';
+import 'favorites_screen.dart';
+import 'help_screen.dart';
+import 'menu_card.dart';
+import 'profile_actions.dart';
+import 'profile_header.dart';
+import 'settings_screen.dart';
 
 final _money = NumberFormat.currency(locale: 'fr_FR', symbol: 'DT', decimalDigits: 0);
 
@@ -32,47 +39,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (!game.loaded) WidgetsBinding.instance.addPostFrameCallback((_) => game.load());
   }
 
-  Future<void> _changePhoto(BuildContext context) async {
-    final file = await pickImage(context);
-    if (file == null || !context.mounted) return;
-    final vm = context.read<ProfileViewModel>();
-    final ok = await vm.updatePhoto(file);
-    if (context.mounted) showAppSnack(context, ok ? 'Photo mise à jour.' : vm.errorMessage!, error: !ok);
-  }
-
-  Future<void> _editName(BuildContext context) async {
-    final vm = context.read<ProfileViewModel>();
-    final controller = TextEditingController(text: vm.user?.displayName);
-    final formKey = GlobalKey<FormState>();
-    final name = await showDialog<String>(
-      context: context,
-      builder: (ctx) => AlertDialog(
-        title: const Text('Modifier le nom'),
-        content: Form(
-          key: formKey,
-          child: TextFormField(
-            controller: controller,
-            autofocus: true,
-            validator: Validators.name,
-            decoration: const InputDecoration(labelText: 'Nom complet'),
-          ),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Annuler')),
-          FilledButton(
-            onPressed: () {
-              if (formKey.currentState!.validate()) Navigator.pop(ctx, controller.text.trim());
-            },
-            child: const Text('Enregistrer'),
-          ),
-        ],
-      ),
-    );
-    if (name == null || !context.mounted) return;
-    final ok = await vm.updateName(name);
-    if (context.mounted) showAppSnack(context, ok ? 'Nom mis à jour.' : vm.errorMessage!, error: !ok);
-  }
-
   Future<void> _logout(BuildContext context) async {
     final ok = await confirmDialog(
       context,
@@ -83,11 +49,74 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (ok && context.mounted) await context.read<ProfileViewModel>().signOut();
   }
 
+  /// Ouvre « Mes favoris » en lui transmettant les données des onglets.
+  void _openFavorites() {
+    final scope = HomeShellScope.maybeOf(context);
+    final favorites = context.read<FavoritesViewModel?>();
+    final catalog = context.read<CatalogViewModel>();
+    final rooms = context.read<RoomsViewModel>();
+    final navigator = Navigator.of(context);
+    navigator.push(
+      fadeThroughRoute(
+        MultiProvider(
+          providers: [
+            ChangeNotifierProvider<FavoritesViewModel?>.value(value: favorites),
+            ChangeNotifierProvider.value(value: catalog),
+            ChangeNotifierProvider.value(value: rooms),
+          ],
+          child: FavoritesScreen(
+            onDiscover: scope == null
+                ? null
+                : () {
+                    navigator.popUntil((r) => r.isFirst);
+                    scope.select(1);
+                  },
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _openSettings() => Navigator.push(
+    context,
+    fadeThroughRoute(SettingsScreen(profile: context.read<ProfileViewModel>(), onFavorites: _openFavorites)),
+  );
+
+  void _openHelp() {
+    final scope = HomeShellScope.maybeOf(context);
+    final navigator = Navigator.of(context);
+    navigator.push(
+      fadeThroughRoute(
+        HelpScreen(
+          onChat: scope == null
+              ? null
+              : () {
+                  navigator.popUntil((r) => r.isFirst);
+                  scope.select(2);
+                },
+        ),
+      ),
+    );
+  }
+
+  void _showBudget(RoomsViewModel rooms) => showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    isScrollControlled: true,
+    builder: (_) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        child: _BudgetSplit(rooms: rooms),
+      ),
+    ),
+  );
+
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<ProfileViewModel>();
     final rooms = context.watch<RoomsViewModel>();
     final game = context.watch<GameViewModel>();
+    final favorites = context.watch<FavoritesViewModel?>();
     final user = vm.user;
     if (user == null) return const Scaffold(body: Center(child: CircularProgressIndicator()));
     final scope = HomeShellScope.maybeOf(context);
@@ -96,7 +125,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       body: ListView(
         padding: EdgeInsets.zero,
         children: [
-          _Header(
+          ProfileHeader(
             name: user.displayName.isEmpty ? 'Sans nom' : user.displayName,
             email: user.email,
             photoUrl: user.photoUrl,
@@ -104,354 +133,84 @@ class _ProfileScreenState extends State<ProfileScreen> {
             google: user.isGoogleAccount,
             uploading: vm.uploadingPhoto,
             onMenu: scope?.openMenu,
-            onPhoto: () => _changePhoto(context),
-            onName: () => _editName(context),
+            onSettings: _openSettings,
+            onPhoto: () => changeProfilePhoto(context, vm),
+            onName: () => editProfileName(context, vm),
           ),
           Padding(
-            padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 28),
             child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Row(
                   children: [
                     Expanded(
-                      child: _StatTile(
-                        label: 'Pièces',
+                      child: ProfileStat(
+                        icon: Icons.view_in_ar_rounded,
                         value: '${rooms.rooms.length}',
-                        icon: Icons.meeting_room_rounded,
-                        color: AppColors.primary,
+                        label: 'Pièces',
                       ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: _StatTile(
-                        label: 'Budget total',
-                        value: _money.format(rooms.totalBudget),
-                        icon: Icons.savings_rounded,
-                        color: AppColors.secondary,
+                      child: ProfileStat(
+                        icon: Icons.favorite_border_rounded,
+                        value: '${favorites?.count ?? 0}',
+                        label: 'Favoris',
+                        onTap: _openFavorites,
                       ),
                     ),
                     const SizedBox(width: 10),
                     Expanded(
-                      child: _StatTile(
-                        label: 'Étoiles',
-                        value: '${game.progress.totalStars}',
+                      child: ProfileStat(
                         icon: Icons.star_rounded,
-                        color: AppColors.accent,
+                        value: '${game.progress.totalStars}',
+                        label: 'Étoiles',
                       ),
                     ),
                   ],
                 ).animate().fadeIn(duration: 350.ms).slideY(begin: 0.1),
-                const SizedBox(height: 16),
-                _RankCard(
-                  game: game,
-                  onOpen: scope == null ? null : () => scope.select(3),
-                ).animate().fadeIn(delay: 100.ms, duration: 350.ms).slideY(begin: 0.1),
-                const SizedBox(height: 16),
-                _BudgetSplit(rooms: rooms).animate().fadeIn(delay: 200.ms, duration: 350.ms).slideY(begin: 0.1),
-                const SizedBox(height: 16),
-                Material(
-                  color: Colors.white,
-                  elevation: 3,
-                  shadowColor: AppColors.night.withValues(alpha: 0.2),
-                  borderRadius: BorderRadius.circular(22),
-                  clipBehavior: Clip.antiAlias,
-                  child: Column(
-                    children: [
-                      _ActionTile(
-                        icon: Icons.badge_outlined,
-                        title: 'Modifier mon nom',
-                        onTap: () => _editName(context),
-                      ),
-                      const Divider(height: 1, indent: 62),
-                      _ActionTile(
-                        icon: Icons.photo_camera_outlined,
-                        title: 'Changer ma photo de profil',
-                        onTap: () => _changePhoto(context),
-                      ),
-                      const Divider(height: 1, indent: 62),
-                      _ActionTile(
-                        icon: user.isGoogleAccount ? Icons.g_mobiledata_rounded : Icons.verified_user_outlined,
-                        title: user.isGoogleAccount ? 'Connecté avec Google' : 'Email vérifié',
-                        subtitle: user.email,
-                      ),
-                    ],
-                  ),
-                ).animate().fadeIn(delay: 300.ms, duration: 350.ms).slideY(begin: 0.1),
-                const SizedBox(height: 16),
-                OutlinedButton.icon(
-                  onPressed: () => _logout(context),
-                  icon: const Icon(Icons.logout_rounded, color: AppColors.error),
-                  label: const Text(
-                    'Se déconnecter',
-                    style: TextStyle(color: AppColors.error, fontWeight: FontWeight.w700),
-                  ),
-                  style: OutlinedButton.styleFrom(side: BorderSide(color: AppColors.error.withValues(alpha: 0.5))),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _Header extends StatelessWidget {
-  final String name;
-  final String email;
-  final String? photoUrl;
-  final String initials;
-  final bool google;
-  final bool uploading;
-  final VoidCallback? onMenu;
-  final VoidCallback onPhoto;
-  final VoidCallback onName;
-
-  const _Header({
-    required this.name,
-    required this.email,
-    required this.photoUrl,
-    required this.initials,
-    required this.google,
-    required this.uploading,
-    required this.onMenu,
-    required this.onPhoto,
-    required this.onName,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.fromLTRB(20, MediaQuery.paddingOf(context).top + 12, 20, 26),
-      decoration: const BoxDecoration(
-        gradient: AppGradients.deep,
-        borderRadius: BorderRadius.only(bottomLeft: Radius.circular(36), bottomRight: Radius.circular(36)),
-      ),
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Positioned(
-            right: -40,
-            top: -30,
-            child: Container(
-              width: 150,
-              height: 150,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.07)),
-            ),
-          ),
-          Column(
-            children: [
-              Row(
-                children: [
-                  if (onMenu != null)
-                    IconButton(
-                      tooltip: 'Menu',
-                      onPressed: onMenu,
-                      icon: const Icon(Icons.menu_rounded, color: Colors.white),
-                      style: IconButton.styleFrom(backgroundColor: Colors.white.withValues(alpha: 0.16)),
+                const SizedBox(height: 14),
+                BudgetCard(total: _money.format(rooms.totalBudget), onTap: () => _showBudget(rooms)),
+                const SizedBox(height: 14),
+                MenuCard(
+                  entries: [
+                    MenuEntry(Icons.meeting_room_outlined, 'Mes pièces', onTap: () => scope?.select(0)),
+                    MenuEntry(Icons.favorite_border, 'Mes favoris', onTap: _openFavorites),
+                    MenuEntry(
+                      Icons.emoji_events_outlined,
+                      'Mes trophées',
+                      subtitle: '${game.rank.title} · ${game.trophiesUnlocked} / ${RewardsEngine.trophies.length}',
+                      onTap: () => scope?.select(3),
                     ),
-                  const Spacer(),
-                  const Text(
-                    'Mon profil',
-                    style: TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 17),
-                  ),
-                  const Spacer(),
-                  const SizedBox(width: 48),
-                ],
-              ),
-              const SizedBox(height: 14),
-              Stack(
-                children: [
-                  Container(
-                    padding: const EdgeInsets.all(4),
-                    decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white),
-                    child: UserAvatar(photoUrl: photoUrl, initials: initials, radius: 52),
-                  ),
-                  if (uploading)
-                    const Positioned.fill(
-                      child: CircleAvatar(
-                        backgroundColor: Colors.black45,
-                        child: CircularProgressIndicator(color: Colors.white),
+                    MenuEntry(Icons.settings_outlined, 'Paramètres', onTap: _openSettings),
+                    MenuEntry(Icons.help_outline, 'Aide & Support', onTap: _openHelp),
+                    MenuEntry(
+                      Icons.info_outline,
+                      'À propos',
+                      onTap: () => showAboutDialog(
+                        context: context,
+                        applicationName: 'Decora',
+                        applicationVersion: '1.0',
+                        children: const [Text('Aménagez, personnalisez et visualisez vos pièces en 3D.')],
                       ),
-                    ),
-                  Positioned(
-                    right: 0,
-                    bottom: 0,
-                    child: Material(
-                      color: AppColors.primary,
-                      shape: const CircleBorder(side: BorderSide(color: Colors.white, width: 3)),
-                      child: IconButton(
-                        tooltip: 'Changer la photo',
-                        icon: const Icon(Icons.camera_alt_rounded, color: Colors.white, size: 19),
-                        onPressed: uploading ? null : onPhoto,
-                      ),
-                    ),
-                  ),
-                ],
-              ).animate().scale(curve: Curves.easeOutBack, duration: 500.ms),
-              const SizedBox(height: 14),
-              InkWell(
-                onTap: onName,
-                borderRadius: BorderRadius.circular(12),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Flexible(
-                        child: Text(
-                          name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(color: Colors.white, fontSize: 23, fontWeight: FontWeight.w800),
-                        ),
-                      ),
-                      const SizedBox(width: 6),
-                      const Icon(Icons.edit_rounded, color: Colors.white70, size: 16),
-                    ],
-                  ),
-                ),
-              ),
-              Text(email, style: const TextStyle(color: Colors.white70, fontSize: 13)),
-              const SizedBox(height: 12),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.15),
-                  borderRadius: BorderRadius.circular(20),
-                ),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      google ? Icons.g_mobiledata_rounded : Icons.verified_rounded,
-                      color: const Color(0xFF5BE3A8),
-                      size: 18,
-                    ),
-                    const SizedBox(width: 6),
-                    Text(
-                      google ? 'Compte Google' : 'Email vérifié',
-                      style: const TextStyle(color: Colors.white, fontSize: 12.5, fontWeight: FontWeight.w600),
                     ),
                   ],
                 ),
-              ),
-            ],
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _StatTile extends StatelessWidget {
-  final String label;
-  final String value;
-  final IconData icon;
-  final Color color;
-  const _StatTile({required this.label, required this.value, required this.icon, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
-      decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [BoxShadow(color: color.withValues(alpha: 0.2), blurRadius: 12, offset: const Offset(0, 5))],
-      ),
-      child: Column(
-        children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(color: color.withValues(alpha: 0.14), shape: BoxShape.circle),
-            child: Icon(icon, color: color, size: 20),
-          ),
-          const SizedBox(height: 8),
-          FittedBox(
-            child: Text(value, style: const TextStyle(fontSize: 16.5, fontWeight: FontWeight.w800)),
-          ),
-          Text(label, style: TextStyle(color: Colors.grey.shade600, fontSize: 11.5)),
-        ],
-      ),
-    );
-  }
-}
-
-/// Rang du joueur et accès à la collection de trophées.
-class _RankCard extends StatelessWidget {
-  final GameViewModel game;
-  final VoidCallback? onOpen;
-  const _RankCard({required this.game, required this.onOpen});
-
-  @override
-  Widget build(BuildContext context) {
-    final next = game.nextRank;
-    return Container(
-      decoration: BoxDecoration(
-        gradient: AppGradients.hero,
-        borderRadius: BorderRadius.circular(22),
-        boxShadow: [
-          BoxShadow(color: AppColors.primary.withValues(alpha: 0.35), blurRadius: 16, offset: const Offset(0, 8)),
-        ],
-      ),
-      child: Material(
-        color: Colors.transparent,
-        child: InkWell(
-          borderRadius: BorderRadius.circular(22),
-          onTap: onOpen,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Row(
-              children: [
-                Container(
-                  width: 54,
-                  height: 54,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(color: Colors.white.withValues(alpha: 0.2), shape: BoxShape.circle),
-                  child: Text(game.rank.emoji, style: const TextStyle(fontSize: 28)),
-                ),
-                const SizedBox(width: 14),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        game.rank.title,
-                        style: const TextStyle(color: Colors.white, fontSize: 17.5, fontWeight: FontWeight.w800),
-                      ),
-                      const SizedBox(height: 2),
-                      Text(
-                        '${game.trophiesUnlocked} / ${RewardsEngine.trophies.length} trophées 3D · ${game.progress.totalScore} points',
-                        style: const TextStyle(color: Colors.white70, fontSize: 12),
-                      ),
-                      const SizedBox(height: 8),
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(6),
-                        child: LinearProgressIndicator(
-                          value: game.rankProgress,
-                          minHeight: 7,
-                          color: Colors.white,
-                          backgroundColor: Colors.white.withValues(alpha: 0.28),
-                        ),
-                      ),
-                      if (next != null) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          'Prochain rang : ${next.title}',
-                          style: const TextStyle(color: Colors.white70, fontSize: 11),
-                        ),
-                      ],
-                    ],
+                const SizedBox(height: 14),
+                FilledButton.icon(
+                  onPressed: () => _logout(context),
+                  icon: const Icon(Icons.logout_rounded),
+                  label: const Text('Se déconnecter'),
+                  style: FilledButton.styleFrom(
+                    backgroundColor: AppColors.peach,
+                    foregroundColor: AppColors.primaryDark,
                   ),
                 ),
-                if (onOpen != null) const Icon(Icons.chevron_right_rounded, color: Colors.white),
               ],
             ),
           ),
-        ),
+        ],
       ),
     );
   }
@@ -531,33 +290,6 @@ class _BudgetSplit extends StatelessWidget {
               ),
         ],
       ),
-    );
-  }
-}
-
-class _ActionTile extends StatelessWidget {
-  final IconData icon;
-  final String title;
-  final String? subtitle;
-  final VoidCallback? onTap;
-  const _ActionTile({required this.icon, required this.title, this.subtitle, this.onTap});
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      onTap: onTap,
-      leading: Container(
-        width: 38,
-        height: 38,
-        decoration: BoxDecoration(
-          color: AppColors.primary.withValues(alpha: 0.1),
-          borderRadius: BorderRadius.circular(12),
-        ),
-        child: Icon(icon, color: AppColors.primary, size: 21),
-      ),
-      title: Text(title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14.5)),
-      subtitle: subtitle == null ? null : Text(subtitle!, style: const TextStyle(fontSize: 12)),
-      trailing: onTap == null ? null : const Icon(Icons.chevron_right_rounded),
     );
   }
 }

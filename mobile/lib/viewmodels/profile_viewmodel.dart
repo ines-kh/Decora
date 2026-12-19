@@ -49,6 +49,9 @@ class ProfileViewModel extends BaseViewModel {
     return ok;
   }
 
+  /// Envoie l'email qui permet de choisir un nouveau mot de passe.
+  Future<bool> sendPasswordReset() => runBusy(() => _auth.sendPasswordResetEmail(user!.email));
+
   Future<void> signOut() => _auth.signOut();
 
   @override

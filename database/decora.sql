@@ -119,7 +119,7 @@ INSERT INTO furniture_catalog
   (5, 'Appareil photo vintage', 'Objet de décoration rétro pour étagère.', 60, 30, 20, 35, 'Classique',
       CONCAT(@g, '/AntiqueCamera/screenshot/screenshot.jpg'), CONCAT(@g, '/AntiqueCamera/glTF-Binary/AntiqueCamera.glb')),
   (5, 'Renard décoratif (animé)', 'Figurine de renard avec animations (marche, course).', 45, 15, 40, 25, 'Bohème',
-      CONCAT(@g, '/Fox/screenshot/screenshot.jpg'), CONCAT(@g, '/Fox/glTF-Binary/Fox.glb'),
+      CONCAT(@g, '/Fox/screenshot/screenshot.jpg'), CONCAT(@g, '/Fox/glTF-Binary/Fox.glb')),
   (5, 'Vase de fleurs en verre', 'Vase en verre soufflé avec bouquet de fleurs fraîches, parfait pour une table ou une console.', 59, 18, 18, 38, 'Moderne',
       CONCAT(@g, '/GlassVaseFlowers/screenshot/screenshot.jpg'), CONCAT(@g, '/GlassVaseFlowers/glTF-Binary/GlassVaseFlowers.glb')),
   (5, 'Photophore en verre', 'Photophore en verre pour bougie, crée une ambiance chaleureuse en soirée.', 39, 15, 15, 28, 'Scandinave',
@@ -133,7 +133,19 @@ INSERT INTO furniture_catalog
   (5, 'Plante décorative', 'Plante d''intérieur en pot, apporte de la fraîcheur à un coin salon ou bureau.', 79, 35, 35, 70, 'Naturel',
       CONCAT(@g, '/DiffuseTransmissionPlant/screenshot/screenshot.jpg'), CONCAT(@g, '/DiffuseTransmissionPlant/glTF-Binary/DiffuseTransmissionPlant.glb')),
   (5, 'Plat irisé aux olives', 'Plat décoratif irisé servi avec des olives, idéal pour une table basse.', 49, 30, 30, 8, 'Moderne',
-      CONCAT(@g, '/IridescentDishWithOlives/screenshot/screenshot.jpg'), CONCAT(@g, '/IridescentDishWithOlives/glTF-Binary/IridescentDishWithOlives.glb'));
+      CONCAT(@g, '/IridescentDishWithOlives/screenshot/screenshot.jpg'), CONCAT(@g, '/IridescentDishWithOlives/glTF-Binary/IridescentDishWithOlives.glb')),
+  (5, 'Tasse en porcelaine', 'Tasse et soucoupe en porcelaine fine, pour une table basse ou un buffet.', 35, 15, 15, 10, 'Classique',
+      CONCAT(@g, '/DiffuseTransmissionTeacup/screenshot/screenshot.jpg'), CONCAT(@g, '/DiffuseTransmissionTeacup/glTF-Binary/DiffuseTransmissionTeacup.glb')),
+  (5, 'Voiture miniature rétro', 'Voiture de collection en métal, à poser sur une étagère.', 55, 30, 14, 12, 'Vintage',
+      CONCAT(@g, '/ToyCar/screenshot/screenshot.jpg'), CONCAT(@g, '/ToyCar/glTF-Binary/ToyCar.glb')),
+  (5, 'Radio rétro', 'Poste audio au design arrondi, pour un bureau ou une chambre.', 149, 35, 18, 25, 'Moderne',
+      CONCAT(@g, '/BoomBox/screenshot/screenshot.jpg'), CONCAT(@g, '/BoomBox/glTF-Binary/BoomBox.glb')),
+  (5, 'Dragon en verre ambré', 'Sculpture en verre coloré, pièce maîtresse d''une console.', 210, 40, 18, 28, 'Bohème',
+      CONCAT(@g, '/DragonAttenuation/screenshot/screenshot.jpg'), CONCAT(@g, '/DragonAttenuation/glTF-Binary/DragonAttenuation.glb')),
+  (5, 'Poisson sculpté', 'Figurine de poisson pour une étagère ou une salle de bain.', 70, 45, 12, 20, 'Naturel',
+      CONCAT(@g, '/BarramundiFish/screenshot/screenshot.jpg'), CONCAT(@g, '/BarramundiFish/glTF-Binary/BarramundiFish.glb')),
+  (5, 'Canard décoratif', 'Petite figurine jaune pour une chambre d''enfant.', 25, 18, 14, 16, 'Ludique',
+      CONCAT(@g, '/Duck/screenshot/screenshot.png'), CONCAT(@g, '/Duck/glTF-Binary/Duck.glb'));
 
 -- ---------------------------------------------------------
 --  Vue utile pour le classement du jeu
