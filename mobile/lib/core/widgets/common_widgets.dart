@@ -91,43 +91,34 @@ class GoogleButton extends StatelessWidget {
   }
 }
 
-/// Logo de l'application.
+/// Logo de l'application (maison 3D, nom et « 3D Room Planner »).
 class DecoraLogo extends StatelessWidget {
   final double size;
+
+  /// Sur un fond coloré, le logo est posé sur une carte blanche pour rester lisible.
   final bool light;
   const DecoraLogo({super.key, this.size = 84, this.light = false});
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            gradient: light ? const LinearGradient(colors: [Colors.white, Color(0xFFFFE0CC)]) : AppGradients.hero,
-            borderRadius: BorderRadius.circular(size * 0.3),
-            boxShadow: [
-              BoxShadow(
-                color: (light ? Colors.black : AppColors.primary).withValues(alpha: 0.35),
-                blurRadius: 22,
-                offset: const Offset(0, 9),
-              ),
-            ],
-          ),
-          child: Icon(Icons.chair_rounded, color: light ? AppColors.primary : Colors.white, size: size * 0.55),
-        ),
-        const SizedBox(height: 12),
-        Text(
-          'Decora',
-          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-            fontWeight: FontWeight.w700,
-            color: light ? Colors.white : AppColors.textDark,
-            letterSpacing: 1.2,
-          ),
-        ),
-      ],
+    final image = Image.asset(
+      'assets/images/logo.png',
+      height: size * 2.2,
+      fit: BoxFit.contain,
+      filterQuality: FilterQuality.medium,
+      semanticLabel: 'Decora',
+    );
+    if (!light) return image;
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(36),
+        boxShadow: [
+          BoxShadow(color: Colors.black.withValues(alpha: 0.25), blurRadius: 30, offset: const Offset(0, 12)),
+        ],
+      ),
+      child: image,
     );
   }
 }
