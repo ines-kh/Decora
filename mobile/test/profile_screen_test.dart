@@ -129,6 +129,9 @@ void main() {
     await tester.tap(find.text('Paramètres'));
     await tester.pumpAndSettle();
     expect(find.text('Changer mon mot de passe'), findsOneWidget);
+    for (final row in ['Notifications', 'Langue', 'Thème', 'Se déconnecter']) {
+      expect(find.text(row), findsWidgets, reason: row);
+    }
     expect(find.text('Mes favoris'), findsOneWidget, reason: 'favoris accessibles depuis les paramètres');
   });
 }

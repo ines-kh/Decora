@@ -7,11 +7,13 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'app.dart';
 import 'core/constants/env.dart';
 import 'core/di/locator.dart';
+import 'core/utils/app_prefs.dart';
 import 'firebase_options.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Env.loadLocal();
+  await AppPrefs.load();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   await initializeDateFormatting('fr_FR');
   await setupLocator();

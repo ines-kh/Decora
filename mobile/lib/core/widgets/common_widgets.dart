@@ -1,8 +1,10 @@
+
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:shimmer/shimmer.dart';
 
+import '../utils/app_prefs.dart';
 import '../theme/app_theme.dart';
 
 /// Bouton principal avec indicateur de chargement intégré.
@@ -249,6 +251,8 @@ class UserAvatar extends StatelessWidget {
 
 /// Affiche un message en bas de l'écran.
 void showAppSnack(BuildContext context, String message, {bool error = false}) {
+  // « Notifications » désactivées dans les paramètres : seules les erreurs s'affichent.
+  if (!error && !AppPrefs.notifications.value) return;
   ScaffoldMessenger.of(context)
     ..hideCurrentSnackBar()
     ..showSnackBar(
