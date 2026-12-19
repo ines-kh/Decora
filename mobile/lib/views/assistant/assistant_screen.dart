@@ -13,6 +13,7 @@ import '../../services/voice_service.dart';
 import '../../core/routing/transitions.dart';
 import '../../viewmodels/chat_viewmodel.dart';
 import 'chat_bubble.dart';
+import 'robot_avatar.dart';
 import 'room_analysis_screen.dart';
 
 const _suggestions = [
@@ -246,17 +247,10 @@ class _EmptyChat extends StatelessWidget {
     return ListView(
       padding: const EdgeInsets.all(24),
       children: [
-        const SizedBox(height: 16),
-        Center(
-          child: Container(
-            padding: const EdgeInsets.all(22),
-            decoration: BoxDecoration(color: AppColors.primary.withValues(alpha: 0.12), shape: BoxShape.circle),
-            child: const Icon(Icons.auto_awesome_rounded, size: 52, color: AppColors.primary),
-          ).animate().scale(curve: Curves.easeOutBack, duration: 600.ms),
-        ),
+        const Center(child: RobotAvatar()).animate().scale(curve: Curves.easeOutBack, duration: 600.ms),
         const SizedBox(height: 18),
         Text(
-          'Ton designer d\'intérieur',
+          'Ton designer d\'intérieur\npersonnalisé',
           textAlign: TextAlign.center,
           style: Theme.of(context).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.w700),
         ),
@@ -270,11 +264,17 @@ class _EmptyChat extends StatelessWidget {
         ..._suggestions.indexed.map(
           (e) => Padding(
             padding: const EdgeInsets.only(bottom: 10),
-            child: ActionChip(
-              avatar: const Icon(Icons.lightbulb_outline, size: 18, color: AppColors.primary),
-              label: Text(e.$2, softWrap: true),
-              padding: const EdgeInsets.all(10),
-              onPressed: () => onPick(e.$2),
+            child: Material(
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(20),
+              elevation: 2,
+              shadowColor: AppColors.primary.withValues(alpha: 0.2),
+              child: ListTile(
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                leading: const Icon(Icons.lightbulb_outline, color: AppColors.primary),
+                title: Text(e.$2, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+                onTap: () => onPick(e.$2),
+              ),
             ).animate().fadeIn(delay: (150 * e.$1).ms).slideX(begin: 0.1),
           ),
         ),

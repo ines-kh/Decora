@@ -26,13 +26,13 @@ class ChatMessage {
   bool get hasFile => attachmentType != null && !(attachmentType!.startsWith('image/'));
 
   factory ChatMessage.fromJson(Map<String, dynamic> j) => ChatMessage(
-        id: (j['id'] as num?)?.toInt(),
-        fromUser: j['role'] == 'user',
-        content: j['content'] as String? ?? '',
-        attachmentUrl: j['attachment_url'] as String?,
-        attachmentType: j['attachment_type'] as String?,
-        createdAt: DateTime.tryParse(j['created_at'] as String? ?? '')?.toLocal() ?? DateTime.now(),
-      );
+    id: (j['id'] as num?)?.toInt(),
+    fromUser: j['role'] == 'user',
+    content: j['content'] as String? ?? '',
+    attachmentUrl: j['attachment_url'] as String?,
+    attachmentType: j['attachment_type'] as String?,
+    createdAt: DateTime.tryParse(j['created_at'] as String? ?? '')?.toLocal() ?? DateTime.now(),
+  );
 }
 
 /// Une conversation de l'historique.
@@ -52,12 +52,12 @@ class ChatSession {
   });
 
   factory ChatSession.fromJson(Map<String, dynamic> j) => ChatSession(
-        id: (j['id'] as num).toInt(),
-        title: j['title'] as String? ?? 'Conversation',
-        messages: (j['messages'] as num?)?.toInt() ?? 0,
-        lastMessage: j['last_message'] as String?,
-        updatedAt: DateTime.tryParse(j['updated_at'] as String? ?? '')?.toLocal() ?? DateTime.now(),
-      );
+    id: (j['id'] as num).toInt(),
+    title: j['title'] as String? ?? 'Conversation',
+    messages: (j['messages'] as num?)?.toInt() ?? 0,
+    lastMessage: j['last_message'] as String?,
+    updatedAt: DateTime.tryParse(j['updated_at'] as String? ?? '')?.toLocal() ?? DateTime.now(),
+  );
 }
 
 /// Réponse du serveur à un message.

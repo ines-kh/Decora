@@ -33,6 +33,16 @@ class PlannerController extends ChangeNotifier {
   LayoutSuggestion? suggestion;
   bool aiBusy = false;
 
+  /// Couleurs des murs et du sol (null = par défaut).
+  int? wallColor;
+  int? floorColor;
+
+  void paintRoom({int? wall, int? floor}) {
+    wallColor = wall ?? wallColor;
+    floorColor = floor ?? floorColor;
+    notifyListeners();
+  }
+
   bool _dragging = false;
   bool _moved = false;
   Vec3 _grab = const Vec3(0, 0, 0);

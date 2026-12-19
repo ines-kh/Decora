@@ -17,9 +17,9 @@ class _Scores implements ScoreRepository {
       const GameProgress(bestScore: {1: 640}, bestStars: {1: 2}, totalScore: 640, games: 1);
   @override
   Future<List<LeaderboardEntry>> leaderboard({int? level}) async => const [
-        LeaderboardEntry(userId: 'u1', name: 'Ines', bestScore: 1200, games: 4),
-        LeaderboardEntry(userId: 'u2', name: 'Sami', bestScore: 900, games: 2),
-      ];
+    LeaderboardEntry(userId: 'u1', name: 'Ines', bestScore: 1200, games: 4),
+    LeaderboardEntry(userId: 'u2', name: 'Sami', bestScore: 900, games: 2),
+  ];
 }
 
 class _Catalog implements CatalogRepository {

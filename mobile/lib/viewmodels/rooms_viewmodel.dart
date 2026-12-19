@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:cross_file/cross_file.dart';
 
 import '../models/room.dart';
@@ -40,17 +41,19 @@ class RoomsViewModel extends BaseViewModel {
   }
 
   void _listen() {
-    _sub = _rooms.watchRooms(_uid).listen(
-      (data) {
-        _items = data;
-        _firstLoad = false;
-        safeNotify();
-      },
-      onError: (Object e) {
-        _firstLoad = false;
-        setError('Impossible de charger tes pièces.');
-      },
-    );
+    _sub = _rooms
+        .watchRooms(_uid)
+        .listen(
+          (data) {
+            _items = data;
+            _firstLoad = false;
+            safeNotify();
+          },
+          onError: (Object e) {
+            _firstLoad = false;
+            setError('Impossible de charger tes pièces.');
+          },
+        );
   }
 
   Future<bool> saveRoom({Room? existing, required Room draft, XFile? photo}) {

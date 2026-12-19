@@ -9,6 +9,8 @@ import '../../core/widgets/app_drawer.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../models/catalog_item.dart';
 import '../../viewmodels/catalog_viewmodel.dart';
+import '../../viewmodels/favorites_viewmodel.dart';
+import '../inspiration/favorite_button.dart';
 import '../../viewmodels/rooms_viewmodel.dart';
 import 'catalog_detail_screen.dart';
 
@@ -23,6 +25,7 @@ class CatalogScreen extends StatefulWidget {
 
 class _CatalogScreenState extends State<CatalogScreen> {
   final _search = TextEditingController();
+  bool _favoritesOnly = false;
 
   @override
   void initState() {
@@ -73,8 +76,14 @@ class _CatalogScreenState extends State<CatalogScreen> {
               scrollDirection: Axis.horizontal,
               padding: const EdgeInsets.symmetric(horizontal: 16),
               children: [
-                _chip('Tous', vm.selectedCategory == null, () => vm.selectCategory(null)),
-                ...vm.categories.map((c) => _chip(c.name, vm.selectedCategory == c.id, () => vm.selectCategory(c.id))),
+                _chip('Tous', !_favoritesOnly && vm.selectedCategory == null, () => _select(vm, null)),
+                _chip('❤️ Favoris', _favoritesOnly, () {
+                  setState(() => _favoritesOnly = true);
+                  vm.selectCategory(null);
+                }),
+                ...vm.categories.map(
+                  (c) => _chip(c.name, !_favoritesOnly && vm.selectedCategory == c.id, () => _select(vm, c.id)),
+                ),
               ],
             ),
           ),
@@ -83,6 +92,11 @@ class _CatalogScreenState extends State<CatalogScreen> {
         ],
       ),
     );
+  }
+
+  void _select(CatalogViewModel vm, int? category) {
+    setState(() => _favoritesOnly = false);
+    vm.selectCategory(category);
   }
 
   Widget _chip(String label, bool selected, VoidCallback onTap) => Padding(
@@ -107,7 +121,18 @@ class _CatalogScreenState extends State<CatalogScreen> {
         action: FilledButton.icon(onPressed: vm.load, icon: const Icon(Icons.refresh), label: const Text('Réessayer')),
       );
     }
-    if (vm.items.isEmpty) {
+    final favorites = context.watch<FavoritesViewModel?>();
+    final items = _favoritesOnly
+        ? vm.items.where((i) => favorites?.isFavorite(FavoritesViewModel.catalogKey(i.id)) ?? false).toList()
+        : vm.items;
+    if (_favoritesOnly && items.isEmpty) {
+      return const EmptyState(
+        icon: Icons.favorite_border,
+        title: 'Aucun favori',
+        message: 'Touche le cœur d\'un meuble pour le retrouver ici.',
+      );
+    }
+    if (items.isEmpty) {
       return const EmptyState(
         icon: Icons.search_off,
         title: 'Aucun meuble trouvé',
@@ -119,12 +144,11 @@ class _CatalogScreenState extends State<CatalogScreen> {
       child: GridView.builder(
         padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
         gridDelegate: _grid,
-        itemCount: vm.items.length,
-        itemBuilder: (context, i) =>
-            _ItemCard(item: vm.items[i])
-                .animate()
-                .fadeIn(delay: (60 * (i % 6)).ms)
-                .scale(begin: const Offset(0.95, 0.95)),
+        itemCount: items.length,
+        itemBuilder: (context, i) => _ItemCard(
+          key: ValueKey(items[i].id),
+          item: items[i],
+        ).animate().fadeIn(delay: (60 * (i % 6)).ms).scale(begin: const Offset(0.95, 0.95)),
       ),
     );
   }
@@ -139,7 +163,7 @@ class _CatalogScreenState extends State<CatalogScreen> {
 
 class _ItemCard extends StatelessWidget {
   final CatalogItem item;
-  const _ItemCard({required this.item});
+  const _ItemCard({super.key, required this.item});
 
   @override
   Widget build(BuildContext context) {
@@ -165,6 +189,7 @@ class _ItemCard extends StatelessWidget {
               fit: StackFit.expand,
               children: [
                 NetImage(item.imageUrl, fallbackIcon: Icons.chair_outlined),
+                Positioned(top: 8, left: 8, child: FavoriteButton(favoriteKey: FavoritesViewModel.catalogKey(item.id))),
                 if (item.model3dUrl != null)
                   Positioned(
                     top: 8,

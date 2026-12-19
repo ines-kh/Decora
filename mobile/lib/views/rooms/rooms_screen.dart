@@ -12,6 +12,7 @@ import '../../core/widgets/room_cover.dart';
 import '../../models/room.dart';
 import '../../viewmodels/profile_viewmodel.dart';
 import '../../viewmodels/rooms_viewmodel.dart';
+import '../inspiration/home_sections.dart';
 import 'room_detail_screen.dart';
 import 'room_form_screen.dart';
 
@@ -59,6 +60,13 @@ class RoomsScreen extends StatelessWidget {
                   context,
                   fadeThroughRoute(ChangeNotifierProvider.value(value: vm, child: const RoomFormScreen())),
                 ),
+              ),
+            ),
+            const SliverToBoxAdapter(child: HomeInspirations()),
+            const SliverToBoxAdapter(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(20, 6, 20, 0),
+                child: Text('Mes pièces', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800)),
               ),
             ),
             SliverToBoxAdapter(child: _SummaryCard(vm: vm)),

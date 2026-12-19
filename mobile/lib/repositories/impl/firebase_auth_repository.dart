@@ -14,9 +14,9 @@ class FirebaseAuthRepository implements AuthRepository {
   bool _googleInitialized = false;
 
   FirebaseAuthRepository({FirebaseAuth? auth, FirebaseFirestore? db, GoogleSignIn? google})
-      : _auth = auth ?? FirebaseAuth.instance,
-        _db = db ?? FirebaseFirestore.instance,
-        _google = google ?? GoogleSignIn.instance;
+    : _auth = auth ?? FirebaseAuth.instance,
+      _db = db ?? FirebaseFirestore.instance,
+      _google = google ?? GoogleSignIn.instance;
 
   AppUser? _map(User? user) {
     if (user == null) return null;

@@ -113,6 +113,20 @@ class RoomDetailViewModel extends BaseViewModel {
   }
 
   /// Enregistre la place des meubles dans le plan 3D (sans afficher d'indicateur de chargement).
+  /// Enregistre les couleurs choisies pour la vue 3D.
+  Future<bool> saveColors(Room base, {int? wall, int? floor}) async {
+    try {
+      final updated = base.copyWith(wallColor: wall, floorColor: floor);
+      await _rooms.updateRoom(_uid, updated);
+      room = updated;
+      safeNotify();
+      return true;
+    } catch (e) {
+      setError(AppException.from(e).message);
+      return false;
+    }
+  }
+
   Future<bool> savePlacements(Iterable<FurnitureItem> changed) async {
     try {
       for (final item in changed) {

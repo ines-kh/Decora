@@ -1,4 +1,5 @@
 import 'dart:async';
+
 import 'package:cross_file/cross_file.dart';
 
 import '../models/app_user.dart';
@@ -16,17 +17,22 @@ class ProfileViewModel extends BaseViewModel {
 
   ProfileViewModel(this._profile, this._auth) {
     user = _auth.currentUser;
-    _sub = _profile.watchProfile(user!.uid).listen((p) {
-      if (p == null) return;
-      // On garde les infos d'auth (email vérifié, Google) et on prend nom/photo de Firestore.
-      user = user!.copyWith(
-        displayName: p.displayName.isNotEmpty ? p.displayName : user!.displayName,
-        photoUrl: p.photoUrl ?? user!.photoUrl,
-      );
-      safeNotify();
-    }, onError: (Object _) {
-      // À la déconnexion, Firestore refuse l'accès au profil : rien à afficher.
-    });
+    _sub = _profile
+        .watchProfile(user!.uid)
+        .listen(
+          (p) {
+            if (p == null) return;
+            // On garde les infos d'auth (email vérifié, Google) et on prend nom/photo de Firestore.
+            user = user!.copyWith(
+              displayName: p.displayName.isNotEmpty ? p.displayName : user!.displayName,
+              photoUrl: p.photoUrl ?? user!.photoUrl,
+            );
+            safeNotify();
+          },
+          onError: (Object _) {
+            // À la déconnexion, Firestore refuse l'accès au profil : rien à afficher.
+          },
+        );
   }
 
   Future<bool> updateName(String name) => runBusy(() => _profile.updateDisplayName(user!.uid, name));

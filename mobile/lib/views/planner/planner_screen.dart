@@ -8,6 +8,7 @@ import '../../planner/layout_advisor.dart';
 import '../../planner/plan_adapter.dart';
 import '../../planner/planner_controller.dart';
 import '../../viewmodels/room_detail_viewmodel.dart';
+import 'color_sheet.dart';
 import 'planner_view.dart';
 
 /// La pièce de l'utilisateur en 3D : il y place ses meubles comme dans la réalité.
@@ -34,6 +35,9 @@ class _PlannerScreenState extends State<PlannerScreen> {
       style: widget.room.style,
       type: widget.room.type.label,
     );
+    final room = vm.room ?? widget.room;
+    _controller.wallColor = room.wallColor;
+    _controller.floorColor = room.floorColor;
   }
 
   /// Enregistre dans Firestore la place des meubles qui viennent de bouger.
@@ -65,6 +69,15 @@ class _PlannerScreenState extends State<PlannerScreen> {
       appBar: AppBar(
         title: Text('Vue 3D · ${room.name}'),
         actions: [
+          IconButton(
+            tooltip: 'Personnaliser les couleurs',
+            icon: const Icon(Icons.palette_outlined),
+            onPressed: () => showColorSheet(
+              context,
+              _controller,
+              onSave: (wall, floor) => vm.saveColors(vm.room ?? room, wall: wall, floor: floor),
+            ),
+          ),
           IconButton(
             tooltip: 'Tout remettre dans le plateau',
             icon: const Icon(Icons.layers_clear_outlined),

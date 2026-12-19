@@ -10,7 +10,12 @@ Future<RoomPuzzleGame> _start(WidgetTester tester, PuzzleLevel level, {void Func
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final game = RoomPuzzleGame(level: level, onComplete: onComplete);
-  await tester.pumpWidget(Directionality(textDirection: TextDirection.ltr, child: GameWidget(game: game)));
+  await tester.pumpWidget(
+    Directionality(
+      textDirection: TextDirection.ltr,
+      child: GameWidget(game: game),
+    ),
+  );
   await tester.pump();
   await tester.pump(const Duration(milliseconds: 100));
   return game;
@@ -61,7 +66,9 @@ void main() {
     final wrong = game.slotCenter(game.pieces.last.spec);
     // Choisit un point de la pièce loin de l'emplacement du meuble déplacé.
     final target = game.slotCenter(piece.spec);
-    final far = (wrong - target).length > game.snapTolerance ? wrong : Vector2(game.roomRect.left + 30, game.roomRect.bottom - 30);
+    final far = (wrong - target).length > game.snapTolerance
+        ? wrong
+        : Vector2(game.roomRect.left + 30, game.roomRect.bottom - 30);
     await _drag(tester, from, Offset(far.x, far.y));
 
     expect(game.placed.value, 0);

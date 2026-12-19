@@ -20,14 +20,14 @@ class FakeAiRepository implements AiRepository {
 
   @override
   Future<List<ChatSession>> listSessions() async => [
-        ChatSession(id: 7, title: 'Test', messages: 2, updatedAt: DateTime(2026, 12, 18)),
-      ];
+    ChatSession(id: 7, title: 'Test', messages: 2, updatedAt: DateTime(2026, 12, 18)),
+  ];
 
   @override
   Future<List<ChatMessage>> getMessages(int sessionId) async => [
-        ChatMessage(fromUser: true, content: 'Salut', createdAt: DateTime(2026)),
-        ChatMessage(fromUser: false, content: 'Bonjour !', createdAt: DateTime(2026)),
-      ];
+    ChatMessage(fromUser: true, content: 'Salut', createdAt: DateTime(2026)),
+    ChatMessage(fromUser: false, content: 'Bonjour !', createdAt: DateTime(2026)),
+  ];
 
   @override
   Future<void> deleteSession(int sessionId) async {}

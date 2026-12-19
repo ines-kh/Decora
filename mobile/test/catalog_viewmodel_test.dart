@@ -9,18 +9,18 @@ import 'package:decora/viewmodels/catalog_viewmodel.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 CatalogItem _item(int id, String name, String category) => CatalogItem(
-      id: id,
-      name: name,
-      description: '',
-      price: 100.0 * id,
-      widthCm: 100,
-      depthCm: 50,
-      heightCm: 80,
-      style: 'Moderne',
-      categoryId: id,
-      category: category,
-      model3dUrl: 'https://exemple.test/$id.glb',
-    );
+  id: id,
+  name: name,
+  description: '',
+  price: 100.0 * id,
+  widthCm: 100,
+  depthCm: 50,
+  heightCm: 80,
+  style: 'Moderne',
+  categoryId: id,
+  category: category,
+  model3dUrl: 'https://exemple.test/$id.glb',
+);
 
 class _Catalog implements CatalogRepository {
   bool fail = false;

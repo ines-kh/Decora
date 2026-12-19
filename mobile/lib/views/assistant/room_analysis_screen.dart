@@ -21,10 +21,7 @@ class RoomAnalysisScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ChangeNotifierProvider(
-      create: (_) => RoomAnalysisViewModel(locator<AiRepository>()),
-      child: const _Body(),
-    );
+    return ChangeNotifierProvider(create: (_) => RoomAnalysisViewModel(locator<AiRepository>()), child: const _Body());
   }
 }
 
@@ -83,7 +80,10 @@ class _BodyState extends State<_Body> {
                         children: [
                           Icon(Icons.add_a_photo_outlined, size: 44, color: AppColors.primary),
                           SizedBox(height: 8),
-                          Text('Ajouter une photo', style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600)),
+                          Text(
+                            'Ajouter une photo',
+                            style: TextStyle(color: AppColors.primary, fontWeight: FontWeight.w600),
+                          ),
                         ],
                       )
                     : PickedImage(vm.photo!, fit: BoxFit.cover, width: double.infinity),
@@ -116,7 +116,10 @@ class _BodyState extends State<_Body> {
                   const SizedBox(height: 10),
                   const ShimmerBox(height: 140, radius: 16),
                   const SizedBox(height: 10),
-                  Text('Analyse en cours, cela peut prendre quelques secondes…', style: TextStyle(color: Colors.grey.shade600)),
+                  Text(
+                    'Analyse en cours, cela peut prendre quelques secondes…',
+                    style: TextStyle(color: Colors.grey.shade600),
+                  ),
                 ],
               ),
             ),
@@ -151,30 +154,36 @@ class _Result extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(result.roomType.isEmpty ? 'Ta pièce' : result.roomType,
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+                Text(
+                  result.roomType.isEmpty ? 'Ta pièce' : result.roomType,
+                  style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+                ),
                 const SizedBox(height: 8),
                 Wrap(
                   spacing: 8,
                   children: [
-                    if (result.style.isNotEmpty) Chip(avatar: const Icon(Icons.palette_outlined, size: 18), label: Text(result.style)),
-                    if (result.mood.isNotEmpty) Chip(avatar: const Icon(Icons.wb_twilight, size: 18), label: Text(result.mood)),
+                    if (result.style.isNotEmpty)
+                      Chip(avatar: const Icon(Icons.palette_outlined, size: 18), label: Text(result.style)),
+                    if (result.mood.isNotEmpty)
+                      Chip(avatar: const Icon(Icons.wb_twilight, size: 18), label: Text(result.mood)),
                   ],
                 ),
                 if (colors.isNotEmpty) ...[
                   const SizedBox(height: 8),
                   Row(
                     children: colors
-                        .map((c) => Container(
-                              width: 34,
-                              height: 34,
-                              margin: const EdgeInsets.only(right: 8),
-                              decoration: BoxDecoration(
-                                color: c,
-                                shape: BoxShape.circle,
-                                border: Border.all(color: Colors.black12),
-                              ),
-                            ))
+                        .map(
+                          (c) => Container(
+                            width: 34,
+                            height: 34,
+                            margin: const EdgeInsets.only(right: 8),
+                            decoration: BoxDecoration(
+                              color: c,
+                              shape: BoxShape.circle,
+                              border: Border.all(color: Colors.black12),
+                            ),
+                          ),
+                        )
                         .toList(),
                   ),
                 ],
@@ -182,18 +191,33 @@ class _Result extends StatelessWidget {
             ),
           ),
         ).animate().fadeIn().slideY(begin: 0.1),
-        _Section(title: 'Points forts', icon: Icons.thumb_up_alt_outlined, color: AppColors.success, lines: result.strengths),
-        _Section(title: 'À améliorer', icon: Icons.build_outlined, color: AppColors.primary, lines: result.improvements),
+        _Section(
+          title: 'Points forts',
+          icon: Icons.thumb_up_alt_outlined,
+          color: AppColors.success,
+          lines: result.strengths,
+        ),
+        _Section(
+          title: 'À améliorer',
+          icon: Icons.build_outlined,
+          color: AppColors.primary,
+          lines: result.improvements,
+        ),
         _Section(title: 'Conseils', icon: Icons.lightbulb_outline, color: AppColors.secondary, lines: result.tips),
         if (result.estimatedBudget > 0)
           Padding(
             padding: const EdgeInsets.only(top: 8),
-            child: Text('Budget estimé : ${_money.format(result.estimatedBudget)} DT',
-                style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
+            child: Text(
+              'Budget estimé : ${_money.format(result.estimatedBudget)} DT',
+              style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+            ),
           ),
         if (result.suggestions.isNotEmpty) ...[
           const SizedBox(height: 20),
-          Text('Meubles suggérés', style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700)),
+          Text(
+            'Meubles suggérés',
+            style: Theme.of(context).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
+          ),
           const SizedBox(height: 8),
           ...result.suggestions.map((s) => _SuggestionTile(item: s)),
         ],
@@ -219,16 +243,20 @@ class _Section extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(children: [
-            Icon(icon, color: color, size: 20),
-            const SizedBox(width: 8),
-            Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-          ]),
+          Row(
+            children: [
+              Icon(icon, color: color, size: 20),
+              const SizedBox(width: 8),
+              Text(title, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
+            ],
+          ),
           const SizedBox(height: 6),
-          ...lines.map((l) => Padding(
-                padding: const EdgeInsets.only(left: 28, bottom: 4),
-                child: Text('• $l', style: const TextStyle(height: 1.35)),
-              )),
+          ...lines.map(
+            (l) => Padding(
+              padding: const EdgeInsets.only(left: 28, bottom: 4),
+              child: Text('• $l', style: const TextStyle(height: 1.35)),
+            ),
+          ),
         ],
       ),
     ).animate().fadeIn(delay: 150.ms);
@@ -250,10 +278,12 @@ class _SuggestionTile extends StatelessWidget {
           child: NetImage(item.imageUrl, width: 64, height: 64, fallbackIcon: Icons.chair_outlined),
         ),
         title: Text(item.name, style: const TextStyle(fontWeight: FontWeight.w600)),
-        subtitle: Text([
-          '${_money.format(item.price)} DT',
-          if (item.reason != null && item.reason!.isNotEmpty) item.reason!,
-        ].join('\n')),
+        subtitle: Text(
+          [
+            '${_money.format(item.price)} DT',
+            if (item.reason != null && item.reason!.isNotEmpty) item.reason!,
+          ].join('\n'),
+        ),
         isThreeLine: item.reason != null && item.reason!.isNotEmpty,
       ),
     );

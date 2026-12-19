@@ -24,6 +24,12 @@ class RoomScenePainter extends CustomPainter {
   final List<RoomOpening> openings;
   final String? selectedId;
   final bool showClearance;
+  final Color wallColor;
+  final Color floorColor;
+  final bool showDimensions;
+
+  static const defaultWall = Color(0xFFFFEBD6);
+  static const defaultFloor = Color(0xFFEDC493);
 
   RoomScenePainter({
     required this.camera,
@@ -32,6 +38,9 @@ class RoomScenePainter extends CustomPainter {
     this.openings = const [],
     this.selectedId,
     this.showClearance = false,
+    this.wallColor = defaultWall,
+    this.floorColor = defaultFloor,
+    this.showDimensions = true,
     super.repaint,
   });
 
@@ -74,7 +83,7 @@ class RoomScenePainter extends CustomPainter {
     final W = room.width, L = room.length, H = RoomSpace.wallHeight;
 
     // --- Sol
-    fill([Vec3(0, 0, 0), Vec3(W, 0, 0), Vec3(W, 0, L), Vec3(0, 0, L)], const Color(0xFFEDC493));
+    fill([Vec3(0, 0, 0), Vec3(W, 0, 0), Vec3(W, 0, L), Vec3(0, 0, L)], floorColor);
     final plank = Paint()
       ..color = const Color(0x22000000)
       ..strokeWidth = 1;
@@ -94,7 +103,7 @@ class RoomScenePainter extends CustomPainter {
       ..sort((a, b) => _dist(cam, b.$2 + b.$4).compareTo(_dist(cam, a.$2 + a.$4)));
     for (final wl in visibleWalls) {
       final shade = 0.82 + 0.18 * math.max(0, wl.$6.dot(_light.normalized()));
-      fill([wl.$2, wl.$3, wl.$4, wl.$5], _scale(const Color(0xFFFFEBD6), shade), stroke: const Color(0x33000000));
+      fill([wl.$2, wl.$3, wl.$4, wl.$5], _scale(wallColor, shade), stroke: const Color(0x33000000));
       // plinthe
       final a = wl.$2, b = wl.$3;
       fill([a, b, b + Vec3(0, 9, 0), a + Vec3(0, 9, 0)], _scale(const Color(0xFFC98A63), shade));
@@ -177,8 +186,10 @@ class RoomScenePainter extends CustomPainter {
     }
 
     // --- Cotes de la pièce et nom du meuble choisi
-    _label(canvas, pt(Vec3(W / 2, 0, L + 38)), '${_m(W)} m');
-    _label(canvas, pt(Vec3(W + 38, 0, L / 2)), '${_m(L)} m');
+    if (showDimensions) {
+      _label(canvas, pt(Vec3(W / 2, 0, L + 38)), '${_m(W)} m');
+      _label(canvas, pt(Vec3(W + 38, 0, L / 2)), '${_m(L)} m');
+    }
     for (final item in placed.where((i) => i.id == selectedId)) {
       final p = item.placement!;
       _label(canvas, pt(Vec3(p.x, item.height + 22, p.z)), item.name, strong: true);

@@ -27,6 +27,10 @@ class Room {
   final double budget;
   final String style;
   final String? photoUrl;
+
+  /// Couleurs choisies pour la vue 3D (valeur ARGB), null = couleurs par défaut.
+  final int? wallColor;
+  final int? floorColor;
   final DateTime createdAt;
   final DateTime updatedAt;
 
@@ -39,6 +43,8 @@ class Room {
     required this.budget,
     this.style = 'Moderne',
     this.photoUrl,
+    this.wallColor,
+    this.floorColor,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -60,6 +66,8 @@ class Room {
     double? budget,
     String? style,
     String? photoUrl,
+    int? wallColor,
+    int? floorColor,
   }) {
     return Room(
       id: id,
@@ -70,6 +78,8 @@ class Room {
       budget: budget ?? this.budget,
       style: style ?? this.style,
       photoUrl: photoUrl ?? this.photoUrl,
+      wallColor: wallColor ?? this.wallColor,
+      floorColor: floorColor ?? this.floorColor,
       createdAt: createdAt,
       updatedAt: DateTime.now(),
     );
@@ -83,6 +93,8 @@ class Room {
     'budget': budget,
     'style': style,
     'photoUrl': photoUrl,
+    'wallColor': wallColor,
+    'floorColor': floorColor,
     'createdAt': Timestamp.fromDate(createdAt),
     'updatedAt': Timestamp.fromDate(updatedAt),
   };
@@ -98,6 +110,8 @@ class Room {
       budget: (d['budget'] as num?)?.toDouble() ?? 0,
       style: d['style'] as String? ?? 'Moderne',
       photoUrl: d['photoUrl'] as String?,
+      wallColor: (d['wallColor'] as num?)?.toInt(),
+      floorColor: (d['floorColor'] as num?)?.toInt(),
       createdAt: (d['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
       updatedAt: (d['updatedAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
     );

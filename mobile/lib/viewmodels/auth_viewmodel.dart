@@ -7,8 +7,7 @@ class AuthViewModel extends BaseViewModel {
 
   AuthViewModel(this._repo);
 
-  Future<bool> signIn(String email, String password) =>
-      runBusy(() => _repo.signIn(email: email, password: password));
+  Future<bool> signIn(String email, String password) => runBusy(() => _repo.signIn(email: email, password: password));
 
   Future<bool> signUp(String name, String email, String password) =>
       runBusy(() => _repo.signUp(name: name, email: email, password: password));

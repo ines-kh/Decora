@@ -35,17 +35,12 @@ class AppUser {
     );
   }
 
-  Map<String, dynamic> toMap() => {
-        'uid': uid,
-        'email': email,
-        'displayName': displayName,
-        'photoUrl': photoUrl,
-      };
+  Map<String, dynamic> toMap() => {'uid': uid, 'email': email, 'displayName': displayName, 'photoUrl': photoUrl};
 
   factory AppUser.fromMap(Map<String, dynamic> map) => AppUser(
-        uid: map['uid'] as String,
-        email: map['email'] as String? ?? '',
-        displayName: map['displayName'] as String? ?? '',
-        photoUrl: map['photoUrl'] as String?,
-      );
+    uid: map['uid'] as String,
+    email: map['email'] as String? ?? '',
+    displayName: map['displayName'] as String? ?? '',
+    photoUrl: map['photoUrl'] as String?,
+  );
 }

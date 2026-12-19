@@ -13,13 +13,10 @@ class FirestoreProfileRepository implements ProfileRepository {
   final FirebaseAuth _auth;
   final CloudinaryService _cloudinary;
 
-  FirestoreProfileRepository({
-    required CloudinaryService cloudinary,
-    FirebaseFirestore? db,
-    FirebaseAuth? auth,
-  })  : _cloudinary = cloudinary,
-        _db = db ?? FirebaseFirestore.instance,
-        _auth = auth ?? FirebaseAuth.instance;
+  FirestoreProfileRepository({required CloudinaryService cloudinary, FirebaseFirestore? db, FirebaseAuth? auth})
+    : _cloudinary = cloudinary,
+      _db = db ?? FirebaseFirestore.instance,
+      _auth = auth ?? FirebaseAuth.instance;
 
   DocumentReference<Map<String, dynamic>> _doc(String uid) => _db.collection('users').doc(uid);
 

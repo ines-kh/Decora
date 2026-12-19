@@ -15,12 +15,12 @@ class LeaderboardEntry {
   });
 
   factory LeaderboardEntry.fromJson(Map<String, dynamic> j) => LeaderboardEntry(
-        userId: j['user_id'] as String? ?? '',
-        name: (j['display_name'] as String?)?.trim().isNotEmpty == true ? j['display_name'] as String : 'Joueur',
-        photoUrl: j['photo_url'] as String?,
-        bestScore: (j['best_score'] as num?)?.toInt() ?? 0,
-        games: (j['games'] as num?)?.toInt() ?? 0,
-      );
+    userId: j['user_id'] as String? ?? '',
+    name: (j['display_name'] as String?)?.trim().isNotEmpty == true ? j['display_name'] as String : 'Joueur',
+    photoUrl: j['photo_url'] as String?,
+    bestScore: (j['best_score'] as num?)?.toInt() ?? 0,
+    games: (j['games'] as num?)?.toInt() ?? 0,
+  );
 }
 
 /// Progression du joueur : meilleurs scores et étoiles par niveau, points d'expérience et parties.
@@ -30,12 +30,7 @@ class GameProgress {
   final int totalScore;
   final int games;
 
-  const GameProgress({
-    this.bestScore = const {},
-    this.bestStars = const {},
-    this.totalScore = 0,
-    this.games = 0,
-  });
+  const GameProgress({this.bestScore = const {}, this.bestStars = const {}, this.totalScore = 0, this.games = 0});
 
   int get totalStars => bestStars.values.fold(0, (a, b) => a + b);
 

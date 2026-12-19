@@ -9,6 +9,8 @@ import '../../core/widgets/common_widgets.dart';
 import '../../core/widgets/photo_picker.dart';
 import '../../models/room.dart';
 import '../../viewmodels/rooms_viewmodel.dart';
+import 'room_preview.dart';
+import 'room_type_tiles.dart';
 
 const kRoomStyles = ['Moderne', 'Scandinave', 'Industriel', 'Bohème', 'Classique', 'Minimaliste'];
 
@@ -63,6 +65,8 @@ class _RoomFormScreenState extends State<RoomFormScreen> {
       budget: _num(_budget),
       style: _style,
       photoUrl: widget.room?.photoUrl,
+      wallColor: widget.room?.wallColor,
+      floorColor: widget.room?.floorColor,
       createdAt: widget.room?.createdAt ?? now,
       updatedAt: now,
     );
@@ -87,7 +91,10 @@ class _RoomFormScreenState extends State<RoomFormScreen> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            PhotoPickerBox(file: _photo, url: widget.room?.photoUrl, onPicked: (f) => setState(() => _photo = f)),
+            ListenableBuilder(
+              listenable: Listenable.merge([_width, _length]),
+              builder: (context, _) => RoomPreview(widthText: _width.text, lengthText: _length.text),
+            ),
             const SizedBox(height: 20),
             AppTextField(
               controller: _name,
@@ -96,14 +103,9 @@ class _RoomFormScreenState extends State<RoomFormScreen> {
               validator: Validators.name,
             ),
             const SizedBox(height: 14),
-            DropdownButtonFormField<RoomType>(
-              initialValue: _type,
-              decoration: const InputDecoration(labelText: 'Type', prefixIcon: Icon(Icons.category_outlined)),
-              items: RoomType.values
-                  .map((t) => DropdownMenuItem(value: t, child: Text('${t.emoji}  ${t.label}')))
-                  .toList(),
-              onChanged: (v) => setState(() => _type = v!),
-            ),
+            Text('Type de pièce', style: Theme.of(context).textTheme.titleSmall),
+            const SizedBox(height: 8),
+            RoomTypeTiles(selected: _type, onChanged: (v) => setState(() => _type = v)),
             const SizedBox(height: 14),
             Row(
               children: [
@@ -155,10 +157,14 @@ class _RoomFormScreenState extends State<RoomFormScreen> {
                   )
                   .toList(),
             ),
+            const SizedBox(height: 18),
+            Text('Photo (facultative)', style: Theme.of(context).textTheme.titleSmall),
+            const SizedBox(height: 8),
+            PhotoPickerBox(file: _photo, url: widget.room?.photoUrl, onPicked: (f) => setState(() => _photo = f)),
             const SizedBox(height: 28),
             PrimaryButton(
-              label: _isEdit ? 'Enregistrer' : 'Créer la pièce',
-              icon: Icons.check,
+              label: _isEdit ? 'Enregistrer' : 'Créer ma pièce',
+              icon: Icons.arrow_forward,
               loading: loading,
               onPressed: _save,
             ),

@@ -81,11 +81,13 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
   }
 
   Future<void> _delete() async {
-    final ok = await confirmDialog(context,
-        title: 'Supprimer ce meuble ?',
-        message: '« ${widget.item!.name} » sera supprimé.',
-        confirmLabel: 'Supprimer',
-        destructive: true);
+    final ok = await confirmDialog(
+      context,
+      title: 'Supprimer ce meuble ?',
+      message: '« ${widget.item!.name} » sera supprimé.',
+      confirmLabel: 'Supprimer',
+      destructive: true,
+    );
     if (!ok || !mounted) return;
     final vm = context.read<RoomDetailViewModel>();
     final done = await vm.deleteItem(widget.item!.id);
@@ -121,7 +123,12 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
               ),
             ),
             const SizedBox(height: 20),
-            AppTextField(controller: _name, label: 'Nom du meuble', icon: Icons.chair_outlined, validator: Validators.name),
+            AppTextField(
+              controller: _name,
+              label: 'Nom du meuble',
+              icon: Icons.chair_outlined,
+              validator: Validators.name,
+            ),
             const SizedBox(height: 14),
             DropdownButtonFormField<String>(
               initialValue: kFurnitureCategories.contains(_category) ? _category : 'Autre',
@@ -164,7 +171,12 @@ class _ItemFormScreenState extends State<ItemFormScreen> {
             const SizedBox(height: 8),
             SegmentedButton<ItemStatus>(
               segments: ItemStatus.values
-                  .map((s) => ButtonSegment(value: s, label: Text(s.label, style: const TextStyle(fontSize: 12))))
+                  .map(
+                    (s) => ButtonSegment(
+                      value: s,
+                      label: Text(s.label, style: const TextStyle(fontSize: 12)),
+                    ),
+                  )
                   .toList(),
               selected: {_status},
               onSelectionChanged: (s) => setState(() => _status = s.first),

@@ -23,10 +23,10 @@ class ApiCatalogRepository implements CatalogRepository {
   @override
   Future<List<CatalogItem>> items({int? categoryId, String? query}) async {
     try {
-      final res = await _dio.get<List<dynamic>>('/api/catalog', queryParameters: {
-        'category': ?categoryId,
-        if (query != null && query.trim().isNotEmpty) 'q': query.trim(),
-      });
+      final res = await _dio.get<List<dynamic>>(
+        '/api/catalog',
+        queryParameters: {'category': ?categoryId, if (query != null && query.trim().isNotEmpty) 'q': query.trim()},
+      );
       return (res.data ?? []).map((e) => CatalogItem.fromJson((e as Map).cast<String, dynamic>())).toList();
     } catch (e) {
       throw AppException.from(e);

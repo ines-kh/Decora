@@ -9,8 +9,7 @@ class FirestoreRoomRepository implements RoomRepository {
 
   FirestoreRoomRepository({FirebaseFirestore? db}) : _db = db ?? FirebaseFirestore.instance;
 
-  CollectionReference<Map<String, dynamic>> _rooms(String uid) =>
-      _db.collection('users').doc(uid).collection('rooms');
+  CollectionReference<Map<String, dynamic>> _rooms(String uid) => _db.collection('users').doc(uid).collection('rooms');
 
   @override
   Stream<List<Room>> watchRooms(String uid) {

@@ -5,12 +5,14 @@ import '../../repositories/impl/api_ai_repository.dart';
 import '../../repositories/impl/api_catalog_repository.dart';
 import '../../repositories/impl/api_score_repository.dart';
 import '../../repositories/impl/firebase_auth_repository.dart';
+import '../../repositories/impl/firestore_favorites_repository.dart';
 import '../../repositories/impl/firestore_item_repository.dart';
 import '../../repositories/impl/firestore_profile_repository.dart';
 import '../../repositories/impl/firestore_room_repository.dart';
 import '../../repositories/interfaces/ai_repository.dart';
 import '../../repositories/interfaces/auth_repository.dart';
 import '../../repositories/interfaces/catalog_repository.dart';
+import '../../repositories/interfaces/favorites_repository.dart';
 import '../../repositories/interfaces/item_repository.dart';
 import '../../repositories/interfaces/profile_repository.dart';
 import '../../repositories/interfaces/score_repository.dart';
@@ -40,6 +42,7 @@ Future<void> setupLocator() async {
   locator.registerLazySingleton<ScoreRepository>(() => ApiScoreRepository(locator<ApiClient>()));
   locator.registerLazySingleton<RoomRepository>(() => FirestoreRoomRepository());
   locator.registerLazySingleton<ItemRepository>(() => FirestoreItemRepository());
+  locator.registerLazySingleton<FavoritesRepository>(() => FirestoreFavoritesRepository());
   locator.registerLazySingleton<ProfileRepository>(
     () => FirestoreProfileRepository(cloudinary: locator<CloudinaryService>()),
   );

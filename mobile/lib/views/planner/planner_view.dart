@@ -114,6 +114,8 @@ class _PlannerViewState extends State<PlannerView> {
                       child: CustomPaint(
                         size: Size(w, h),
                         painter: RoomScenePainter(
+                          wallColor: c.wallColor == null ? RoomScenePainter.defaultWall : Color(c.wallColor!),
+                          floorColor: c.floorColor == null ? RoomScenePainter.defaultFloor : Color(c.floorColor!),
                           camera: c.camera,
                           room: c.room,
                           items: c.items,

@@ -22,8 +22,8 @@ class _Scores implements ScoreRepository {
 
   @override
   Future<List<LeaderboardEntry>> leaderboard({int? level}) async => const [
-        LeaderboardEntry(userId: 'u1', name: 'Ines', bestScore: 800, games: 3),
-      ];
+    LeaderboardEntry(userId: 'u1', name: 'Ines', bestScore: 800, games: 3),
+  ];
 }
 
 class _Catalog implements CatalogRepository {
@@ -37,8 +37,17 @@ class _Catalog implements CatalogRepository {
     if (fail) throw Exception('hors ligne');
     return const [
       CatalogItem(
-        id: 5, name: 'Lanterne rétro', description: '', price: 75, widthCm: 1, depthCm: 1, heightCm: 1,
-        style: 'Bohème', categoryId: 1, category: 'Lampe', model3dUrl: 'https://exemple.test/lantern.glb',
+        id: 5,
+        name: 'Lanterne rétro',
+        description: '',
+        price: 75,
+        widthCm: 1,
+        depthCm: 1,
+        heightCm: 1,
+        style: 'Bohème',
+        categoryId: 1,
+        category: 'Lampe',
+        model3dUrl: 'https://exemple.test/lantern.glb',
       ),
     ];
   }
@@ -52,7 +61,8 @@ void main() {
     expect(vm.isUnlocked(kPuzzleLevels[0]), isTrue);
     expect(vm.isUnlocked(kPuzzleLevels[1]), isFalse);
 
-    final repo = _Scores()..mine = const GameProgress(bestScore: {1: 500}, bestStars: {1: 2}, totalScore: 500, games: 1);
+    final repo = _Scores()
+      ..mine = const GameProgress(bestScore: {1: 500}, bestStars: {1: 2}, totalScore: 500, games: 1);
     final vm2 = _vm(scores: repo);
     await vm2.load();
     expect(vm2.isUnlocked(kPuzzleLevels[1]), isTrue);
@@ -60,7 +70,8 @@ void main() {
   });
 
   test('charge la progression, le classement et les meubles des trophées', () async {
-    final repo = _Scores()..mine = const GameProgress(bestScore: {1: 640}, bestStars: {1: 2}, totalScore: 640, games: 1);
+    final repo = _Scores()
+      ..mine = const GameProgress(bestScore: {1: 640}, bestStars: {1: 2}, totalScore: 640, games: 1);
     final vm = _vm(scores: repo);
     await vm.load();
     expect(vm.progress.bestScore[1], 640);
