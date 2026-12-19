@@ -176,7 +176,7 @@ class RoomScenePainter extends CustomPainter {
     final faces = <_Face>[];
     for (final item in placed) {
       final t = ItemTransform(item.placement!);
-      for (final part in FurnitureModels.forCategory(item.category)) {
+      for (final part in FurnitureModels.forItem(item.name, item.category)) {
         _addBox(faces, t, item, part);
       }
     }

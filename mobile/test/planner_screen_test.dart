@@ -130,7 +130,7 @@ void main() {
         _plan('Table', 'Table', 100, 100, const Placement(200, 250)),
       ]);
       expect(tester.takeException(), isNull);
-      expect(find.text('À placer dans la pièce (1)'), findsOneWidget);
+      expect(find.text('Meubles de la pièce · 1/2 placés'), findsOneWidget);
       expect(find.text('Grand lit'), findsOneWidget);
     });
 
@@ -139,8 +139,21 @@ void main() {
       await tester.tap(find.text('Grand lit'));
       await tester.pump();
       expect(c.placed, hasLength(1));
-      expect(find.textContaining('À placer'), findsNothing, reason: 'le plateau est vide');
+      expect(find.text('À placer'), findsNothing, reason: 'le meuble est dans la pièce');
+      expect(find.text('Meubles de la pièce · 1/1 placés'), findsOneWidget);
       expect(find.byTooltip('Retirer de la pièce'), findsOneWidget, reason: 'le meuble posé est sélectionné');
+    });
+
+    testWidgets('glisser un meuble de la liste le pose à l\'endroit choisi', (tester) async {
+      final c = await open(tester, [_plan('Table', 'Table', 100, 100)]);
+      final drag = await tester.startGesture(tester.getCenter(find.text('Table')));
+      await tester.pump(const Duration(milliseconds: 400));
+      await drag.moveTo(const Offset(450, 500));
+      await tester.pump();
+      await drag.up();
+      await tester.pump();
+      expect(c.placed, hasLength(1));
+      expect(c.selectedId, 'Table');
     });
 
     testWidgets('glisser dans le vide tourne la pièce, la molette zoome', (tester) async {

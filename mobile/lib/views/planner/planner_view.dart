@@ -1,5 +1,6 @@
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_3d_controller/flutter_3d_controller.dart';
 
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/common_widgets.dart';
@@ -38,7 +39,16 @@ class _PlannerViewState extends State<PlannerView> {
   double _pinchDistance = 0;
   bool _ignoreSingle = false;
 
+  final _sceneKey = GlobalKey();
+
   PlannerController get c => widget.controller;
+
+  /// Meuble lâché sur la scène : on le pose à cet endroit.
+  void _drop(DragTargetDetails<String> details) {
+    final box = _sceneKey.currentContext!.findRenderObject()! as RenderBox;
+    final at = box.globalToLocal(details.offset);
+    c.placeAt(details.data, at.dx, at.dy, box.size.width, box.size.height);
+  }
 
   @override
   void initState() {
@@ -70,6 +80,7 @@ class _PlannerViewState extends State<PlannerView> {
       children: [
         Expanded(
           child: Container(
+            key: _sceneKey,
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
@@ -82,47 +93,50 @@ class _PlannerViewState extends State<PlannerView> {
                 final w = box.maxWidth, h = box.maxHeight;
                 return Stack(
                   children: [
-                    Listener(
-                      behavior: HitTestBehavior.opaque,
-                      onPointerSignal: (e) {
-                        if (e is PointerScrollEvent) c.zoom(1 - e.scrollDelta.dy * 0.0012);
-                      },
-                      onPointerDown: (e) {
-                        _pointers[e.pointer] = e.localPosition;
-                        if (_pointers.length == 1) {
-                          _ignoreSingle = false;
-                          c.pointerDown(e.localPosition.dx, e.localPosition.dy, w, h);
-                        } else {
-                          c.pointerUp();
-                          _ignoreSingle = true;
-                          if (_pointers.length == 2) _pinchDistance = _distance();
-                        }
-                      },
-                      onPointerMove: (e) {
-                        if (!_pointers.containsKey(e.pointer)) return;
-                        _pointers[e.pointer] = e.localPosition;
-                        if (_pointers.length >= 2) {
-                          final d = _distance();
-                          if (_pinchDistance > 0) c.zoom(d / _pinchDistance);
-                          _pinchDistance = d;
-                        } else if (!_ignoreSingle) {
-                          c.pointerMove(e.localPosition.dx, e.localPosition.dy, e.delta.dx, e.delta.dy, w, h);
-                        }
-                      },
-                      onPointerUp: _release,
-                      onPointerCancel: _release,
-                      child: CustomPaint(
-                        size: Size(w, h),
-                        painter: RoomScenePainter(
-                          wallColor: c.wallColor == null ? RoomScenePainter.defaultWall : Color(c.wallColor!),
-                          floorColor: c.floorColor == null ? RoomScenePainter.defaultFloor : Color(c.floorColor!),
-                          camera: c.camera,
-                          room: c.room,
-                          items: c.items,
-                          openings: c.openings,
-                          selectedId: c.selectedId,
-                          showClearance: widget.showClearance,
-                          repaint: c,
+                    DragTarget<String>(
+                      onAcceptWithDetails: _drop,
+                      builder: (context, _, _) => Listener(
+                        behavior: HitTestBehavior.opaque,
+                        onPointerSignal: (e) {
+                          if (e is PointerScrollEvent) c.zoom(1 - e.scrollDelta.dy * 0.0012);
+                        },
+                        onPointerDown: (e) {
+                          _pointers[e.pointer] = e.localPosition;
+                          if (_pointers.length == 1) {
+                            _ignoreSingle = false;
+                            c.pointerDown(e.localPosition.dx, e.localPosition.dy, w, h);
+                          } else {
+                            c.pointerUp();
+                            _ignoreSingle = true;
+                            if (_pointers.length == 2) _pinchDistance = _distance();
+                          }
+                        },
+                        onPointerMove: (e) {
+                          if (!_pointers.containsKey(e.pointer)) return;
+                          _pointers[e.pointer] = e.localPosition;
+                          if (_pointers.length >= 2) {
+                            final d = _distance();
+                            if (_pinchDistance > 0) c.zoom(d / _pinchDistance);
+                            _pinchDistance = d;
+                          } else if (!_ignoreSingle) {
+                            c.pointerMove(e.localPosition.dx, e.localPosition.dy, e.delta.dx, e.delta.dy, w, h);
+                          }
+                        },
+                        onPointerUp: _release,
+                        onPointerCancel: _release,
+                        child: CustomPaint(
+                          size: Size(w, h),
+                          painter: RoomScenePainter(
+                            wallColor: c.wallColor == null ? RoomScenePainter.defaultWall : Color(c.wallColor!),
+                            floorColor: c.floorColor == null ? RoomScenePainter.defaultFloor : Color(c.floorColor!),
+                            camera: c.camera,
+                            room: c.room,
+                            items: c.items,
+                            openings: c.openings,
+                            selectedId: c.selectedId,
+                            showClearance: widget.showClearance,
+                            repaint: c,
+                          ),
                         ),
                       ),
                     ),
@@ -223,7 +237,7 @@ class _BottomPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final selected = controller.selected;
-    final tray = controller.unplaced;
+    final items = controller.items;
     return Material(
       color: AppColors.background,
       elevation: 8,
@@ -236,34 +250,29 @@ class _BottomPanel extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               if (selected != null && selected.isPlaced) _SelectionBar(controller: controller, item: selected),
-              if (tray.isNotEmpty) ...[
+              if (items.isNotEmpty) ...[
                 Padding(
-                  padding: const EdgeInsets.only(top: 4, bottom: 6),
+                  padding: const EdgeInsets.only(top: 4),
                   child: Text(
-                    'À placer dans la pièce (${tray.length})',
+                    'Meubles de la pièce · ${controller.placed.length}/${items.length} placés',
                     style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 13),
                   ),
                 ),
+                Text(
+                  'Touche un meuble, ou garde le doigt dessus et glisse-le dans la pièce.',
+                  style: TextStyle(fontSize: 11, color: AppColors.muted),
+                ),
+                const SizedBox(height: 6),
                 SizedBox(
-                  height: 42,
+                  height: 118,
                   child: ListView(
                     scrollDirection: Axis.horizontal,
-                    children: [
-                      for (final item in tray)
-                        Padding(
-                          padding: const EdgeInsets.only(right: 8),
-                          child: ActionChip(
-                            avatar: Text(categoryEmoji[item.category] ?? '📦'),
-                            label: Text(item.name),
-                            onPressed: () => controller.place(item.id),
-                          ),
-                        ),
-                    ],
+                    children: [for (final item in items) _FurnitureCard(controller: controller, item: item)],
                   ),
                 ),
-              ] else if (controller.items.isEmpty)
+              ] else
                 Padding(
-                  padding: EdgeInsets.symmetric(vertical: 6),
+                  padding: const EdgeInsets.symmetric(vertical: 6),
                   child: Text(
                     'Ajoute des meubles à la pièce pour les placer en 3D.',
                     style: TextStyle(color: AppColors.muted),
@@ -276,6 +285,112 @@ class _BottomPanel extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Un meuble de la pièce : photo, nom et état. Toucher = placer ou choisir ; glisser = poser où l'on veut.
+class _FurnitureCard extends StatelessWidget {
+  final PlannerController controller;
+  final PlanItem item;
+  const _FurnitureCard({required this.controller, required this.item});
+
+  Widget _picture(double size) => ClipRRect(
+    borderRadius: BorderRadius.circular(12),
+    child: item.imageUrl == null || item.imageUrl!.isEmpty
+        ? Container(
+            width: size,
+            height: size,
+            color: AppColors.peach,
+            alignment: Alignment.center,
+            child: Text(categoryEmoji[item.category] ?? '📦', style: TextStyle(fontSize: size * 0.5)),
+          )
+        : NetImage(item.imageUrl, width: size, height: size, fallbackIcon: Icons.chair_outlined),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final selected = controller.selectedId == item.id;
+    final card = Container(
+      width: 92,
+      margin: const EdgeInsets.only(right: 8),
+      padding: const EdgeInsets.all(5),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: selected ? AppColors.primary : AppColors.hairline, width: selected ? 2 : 1),
+      ),
+      child: Column(
+        children: [
+          Stack(
+            children: [
+              _picture(56),
+              if (item.isPlaced)
+                const Positioned(right: 2, top: 2, child: Icon(Icons.check_circle, size: 16, color: AppColors.success)),
+              if (item.modelUrl != null && item.modelUrl!.isNotEmpty)
+                Positioned(
+                  left: 0,
+                  bottom: 0,
+                  child: Tooltip(
+                    message: 'Voir le modèle 3D',
+                    child: GestureDetector(
+                      onTap: () => showDialog<void>(
+                        context: context,
+                        builder: (_) => _ModelDialog(item: item),
+                      ),
+                      child: Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: BoxDecoration(color: Colors.black54, borderRadius: BorderRadius.circular(8)),
+                        child: const Icon(Icons.view_in_ar, size: 15, color: Colors.white),
+                      ),
+                    ),
+                  ),
+                ),
+            ],
+          ),
+          const SizedBox(height: 3),
+          Text(
+            item.name,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: AppColors.night),
+          ),
+          Text(
+            item.isPlaced ? 'Dans la pièce' : 'À placer',
+            style: TextStyle(fontSize: 10, color: item.isPlaced ? AppColors.success : AppColors.primary),
+          ),
+        ],
+      ),
+    );
+    return LongPressDraggable<String>(
+      data: item.id,
+      delay: const Duration(milliseconds: 250),
+      dragAnchorStrategy: pointerDragAnchorStrategy,
+      feedback: FractionalTranslation(
+        translation: const Offset(-0.5, -0.5),
+        child: Material(
+          color: Colors.transparent,
+          child: Opacity(opacity: 0.85, child: _picture(64)),
+        ),
+      ),
+      childWhenDragging: Opacity(opacity: 0.4, child: card),
+      child: GestureDetector(
+        onTap: () => item.isPlaced ? controller.select(item.id) : controller.place(item.id),
+        child: card,
+      ),
+    );
+  }
+}
+
+/// Le vrai modèle 3D du meuble, à tourner avec le doigt.
+class _ModelDialog extends StatelessWidget {
+  final PlanItem item;
+  const _ModelDialog({required this.item});
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(item.name, style: const TextStyle(fontSize: 17)),
+    content: SizedBox(width: 300, height: 300, child: Flutter3DViewer(src: item.modelUrl!)),
+    actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('Fermer'))],
+  );
 }
 
 class _SelectionBar extends StatelessWidget {

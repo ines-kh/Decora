@@ -102,6 +102,37 @@ void main() {
     });
   });
 
+  test('les objets du catalogue ont leur propre forme, contenue dans le meuble', () {
+    for (final name in [
+      'Fauteuil Damask',
+      'Pouf en soie',
+      'Canapé Velvet Glam',
+      'Canapé Bois & Cuir',
+      'Tasse en porcelaine',
+      'Voiture miniature rétro',
+      'Radio rétro',
+      'Dragon en verre ambré',
+      'Poisson sculpté',
+      'Canard décoratif',
+      'Renard décoratif (animé)',
+      'Vase de fleurs en verre',
+      'Photophore en verre',
+      'Lanterne rétro',
+      'Appareil photo vintage',
+      'Panier en osier',
+      'Plat irisé aux olives',
+      'Réfrigérateur vitrine',
+    ]) {
+      final parts = FurnitureModels.forItem(name, 'Décoration');
+      expect(parts, isNot(same(FurnitureModels.forCategory('Décoration'))), reason: name);
+      for (final p in parts) {
+        expect(p.x0 >= -0.5 && p.x1 <= 0.5 && p.x0 < p.x1, isTrue, reason: '$name x');
+        expect(p.z0 >= -0.5 && p.z1 <= 0.5 && p.z0 < p.z1, isTrue, reason: '$name z');
+        expect(p.y0 >= 0 && p.y1 <= 1 && p.y0 < p.y1, isTrue, reason: '$name y');
+      }
+    }
+  });
+
   test('le rendu fait le tour complet de la pièce à 360° sans erreur', () {
     const room = RoomSpace(400, 500);
     final items = [

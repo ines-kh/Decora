@@ -40,6 +40,10 @@ class PlanItem {
   final double height;
   final Placement? placement;
 
+  /// Photo et modèle 3D (.glb) du catalogue, quand le meuble en vient.
+  final String? imageUrl;
+  final String? modelUrl;
+
   const PlanItem({
     required this.id,
     required this.name,
@@ -48,12 +52,23 @@ class PlanItem {
     required this.depth,
     required this.height,
     this.placement,
+    this.imageUrl,
+    this.modelUrl,
   });
 
   bool get isPlaced => placement != null;
 
-  PlanItem withPlacement(Placement? p) =>
-      PlanItem(id: id, name: name, category: category, width: width, depth: depth, height: height, placement: p);
+  PlanItem withPlacement(Placement? p) => PlanItem(
+    id: id,
+    name: name,
+    category: category,
+    width: width,
+    depth: depth,
+    height: height,
+    placement: p,
+    imageUrl: imageUrl,
+    modelUrl: modelUrl,
+  );
 
   /// Un tapis se pose au sol : on peut poser un meuble dessus.
   bool get isRug => category == 'Tapis';

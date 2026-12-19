@@ -169,6 +169,26 @@ class PlannerController extends ChangeNotifier {
     return true;
   }
 
+  /// Pose (ou déplace) un meuble à l'endroit où on le lâche, dans une zone de [w] × [h].
+  bool placeAt(String id, double sx, double sy, double w, double h) {
+    final item = _items.where((i) => i.id == id).firstOrNull;
+    final floor = camera.rayThrough(sx, sy, w, h).hitHorizontalPlane(0);
+    if (item == null || floor == null) return false;
+    final wanted = Placement(floor.x, floor.z, item.placement?.rotationDeg ?? 0);
+    final spot = LayoutEngine.snapToWalls(room, item, LayoutEngine.clamp(room, item, wanted));
+    if (LayoutEngine.collides(item, spot, _others(item))) {
+      notice = 'Il y a déjà un meuble à cet endroit.';
+      notifyListeners();
+      return false;
+    }
+    final next = item.withPlacement(spot);
+    _replace(next);
+    selectedId = id;
+    onPersist?.call([next]);
+    notifyListeners();
+    return true;
+  }
+
   bool rotateSelected(double deltaDeg) {
     final item = selected;
     if (item == null || !item.isPlaced) return false;

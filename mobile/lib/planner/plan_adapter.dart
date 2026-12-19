@@ -29,6 +29,8 @@ extension FurnitureToPlan on FurnitureItem {
       depth: depthCm > 0 ? depthCm : d.$2,
       height: heightCm > 0 ? heightCm : d.$3,
       placement: isPlaced ? Placement(posX!, posZ!, rotationDeg ?? 0) : null,
+      imageUrl: photoUrl,
+      modelUrl: model3dUrl,
     );
   }
 

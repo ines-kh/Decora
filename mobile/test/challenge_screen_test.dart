@@ -120,7 +120,7 @@ void main() {
       await tester.pump();
     }
     expect(
-      find.textContaining('5/5 placés').evaluate().isEmpty,
+      find.textContaining('Terminer (').evaluate().isEmpty,
       isTrue,
       reason: 'le bouton affiche maintenant les règles',
     );
