@@ -44,7 +44,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   Widget build(BuildContext context) {
     final loading = context.watch<AuthViewModel>().isLoading;
     return Scaffold(
-      appBar: AppBar(title: const Text('Mot de passe oublié')),
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(title: const Text('Mot de passe oublié'), backgroundColor: Colors.transparent),
       body: WavesBackground(
         child: SafeArea(
           child: Padding(

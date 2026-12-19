@@ -8,9 +8,12 @@ class WavesBackground extends StatelessWidget {
   const WavesBackground({super.key, required this.child});
 
   @override
-  Widget build(BuildContext context) => ColoredBox(
-    color: AppColors.background,
-    child: CustomPaint(painter: const _WavesPainter(), child: child),
+  // Le fond occupe toujours tout l'écran, même si le contenu est court.
+  Widget build(BuildContext context) => SizedBox.expand(
+    child: ColoredBox(
+      color: AppColors.background,
+      child: CustomPaint(painter: const _WavesPainter(), child: child),
+    ),
   );
 }
 

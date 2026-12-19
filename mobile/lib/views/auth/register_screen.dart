@@ -65,7 +65,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
   Widget build(BuildContext context) {
     final loading = context.watch<AuthViewModel>().isLoading;
     return Scaffold(
-      appBar: AppBar(title: const Text('Créer un compte')),
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(title: const Text('Créer un compte'), backgroundColor: Colors.transparent),
       body: WavesBackground(
         child: SafeArea(
           child: SingleChildScrollView(
