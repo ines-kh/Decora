@@ -151,7 +151,7 @@ class _ChallengeScreenState extends State<ChallengeScreen> {
                         avatar: Icon(
                           r.ok ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
                           size: 16,
-                          color: r.ok ? AppColors.success : Colors.black38,
+                          color: r.ok ? AppColors.success : AppColors.muted,
                         ),
                         label: Text(r.rule.label, style: const TextStyle(fontSize: 11.5)),
                         backgroundColor: r.ok ? AppColors.success.withValues(alpha: 0.12) : null,

@@ -71,7 +71,7 @@ class _InspirationDetailScreenState extends State<InspirationDetailScreen> {
           Expanded(
             flex: 6,
             child: ColoredBox(
-              color: const Color(0xFFFFEFE0),
+              color: AppColors.soft,
               child: Listener(
                 onPointerSignal: (e) {
                   if (e is PointerScrollEvent) setState(() => _camera.zoom(1 - e.scrollDelta.dy * 0.0012));

@@ -228,10 +228,10 @@ class _BudgetSplit extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(22),
         boxShadow: [
-          BoxShadow(color: AppColors.night.withValues(alpha: 0.06), blurRadius: 12, offset: const Offset(0, 5)),
+          BoxShadow(color: AppColors.brown.withValues(alpha: 0.06), blurRadius: 12, offset: const Offset(0, 5)),
         ],
       ),
       child: Column(
@@ -246,10 +246,7 @@ class _BudgetSplit extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           if (list.isEmpty)
-            Text(
-              'Crée une pièce pour voir ta répartition.',
-              style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
-            )
+            Text('Crée une pièce pour voir ta répartition.', style: TextStyle(color: AppColors.muted, fontSize: 13))
           else
             for (final room in list.take(6))
               Padding(
@@ -282,7 +279,7 @@ class _BudgetSplit extends StatelessWidget {
                         value: total <= 0 ? 0 : (room.budget / total).clamp(0, 1).toDouble(),
                         minHeight: 8,
                         color: room.type.colors.first,
-                        backgroundColor: Colors.black.withValues(alpha: 0.06),
+                        backgroundColor: AppColors.hairline,
                       ),
                     ),
                   ],

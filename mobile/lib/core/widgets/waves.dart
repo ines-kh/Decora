@@ -64,5 +64,5 @@ class _WavesPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _WavesPainter oldDelegate) => false;
+  bool shouldRepaint(covariant _WavesPainter oldDelegate) => true;
 }

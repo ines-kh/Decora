@@ -8,8 +8,6 @@ import '../../core/widgets/common_widgets.dart';
 import '../../viewmodels/profile_viewmodel.dart';
 import 'profile_actions.dart';
 
-const _ink = Color(0xFF241C3A);
-
 /// Paramètres : compte, contenus, informations et préférences.
 class SettingsScreen extends StatelessWidget {
   final ProfileViewModel profile;
@@ -109,13 +107,7 @@ class SettingsScreen extends StatelessWidget {
                           value: 'Français',
                           upcoming: 'Autres langues : bientôt',
                         ),
-                        _ChoiceRow(
-                          icon: Icons.palette_outlined,
-                          title: 'Thème',
-                          leading: Icon(Icons.wb_sunny_outlined, color: AppColors.accent),
-                          value: 'Clair',
-                          upcoming: 'Sombre : bientôt',
-                        ),
+                        _ThemeRow(),
                       ],
                     ),
                     const SizedBox(height: 14),
@@ -158,20 +150,24 @@ class _Header extends StatelessWidget {
                 right: 0,
                 top: top + 30,
                 width: art,
-                child: Image.asset('assets/images/settings_art.png', fit: BoxFit.contain),
+                child: Image.asset(
+                  'assets/images/settings_art.png',
+                  fit: BoxFit.contain,
+                  opacity: AlwaysStoppedAnimation(AppColors.dark ? 0.75 : 1),
+                ),
               ),
               Positioned(
                 left: 16,
                 top: top + 12,
                 child: Material(
-                  color: Colors.white,
+                  color: AppColors.surface,
                   shape: const CircleBorder(),
                   elevation: 4,
                   shadowColor: AppColors.primary.withValues(alpha: 0.35),
                   child: IconButton(
                     tooltip: 'Retour',
                     onPressed: () => Navigator.maybePop(context),
-                    icon: const Icon(Icons.arrow_back, color: AppColors.night),
+                    icon: Icon(Icons.arrow_back, color: AppColors.night),
                   ),
                 ),
               ),
@@ -182,7 +178,7 @@ class _Header extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const FittedBox(
+                    FittedBox(
                       child: Text(
                         'Paramètres',
                         style: TextStyle(fontSize: 30, fontWeight: FontWeight.w800, color: AppColors.night),
@@ -223,8 +219,8 @@ class _Section extends StatelessWidget {
       const SizedBox(height: 10),
       Container(
         padding: const EdgeInsets.fromLTRB(16, 8, 26, 8),
-        decoration: const BoxDecoration(
-          color: Color(0xFFFFE3C8),
+        decoration: BoxDecoration(
+          color: AppColors.peach,
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
         child: Row(
@@ -234,7 +230,7 @@ class _Section extends StatelessWidget {
             const SizedBox(width: 10),
             Text(
               title,
-              style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: AppColors.night),
+              style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: AppColors.night),
             ),
           ],
         ),
@@ -250,7 +246,7 @@ class _Card extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: Colors.white,
+    color: AppColors.surface,
     elevation: 2,
     shadowColor: AppColors.primary.withValues(alpha: 0.2),
     borderRadius: BorderRadius.circular(22),
@@ -258,7 +254,7 @@ class _Card extends StatelessWidget {
     child: Column(
       children: [
         for (final (i, row) in rows.indexed) ...[
-          if (i > 0) const Divider(height: 1, indent: 18, endIndent: 18, color: AppColors.peach),
+          if (i > 0) Divider(height: 1, indent: 18, endIndent: 18, color: AppColors.peach),
           row,
         ],
       ],
@@ -280,9 +276,9 @@ class _Row extends StatelessWidget {
     onTap: onTap,
     contentPadding: const EdgeInsets.symmetric(horizontal: 18),
     leading: Icon(icon, color: AppColors.primary, size: 24),
-    title: Text(title, style: const TextStyle(fontSize: 14.5, color: _ink)),
-    subtitle: subtitle == null ? null : Text(subtitle!, style: const TextStyle(fontSize: 12, color: _ink)),
-    trailing: trailing ?? (onTap == null ? null : const Icon(Icons.chevron_right_rounded, color: _ink)),
+    title: Text(title, style: TextStyle(fontSize: 14.5, color: AppColors.night)),
+    subtitle: subtitle == null ? null : Text(subtitle!, style: TextStyle(fontSize: 12, color: AppColors.night)),
+    trailing: trailing ?? (onTap == null ? null : Icon(Icons.chevron_right_rounded, color: AppColors.night)),
   );
 }
 
@@ -337,9 +333,42 @@ class _ChoiceRow extends StatelessWidget {
         children: [
           leading,
           const SizedBox(width: 8),
-          Text(value, style: const TextStyle(fontSize: 13.5, color: _ink)),
-          const Icon(Icons.keyboard_arrow_down_rounded, color: _ink),
+          Text(value, style: TextStyle(fontSize: 13.5, color: AppColors.night)),
+          Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.night),
         ],
+      ),
+    ),
+  );
+}
+
+/// Choix du thème clair ou sombre.
+class _ThemeRow extends StatelessWidget {
+  const _ThemeRow();
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
+    valueListenable: AppPrefs.darkTheme,
+    builder: (context, dark, _) => PopupMenuButton<bool>(
+      tooltip: 'Thème',
+      position: PopupMenuPosition.under,
+      offset: const Offset(1000, 0),
+      onSelected: AppPrefs.setDarkTheme,
+      itemBuilder: (_) => [
+        CheckedPopupMenuItem(value: false, checked: !dark, child: const Text('Clair')),
+        CheckedPopupMenuItem(value: true, checked: dark, child: const Text('Sombre')),
+      ],
+      child: _Row(
+        Icons.palette_outlined,
+        'Thème',
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Icon(dark ? Icons.dark_mode_outlined : Icons.wb_sunny_outlined, color: AppColors.accent),
+            const SizedBox(width: 8),
+            Text(dark ? 'Sombre' : 'Clair', style: TextStyle(fontSize: 13.5, color: AppColors.night)),
+            Icon(Icons.keyboard_arrow_down_rounded, color: AppColors.night),
+          ],
+        ),
       ),
     ),
   );
@@ -367,7 +396,7 @@ class _Background extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final w = size.width, h = size.height;
     canvas.drawRect(Offset.zero & size, Paint()..color = AppColors.background);
-    final light = Paint()..color = const Color(0xFFFFD9B0);
+    final light = Paint()..color = AppColors.waveLight;
     final strong = Paint()..shader = AppGradients.hero.createShader(Offset.zero & size);
 
     // haut droite
@@ -417,5 +446,5 @@ class _Background extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_Background old) => false;
+  bool shouldRepaint(_Background old) => true;
 }

@@ -70,11 +70,11 @@ class _PlannerViewState extends State<PlannerView> {
       children: [
         Expanded(
           child: Container(
-            decoration: const BoxDecoration(
+            decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0xFFFFF3E8), Color(0xFFFFDDBF)],
+                colors: [AppColors.soft, AppColors.peach],
               ),
             ),
             child: LayoutBuilder(
@@ -208,7 +208,10 @@ class _RoundButton extends StatelessWidget {
     tooltip: tooltip,
     onPressed: onTap,
     icon: Icon(icon, size: 20),
-    style: IconButton.styleFrom(backgroundColor: Colors.white.withValues(alpha: 0.9), foregroundColor: AppColors.night),
+    style: IconButton.styleFrom(
+      backgroundColor: AppColors.surface.withValues(alpha: 0.9),
+      foregroundColor: AppColors.night,
+    ),
   );
 }
 
@@ -259,11 +262,11 @@ class _BottomPanel extends StatelessWidget {
                   ),
                 ),
               ] else if (controller.items.isEmpty)
-                const Padding(
+                Padding(
                   padding: EdgeInsets.symmetric(vertical: 6),
                   child: Text(
                     'Ajoute des meubles à la pièce pour les placer en 3D.',
-                    style: TextStyle(color: Colors.black54),
+                    style: TextStyle(color: AppColors.muted),
                   ),
                 ),
               if (extraActions != null) Padding(padding: const EdgeInsets.only(top: 8), child: extraActions),
@@ -307,7 +310,7 @@ class _SelectionBar extends StatelessWidget {
                 ),
                 Text(
                   '${item.width.round()} × ${item.depth.round()} cm · ${p.rotationDeg.round()}°',
-                  style: const TextStyle(fontSize: 11.5, color: Colors.black54),
+                  style: TextStyle(fontSize: 11.5, color: AppColors.muted),
                 ),
               ],
             ),

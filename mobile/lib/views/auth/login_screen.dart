@@ -70,7 +70,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
                     ),
                     const SizedBox(height: 4),
-                    Text('Connecte-toi pour retrouver tes pièces.', style: TextStyle(color: Colors.grey.shade600)),
+                    Text('Connecte-toi pour retrouver tes pièces.', style: TextStyle(color: AppColors.muted)),
                     const SizedBox(height: 24),
                     AppTextField(
                       controller: _email,
@@ -104,7 +104,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         const Expanded(child: Divider()),
                         Padding(
                           padding: const EdgeInsets.symmetric(horizontal: 12),
-                          child: Text('ou', style: TextStyle(color: Colors.grey.shade600)),
+                          child: Text('ou', style: TextStyle(color: AppColors.muted)),
                         ),
                         const Expanded(child: Divider()),
                       ],

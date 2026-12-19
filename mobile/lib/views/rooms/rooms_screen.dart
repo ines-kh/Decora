@@ -45,7 +45,7 @@ class RoomsScreen extends StatelessWidget {
                             'Bonjour ${firstName.isEmpty ? '' : firstName} 👋',
                             style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
                           ),
-                          Text('Tes espaces à aménager', style: TextStyle(color: Colors.grey.shade600)),
+                          Text('Tes espaces à aménager', style: TextStyle(color: AppColors.muted)),
                         ],
                       ),
                     ),
@@ -129,6 +129,7 @@ class RoomsScreen extends StatelessWidget {
         transitionDuration: const Duration(milliseconds: 500),
         closedShape: const StadiumBorder(),
         closedColor: AppColors.primary,
+        openColor: AppColors.background,
         closedElevation: 6,
         openBuilder: (_, _) => ChangeNotifierProvider.value(value: vm, child: const RoomFormScreen()),
         closedBuilder: (_, open) => _Tappable(
@@ -220,7 +221,7 @@ class _SummaryCard extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(20, 8, 20, 8),
       padding: const EdgeInsets.symmetric(vertical: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(22),
         boxShadow: [
           BoxShadow(color: AppColors.primary.withValues(alpha: 0.14), blurRadius: 16, offset: const Offset(0, 6)),
@@ -257,6 +258,8 @@ class _RoomCard extends StatelessWidget {
     return OpenContainer(
       transitionDuration: const Duration(milliseconds: 500),
       closedElevation: 0,
+      closedColor: AppColors.surface,
+      openColor: AppColors.background,
       closedShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
       openBuilder: (_, _) => ChangeNotifierProvider.value(
         value: vm,
@@ -277,7 +280,7 @@ class _RoomCard extends StatelessWidget {
                     left: 8,
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(20)),
+                      decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(20)),
                       child: Text('${room.type.emoji} ${room.type.label}', style: const TextStyle(fontSize: 11)),
                     ),
                   ),
@@ -293,12 +296,12 @@ class _RoomCard extends StatelessWidget {
                     room.name,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15),
+                    style: TextStyle(fontWeight: FontWeight.w800, fontSize: 15, color: AppColors.night),
                   ),
                   const SizedBox(height: 2),
                   Text(
                     '${room.dimensionsLabel} · ${room.areaM2.toStringAsFixed(1)} m²',
-                    style: TextStyle(color: Colors.grey.shade600, fontSize: 11.5),
+                    style: TextStyle(color: AppColors.muted, fontSize: 11.5),
                   ),
                   const SizedBox(height: 4),
                   Text(

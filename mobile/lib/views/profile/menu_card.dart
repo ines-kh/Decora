@@ -18,7 +18,7 @@ class MenuCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: Colors.white,
+    color: AppColors.surface,
     elevation: 2,
     shadowColor: AppColors.primary.withValues(alpha: 0.25),
     borderRadius: BorderRadius.circular(22),
@@ -26,7 +26,7 @@ class MenuCard extends StatelessWidget {
     child: Column(
       children: [
         for (final (i, e) in entries.indexed) ...[
-          if (i > 0) const Divider(height: 1, indent: 56, color: AppColors.peach),
+          if (i > 0) Divider(height: 1, indent: 56, color: AppColors.peach),
           ListTile(
             dense: true,
             onTap: e.onTap,

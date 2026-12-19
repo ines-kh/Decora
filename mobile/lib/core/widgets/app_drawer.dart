@@ -117,7 +117,7 @@ class AppDrawer extends StatelessWidget {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 18, 16, 8),
               children: [
-                const Padding(
+                Padding(
                   padding: EdgeInsets.only(left: 8, bottom: 10),
                   child: Text(
                     'NAVIGATION',
@@ -125,7 +125,7 @@ class AppDrawer extends StatelessWidget {
                       fontSize: 11.5,
                       fontWeight: FontWeight.w700,
                       letterSpacing: 1.4,
-                      color: Colors.black45,
+                      color: AppColors.muted,
                     ),
                   ),
                 ),
@@ -156,7 +156,7 @@ class AppDrawer extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  const Text('Decora · version 1.0', style: TextStyle(fontSize: 11.5, color: Colors.black38)),
+                  Text('Decora · version 1.0', style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
                 ],
               ),
             ),
@@ -314,11 +314,11 @@ class _NavTile extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
             decoration: BoxDecoration(
               gradient: selected ? AppGradients.hero : null,
-              color: selected ? null : Colors.white,
+              color: selected ? null : AppColors.surface,
               borderRadius: BorderRadius.circular(20),
               boxShadow: [
                 BoxShadow(
-                  color: selected ? AppColors.primary.withValues(alpha: 0.4) : AppColors.night.withValues(alpha: 0.05),
+                  color: selected ? AppColors.primary.withValues(alpha: 0.4) : AppColors.brown.withValues(alpha: 0.05),
                   blurRadius: selected ? 14 : 8,
                   offset: const Offset(0, 5),
                 ),
@@ -355,7 +355,7 @@ class _NavTile extends StatelessWidget {
                         page.subtitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 11.5, color: selected ? Colors.white70 : Colors.black45),
+                        style: TextStyle(fontSize: 11.5, color: selected ? Colors.white70 : AppColors.muted),
                       ),
                     ],
                   ),
@@ -363,7 +363,7 @@ class _NavTile extends StatelessWidget {
                 Icon(
                   selected ? Icons.circle : Icons.chevron_right_rounded,
                   size: selected ? 9 : 22,
-                  color: selected ? Colors.white : Colors.black26,
+                  color: selected ? Colors.white : AppColors.muted,
                 ),
               ],
             ),

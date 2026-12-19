@@ -74,12 +74,14 @@ class TrophyCard extends StatelessWidget {
     final image = item?.imageUrl;
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: unlocked ? color : Colors.black12, width: unlocked ? 2 : 1),
+        border: Border.all(color: unlocked ? color : AppColors.hairline, width: unlocked ? 2 : 1),
         boxShadow: [
           BoxShadow(
-            color: unlocked ? color.withValues(alpha: reward.rarity == Rarity.legendary ? 0.5 : 0.28) : Colors.black12,
+            color: unlocked
+                ? color.withValues(alpha: reward.rarity == Rarity.legendary ? 0.5 : 0.28)
+                : AppColors.hairline,
             blurRadius: unlocked ? 16 : 6,
             offset: const Offset(0, 6),
           ),
@@ -107,7 +109,7 @@ class TrophyCard extends StatelessWidget {
                         alignment: Alignment.center,
                         child: Text(reward.emoji, style: const TextStyle(fontSize: 46)),
                       ),
-                    if (!unlocked) Container(color: AppColors.night.withValues(alpha: 0.62)),
+                    if (!unlocked) Container(color: AppColors.brown.withValues(alpha: 0.62)),
                     Positioned(top: 8, left: 8, child: RarityChip(reward.rarity)),
                     if (unlocked)
                       Positioned(
@@ -156,7 +158,7 @@ class TrophyCard extends StatelessWidget {
                         reward.rule.hint,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontSize: 11, color: Colors.black54),
+                        style: TextStyle(fontSize: 11, color: AppColors.muted),
                       ),
                       const SizedBox(height: 6),
                       ClipRRect(
@@ -165,7 +167,7 @@ class TrophyCard extends StatelessWidget {
                           value: reward.rule.progress(progress),
                           minHeight: 5,
                           color: color,
-                          backgroundColor: Colors.black12,
+                          backgroundColor: AppColors.hairline,
                         ),
                       ),
                     ],
@@ -197,9 +199,9 @@ class BadgeTile extends StatelessWidget {
         width: 112,
         padding: const EdgeInsets.fromLTRB(10, 12, 10, 10),
         decoration: BoxDecoration(
-          color: unlocked ? Colors.white : Colors.black.withValues(alpha: 0.04),
+          color: unlocked ? AppColors.surface : AppColors.hairline,
           borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: unlocked ? color : Colors.black12, width: unlocked ? 1.8 : 1),
+          border: Border.all(color: unlocked ? color : AppColors.hairline, width: unlocked ? 1.8 : 1),
           boxShadow: unlocked
               ? [BoxShadow(color: color.withValues(alpha: 0.25), blurRadius: 10, offset: const Offset(0, 4))]
               : null,
@@ -213,12 +215,12 @@ class BadgeTile extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 gradient: unlocked ? LinearGradient(colors: reward.rarity.gradient) : null,
-                color: unlocked ? null : Colors.black12,
+                color: unlocked ? null : AppColors.hairline,
                 shape: BoxShape.circle,
               ),
               child: unlocked
                   ? Text(reward.emoji, style: const TextStyle(fontSize: 24))
-                  : const Icon(Icons.lock_rounded, color: Colors.black38, size: 22),
+                  : Icon(Icons.lock_rounded, color: AppColors.muted, size: 22),
             ),
             const SizedBox(height: 8),
             Text(
@@ -229,7 +231,7 @@ class BadgeTile extends StatelessWidget {
               style: TextStyle(
                 fontWeight: FontWeight.w700,
                 fontSize: 12,
-                color: unlocked ? AppColors.night : Colors.black45,
+                color: unlocked ? AppColors.night : AppColors.muted,
               ),
             ),
           ],
@@ -268,11 +270,11 @@ Future<void> showRewardHint(BuildContext context, Reward reward, GameProgress pr
                 value: reward.rule.progress(progress),
                 minHeight: 9,
                 color: color,
-                backgroundColor: Colors.black12,
+                backgroundColor: AppColors.hairline,
               ),
             ),
             const SizedBox(height: 6),
-            Text(reward.rule.progressText(progress), style: const TextStyle(color: Colors.black54)),
+            Text(reward.rule.progressText(progress), style: TextStyle(color: AppColors.muted)),
           ],
         ),
       ),

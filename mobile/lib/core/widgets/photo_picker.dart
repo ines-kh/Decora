@@ -79,7 +79,7 @@ class PhotoPickerBox extends StatelessWidget {
                   right: 10,
                   bottom: 10,
                   child: CircleAvatar(
-                    backgroundColor: Colors.white,
+                    backgroundColor: AppColors.surface,
                     child: Icon(Icons.edit, color: AppColors.primary, size: 20),
                   ),
                 ),

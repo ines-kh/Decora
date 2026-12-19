@@ -115,7 +115,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
           'Si un compte existe pour ${_email.text.trim()}, tu recevras un lien de réinitialisation. '
           'Pense à vérifier tes spams.',
           textAlign: TextAlign.center,
-          style: TextStyle(color: Colors.grey.shade700),
+          style: TextStyle(color: AppColors.muted),
         ),
         const SizedBox(height: 32),
         ElevatedButton(onPressed: () => Navigator.pop(context), child: const Text('Retour à la connexion')),

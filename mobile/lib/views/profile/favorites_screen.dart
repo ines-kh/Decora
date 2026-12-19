@@ -156,7 +156,7 @@ class _ItemCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: Colors.white,
+    color: AppColors.surface,
     elevation: 2,
     shadowColor: AppColors.primary.withValues(alpha: 0.25),
     borderRadius: BorderRadius.circular(20),

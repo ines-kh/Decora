@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import 'core/di/locator.dart';
 import 'core/theme/app_theme.dart';
+import 'core/utils/app_prefs.dart';
 import 'core/widgets/offline_banner.dart';
 import 'core/widgets/phone_frame.dart';
 import 'repositories/interfaces/auth_repository.dart';
@@ -11,9 +12,37 @@ import 'services/connectivity_service.dart';
 import 'viewmodels/auth_viewmodel.dart';
 import 'views/auth/auth_gate.dart';
 
-class DecoraApp extends StatelessWidget {
+class DecoraApp extends StatefulWidget {
   final bool onboardingSeen;
   const DecoraApp({super.key, required this.onboardingSeen});
+
+  @override
+  State<DecoraApp> createState() => _DecoraAppState();
+}
+
+class _DecoraAppState extends State<DecoraApp> {
+  @override
+  void initState() {
+    super.initState();
+    AppPrefs.darkTheme.addListener(_applyTheme);
+  }
+
+  @override
+  void dispose() {
+    AppPrefs.darkTheme.removeListener(_applyTheme);
+    super.dispose();
+  }
+
+  /// Redessine tous les écrans ouverts, sans perdre la navigation.
+  void _applyTheme() {
+    void rebuild(Element element) {
+      element.markNeedsBuild();
+      element.visitChildren(rebuild);
+    }
+
+    setState(() {});
+    (context as Element).visitChildren(rebuild);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,7 +54,7 @@ class DecoraApp extends StatelessWidget {
       child: MaterialApp(
         title: 'Decora',
         debugShowCheckedModeBanner: false,
-        theme: AppTheme.light,
+        theme: AppTheme.current,
         locale: const Locale('fr', 'FR'),
         supportedLocales: const [Locale('fr', 'FR')],
         localizationsDelegates: const [
@@ -34,7 +63,7 @@ class DecoraApp extends StatelessWidget {
           GlobalCupertinoLocalizations.delegate,
         ],
         builder: (context, child) => PhoneFrame(child: OfflineBanner(child: child ?? const SizedBox())),
-        home: AuthGate(onboardingSeen: onboardingSeen),
+        home: AuthGate(onboardingSeen: widget.onboardingSeen),
       ),
     );
   }

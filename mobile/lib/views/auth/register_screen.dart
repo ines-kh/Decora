@@ -81,7 +81,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
                   ),
                   const SizedBox(height: 4),
-                  Text('Quelques infos et on commence.', style: TextStyle(color: Colors.grey.shade600)),
+                  Text('Quelques infos et on commence.', style: TextStyle(color: AppColors.muted)),
                   const SizedBox(height: 24),
                   AppTextField(
                     controller: _name,
@@ -119,7 +119,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               value: value,
                               minHeight: 6,
                               color: _strengthColor,
-                              backgroundColor: Colors.grey.shade200,
+                              backgroundColor: AppColors.peach,
                             ),
                           ),
                         ),

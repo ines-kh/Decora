@@ -258,14 +258,14 @@ class _EmptyChat extends StatelessWidget {
         Text(
           'Pose-moi tes questions sur la déco, les couleurs, le rangement ou le budget.',
           textAlign: TextAlign.center,
-          style: TextStyle(color: Colors.grey.shade600),
+          style: TextStyle(color: AppColors.muted),
         ),
         const SizedBox(height: 24),
         ..._suggestions.indexed.map(
           (e) => Padding(
             padding: const EdgeInsets.only(bottom: 10),
             child: Material(
-              color: Colors.white,
+              color: AppColors.surface,
               borderRadius: BorderRadius.circular(20),
               elevation: 2,
               shadowColor: AppColors.primary.withValues(alpha: 0.2),

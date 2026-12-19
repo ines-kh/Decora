@@ -80,7 +80,7 @@ class _Swatches extends StatelessWidget {
               color: Color(c),
               shape: BoxShape.circle,
               border: Border.all(
-                color: c == selected ? AppColors.primary : Colors.black12,
+                color: c == selected ? AppColors.primary : AppColors.hairline,
                 width: c == selected ? 3 : 1,
               ),
             ),

@@ -4,6 +4,7 @@ import '../../planner/camera.dart';
 import '../../planner/layout.dart';
 import '../../planner/openings.dart';
 import '../../planner/scene_painter.dart';
+import '../../core/theme/app_theme.dart';
 
 /// Aperçu 3D de la pièce vide, mis à jour pendant la saisie des dimensions.
 class RoomPreview extends StatelessWidget {
@@ -23,7 +24,7 @@ class RoomPreview extends StatelessWidget {
     final camera = OrbitCamera.framing(room.width, room.length)..zoom(1.1);
     return Container(
       height: 190,
-      decoration: BoxDecoration(color: const Color(0xFFFFEFE0), borderRadius: BorderRadius.circular(24)),
+      decoration: BoxDecoration(color: AppColors.soft, borderRadius: BorderRadius.circular(24)),
       clipBehavior: Clip.antiAlias,
       child: CustomPaint(
         size: Size.infinite,

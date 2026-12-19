@@ -19,7 +19,7 @@ class OfflineBanner extends StatelessWidget {
           curve: Curves.easeOut,
           height: online ? 0 : MediaQuery.paddingOf(context).top + 34,
           width: double.infinity,
-          color: AppColors.night,
+          color: AppColors.brown,
           padding: EdgeInsets.only(top: MediaQuery.paddingOf(context).top),
           child: online
               ? null

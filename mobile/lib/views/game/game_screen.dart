@@ -58,7 +58,7 @@ class _GameScreenState extends State<GameScreen> {
             const _SectionTitle(icon: Icons.extension_rounded, title: 'Niveaux', color: AppColors.primary),
             Text(
               'Glisse chaque meuble à sa place, vite et sans erreur : les étoiles débloquent des trophées.',
-              style: TextStyle(color: Colors.grey.shade700, height: 1.4, fontSize: 13),
+              style: TextStyle(color: AppColors.muted, height: 1.4, fontSize: 13),
             ),
             const SizedBox(height: 10),
             ...kPuzzleLevels.indexed.map(
@@ -83,7 +83,7 @@ class _GameScreenState extends State<GameScreen> {
             const _SectionTitle(icon: Icons.view_in_ar_rounded, title: 'Aménagement 3D', color: AppColors.secondary),
             Text(
               'Des pièces de toutes tailles, avec portes et fenêtres : place chaque meuble en 3D comme dans la réalité et respecte les règles de décoration.',
-              style: TextStyle(color: Colors.grey.shade700, height: 1.4, fontSize: 13),
+              style: TextStyle(color: AppColors.muted, height: 1.4, fontSize: 13),
             ),
             const SizedBox(height: 10),
             ...kRoomChallenges.map(
@@ -115,7 +115,7 @@ class _GameScreenState extends State<GameScreen> {
             ),
             Text(
               'Chaque trophée est un vrai meuble en 3D que tu peux faire tourner.',
-              style: TextStyle(color: Colors.grey.shade700, height: 1.4, fontSize: 13),
+              style: TextStyle(color: AppColors.muted, height: 1.4, fontSize: 13),
             ),
             const SizedBox(height: 10),
             GridView.count(
@@ -216,10 +216,10 @@ class _LevelCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 10),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(20),
         boxShadow: [
-          BoxShadow(color: AppColors.night.withValues(alpha: 0.07), blurRadius: 10, offset: const Offset(0, 4)),
+          BoxShadow(color: AppColors.brown.withValues(alpha: 0.07), blurRadius: 10, offset: const Offset(0, 4)),
         ],
       ),
       child: Material(
@@ -237,7 +237,7 @@ class _LevelCard extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     gradient: unlocked ? AppGradients.hero : null,
-                    color: unlocked ? null : Colors.black12,
+                    color: unlocked ? null : AppColors.hairline,
                     borderRadius: BorderRadius.circular(15),
                   ),
                   child: unlocked
@@ -247,7 +247,7 @@ class _LevelCard extends StatelessWidget {
                                 '$number',
                                 style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 18),
                               ))
-                      : const Icon(Icons.lock_rounded, color: Colors.black38, size: 22),
+                      : Icon(Icons.lock_rounded, color: AppColors.muted, size: 22),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -260,7 +260,7 @@ class _LevelCard extends StatelessWidget {
                         unlocked
                             ? '$subtitle${best != null ? ' · record ${_points.format(best)} pts' : ''}'
                             : lockedText,
-                        style: const TextStyle(fontSize: 12, color: Colors.black54),
+                        style: TextStyle(fontSize: 12, color: AppColors.muted),
                       ),
                     ],
                   ),
@@ -276,7 +276,7 @@ class _LevelCard extends StatelessWidget {
                             Icon(
                               i <= stars ? Icons.star_rounded : Icons.star_outline_rounded,
                               size: 20,
-                              color: i <= stars ? AppColors.accent : Colors.black26,
+                              color: i <= stars ? AppColors.accent : AppColors.muted,
                             ),
                         ],
                       ),

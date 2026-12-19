@@ -407,10 +407,7 @@ class _NewReward extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(reward.title, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 15)),
                 if (reward.isTrophy)
-                  const Text(
-                    'À retrouver dans ta collection 3D',
-                    style: TextStyle(fontSize: 11.5, color: Colors.black54),
-                  ),
+                  Text('À retrouver dans ta collection 3D', style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
               ],
             ),
           ),

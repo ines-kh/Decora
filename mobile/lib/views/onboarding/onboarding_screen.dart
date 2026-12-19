@@ -72,7 +72,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   padding: const EdgeInsets.fromLTRB(0, 8, 14, 0),
                   child: TextButton(
                     onPressed: _finish,
-                    style: TextButton.styleFrom(backgroundColor: Colors.white, shape: const StadiumBorder()),
+                    style: TextButton.styleFrom(backgroundColor: AppColors.surface, shape: const StadiumBorder()),
                     child: const Text('Passer'),
                   ),
                 ),
@@ -93,7 +93,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                 width: 210,
                                 height: 210,
                                 decoration: BoxDecoration(
-                                  color: Colors.white,
+                                  color: AppColors.surface,
                                   shape: BoxShape.circle,
                                   boxShadow: [
                                     BoxShadow(
@@ -126,7 +126,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                           Text(
                             s.text,
                             textAlign: TextAlign.center,
-                            style: TextStyle(color: Colors.grey.shade700, fontSize: 15, height: 1.5),
+                            style: TextStyle(color: AppColors.muted, fontSize: 15, height: 1.5),
                           ).animate(key: ValueKey('d$i')).fadeIn(delay: 350.ms),
                         ],
                       ),
@@ -144,7 +144,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     width: _page == i ? 26 : 8,
                     height: 8,
                     decoration: BoxDecoration(
-                      color: _page == i ? AppColors.primary : Colors.grey.shade300,
+                      color: _page == i ? AppColors.primary : AppColors.hairline,
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),

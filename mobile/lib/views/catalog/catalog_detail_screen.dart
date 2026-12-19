@@ -157,11 +157,11 @@ class _CatalogDetailScreenState extends State<CatalogDetailScreen> {
     return Stack(
       children: [
         Container(
-          decoration: const BoxDecoration(
+          decoration: BoxDecoration(
             gradient: LinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
-              colors: [Color(0xFFFFE3D1), Color(0xFFFFC7A8)],
+              colors: [AppColors.soft, AppColors.peach],
             ),
           ),
           child: Flutter3DViewer(
@@ -224,7 +224,7 @@ class _RoundButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) => IconButton.filled(
     tooltip: tooltip,
-    style: IconButton.styleFrom(backgroundColor: Colors.white, foregroundColor: AppColors.primary),
+    style: IconButton.styleFrom(backgroundColor: AppColors.surface, foregroundColor: AppColors.primary),
     onPressed: onTap,
     icon: Icon(icon),
   );

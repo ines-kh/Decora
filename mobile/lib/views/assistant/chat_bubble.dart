@@ -17,7 +17,9 @@ class ChatBubble extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final mine = message.fromUser;
-    final bg = message.isError ? AppColors.error.withValues(alpha: 0.1) : (mine ? AppColors.primary : Colors.white);
+    final bg = message.isError
+        ? AppColors.error.withValues(alpha: 0.1)
+        : (mine ? AppColors.primary : AppColors.surface);
     final fg = message.isError ? AppColors.error : (mine ? Colors.white : AppColors.textDark);
 
     return Align(
@@ -85,9 +87,9 @@ class ChatBubble extends StatelessWidget {
                             data: message.content,
                             selectable: true,
                             styleSheet: MarkdownStyleSheet.fromTheme(Theme.of(context)).copyWith(
-                              p: const TextStyle(color: AppColors.textDark, height: 1.45, fontSize: 14.5),
+                              p: TextStyle(color: AppColors.textDark, height: 1.45, fontSize: 14.5),
                               listBullet: const TextStyle(color: AppColors.primary),
-                              strong: const TextStyle(fontWeight: FontWeight.w700, color: AppColors.textDark),
+                              strong: TextStyle(fontWeight: FontWeight.w700, color: AppColors.textDark),
                               blockSpacing: 8,
                             ),
                           ),
@@ -113,7 +115,7 @@ class TypingIndicator extends StatelessWidget {
       child: Container(
         margin: const EdgeInsets.symmetric(vertical: 4),
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+        decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(18)),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: List.generate(

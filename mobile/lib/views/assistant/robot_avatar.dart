@@ -19,7 +19,7 @@ class _RobotPainter extends CustomPainter {
     canvas.scale(size.width / 100);
     final white = Paint()..color = Colors.white;
     final orange = Paint()..color = AppColors.primary;
-    final dark = Paint()..color = AppColors.night;
+    final dark = Paint()..color = AppColors.brown;
     RRect box(double x, double y, double w, double h, double r) =>
         RRect.fromRectAndRadius(Rect.fromLTWH(x, y, w, h), Radius.circular(r));
 
@@ -49,5 +49,5 @@ class _RobotPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_RobotPainter old) => false;
+  bool shouldRepaint(_RobotPainter old) => true;
 }

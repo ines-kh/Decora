@@ -42,7 +42,7 @@ class _TrophyScreenState extends State<TrophyScreen> {
     final url = widget.item?.model3dUrl;
     return Scaffold(
       extendBodyBehindAppBar: true,
-      backgroundColor: AppColors.night,
+      backgroundColor: AppColors.brown,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         foregroundColor: Colors.white,
@@ -53,7 +53,7 @@ class _TrophyScreenState extends State<TrophyScreen> {
           gradient: RadialGradient(
             center: const Alignment(0, -0.35),
             radius: 1.0,
-            colors: [color.withValues(alpha: 0.55), AppColors.night],
+            colors: [color.withValues(alpha: 0.55), AppColors.brown],
           ),
         ),
         child: SafeArea(
@@ -113,8 +113,8 @@ class _TrophyScreenState extends State<TrophyScreen> {
                 child: Container(
                   width: double.infinity,
                   padding: const EdgeInsets.fromLTRB(24, 22, 24, 12),
-                  decoration: const BoxDecoration(
-                    color: Colors.white,
+                  decoration: BoxDecoration(
+                    color: AppColors.surface,
                     borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
                   ),
                   child: SingleChildScrollView(
@@ -136,7 +136,7 @@ class _TrophyScreenState extends State<TrophyScreen> {
                         const SizedBox(height: 10),
                         Text(reward.title, style: const TextStyle(fontSize: 24, fontWeight: FontWeight.w800)),
                         const SizedBox(height: 6),
-                        Text(reward.description, style: const TextStyle(color: Colors.black54, height: 1.4)),
+                        Text(reward.description, style: TextStyle(color: AppColors.muted, height: 1.4)),
                         if (widget.item != null) ...[
                           const SizedBox(height: 12),
                           Text(
@@ -145,9 +145,9 @@ class _TrophyScreenState extends State<TrophyScreen> {
                           ),
                         ],
                         const SizedBox(height: 10),
-                        const Text(
+                        Text(
                           'Glisse pour tourner, pince pour zoomer.',
-                          style: TextStyle(color: Colors.black45, fontSize: 12),
+                          style: TextStyle(color: AppColors.muted, fontSize: 12),
                         ),
                       ],
                     ).animate().fadeIn(duration: 350.ms).slideY(begin: 0.08),

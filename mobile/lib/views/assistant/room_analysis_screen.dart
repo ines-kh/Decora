@@ -64,7 +64,7 @@ class _BodyState extends State<_Body> {
         children: [
           Text(
             'Envoie une photo de ta pièce : je détecte le style, les couleurs et je te propose des meubles du catalogue.',
-            style: TextStyle(color: Colors.grey.shade700, height: 1.4),
+            style: TextStyle(color: AppColors.muted, height: 1.4),
           ),
           const SizedBox(height: 16),
           GestureDetector(
@@ -118,7 +118,7 @@ class _BodyState extends State<_Body> {
                   const SizedBox(height: 10),
                   Text(
                     'Analyse en cours, cela peut prendre quelques secondes…',
-                    style: TextStyle(color: Colors.grey.shade600),
+                    style: TextStyle(color: AppColors.muted),
                   ),
                 ],
               ),
@@ -180,7 +180,7 @@ class _Result extends StatelessWidget {
                             decoration: BoxDecoration(
                               color: c,
                               shape: BoxShape.circle,
-                              border: Border.all(color: Colors.black12),
+                              border: Border.all(color: AppColors.hairline),
                             ),
                           ),
                         )

@@ -173,7 +173,8 @@ class _ItemCard extends StatelessWidget {
       transitionDuration: const Duration(milliseconds: 500),
       closedElevation: 1,
       closedShape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
-      closedColor: Colors.white,
+      closedColor: AppColors.surface,
+      openColor: AppColors.background,
       openBuilder: (_, _) => MultiProvider(
         providers: [
           ChangeNotifierProvider.value(value: vm),
@@ -225,7 +226,7 @@ class _ItemCard extends StatelessWidget {
                   item.name,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
+                  style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.night),
                 ),
                 const SizedBox(height: 2),
                 Text(

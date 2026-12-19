@@ -16,7 +16,7 @@ class FavoriteButton extends StatelessWidget {
     if (vm == null) return const SizedBox.shrink();
     final on = vm.isFavorite(favoriteKey);
     return Material(
-      color: Colors.white,
+      color: AppColors.surface,
       shape: const CircleBorder(),
       elevation: 1,
       child: InkWell(

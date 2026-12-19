@@ -17,14 +17,14 @@ class PhoneFrame extends StatelessWidget {
     final width = MediaQuery.sizeOf(context).width;
     if (!(kIsWeb || forceWeb) || width <= maxWidth + 40) return child;
     return ColoredBox(
-      color: const Color(0xFFF7DCC3),
+      color: AppColors.frame,
       child: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: maxWidth),
           child: ClipRect(
             child: DecoratedBox(
               decoration: BoxDecoration(
-                boxShadow: [BoxShadow(color: AppColors.night.withValues(alpha: 0.25), blurRadius: 40)],
+                boxShadow: [BoxShadow(color: AppColors.brown.withValues(alpha: 0.25), blurRadius: 40)],
               ),
               child: MediaQuery(
                 data: MediaQuery.of(context).copyWith(size: Size(maxWidth, MediaQuery.sizeOf(context).height)),

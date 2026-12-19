@@ -1,4 +1,3 @@
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
@@ -71,7 +70,7 @@ class GoogleButton extends StatelessWidget {
   Widget build(BuildContext context) {
     return OutlinedButton(
       onPressed: loading ? null : onPressed,
-      style: OutlinedButton.styleFrom(backgroundColor: Colors.white, foregroundColor: AppColors.textDark),
+      style: OutlinedButton.styleFrom(backgroundColor: AppColors.surface, foregroundColor: AppColors.textDark),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -110,7 +109,7 @@ class DecoraLogo extends StatelessWidget {
       filterQuality: FilterQuality.medium,
       semanticLabel: 'Decora',
     );
-    if (!light) return image;
+    if (!light && !AppColors.dark) return image;
     return Container(
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
@@ -157,7 +156,7 @@ class EmptyState extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: TextStyle(color: Colors.grey.shade600),
+              style: TextStyle(color: AppColors.muted),
             ),
             if (action != null) ...[const SizedBox(height: 20), action!],
           ],
@@ -214,12 +213,12 @@ class ShimmerBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Shimmer.fromColors(
-      baseColor: Colors.grey.shade300,
-      highlightColor: Colors.grey.shade100,
+      baseColor: AppColors.peach,
+      highlightColor: AppColors.surface,
       child: Container(
         width: width,
         height: height,
-        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(radius)),
+        decoration: BoxDecoration(color: AppColors.surface, borderRadius: BorderRadius.circular(radius)),
       ),
     );
   }

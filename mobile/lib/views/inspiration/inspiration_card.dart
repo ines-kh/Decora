@@ -34,7 +34,7 @@ class InspirationCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: Colors.white,
+      color: AppColors.surface,
       elevation: 2,
       shadowColor: AppColors.primary.withValues(alpha: 0.25),
       borderRadius: BorderRadius.circular(20),
@@ -49,7 +49,7 @@ class InspirationCard extends StatelessWidget {
                 fit: StackFit.expand,
                 children: [
                   ColoredBox(
-                    color: const Color(0xFFFFEFE0),
+                    color: AppColors.soft,
                     child: ClipRect(
                       child: CustomPaint(
                         painter: inspirationPainter(
@@ -83,7 +83,7 @@ class InspirationCard extends StatelessWidget {
                     '${inspiration.sizeLabel} · ${inspiration.style}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(color: Colors.grey.shade600, fontSize: 11),
+                    style: TextStyle(color: AppColors.muted, fontSize: 11),
                   ),
                 ],
               ),

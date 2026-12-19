@@ -67,7 +67,7 @@ class ProfileHeader extends StatelessWidget {
                     padding: const EdgeInsets.all(5),
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: Colors.white,
+                      color: AppColors.surface,
                       boxShadow: [BoxShadow(color: AppColors.primary.withValues(alpha: 0.3), blurRadius: 18)],
                     ),
                     child: UserAvatar(photoUrl: photoUrl, initials: initials, radius: 56),
@@ -117,7 +117,7 @@ class ProfileHeader extends StatelessWidget {
                   ),
                 ),
               ),
-              Text(email, style: TextStyle(color: Colors.grey.shade700, fontSize: 13)),
+              Text(email, style: TextStyle(color: AppColors.muted, fontSize: 13)),
               const SizedBox(height: 4),
               Row(
                 mainAxisSize: MainAxisSize.min,
@@ -150,7 +150,7 @@ class _HeaderWave extends CustomPainter {
         ..cubicTo(w * 0.3, h * 1.12, w * 0.65, h * 0.55, w, h * 0.8)
         ..lineTo(w, 0)
         ..close(),
-      Paint()..color = const Color(0xFFFFD0A0),
+      Paint()..color = AppColors.waveLight,
     );
     canvas.drawPath(
       Path()
@@ -163,7 +163,7 @@ class _HeaderWave extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_HeaderWave old) => false;
+  bool shouldRepaint(_HeaderWave old) => true;
 }
 
 /// Petite carte chiffre (pièces, favoris, étoiles).
@@ -176,7 +176,7 @@ class ProfileStat extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: Colors.white,
+    color: AppColors.surface,
     elevation: 2,
     shadowColor: AppColors.primary.withValues(alpha: 0.25),
     borderRadius: BorderRadius.circular(20),
@@ -190,7 +190,7 @@ class ProfileStat extends StatelessWidget {
             Icon(icon, color: AppColors.primary, size: 26),
             const SizedBox(height: 4),
             Text(value, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
-            Text(label, style: TextStyle(color: Colors.grey.shade600, fontSize: 11.5)),
+            Text(label, style: TextStyle(color: AppColors.muted, fontSize: 11.5)),
           ],
         ),
       ),
@@ -206,7 +206,7 @@ class BudgetCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Material(
-    color: Colors.white,
+    color: AppColors.surface,
     elevation: 2,
     shadowColor: AppColors.primary.withValues(alpha: 0.25),
     borderRadius: BorderRadius.circular(22),

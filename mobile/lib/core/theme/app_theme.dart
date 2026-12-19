@@ -11,11 +11,23 @@ class AppColors {
   static const Color secondary = Color(0xFFB5651D); // caramel
   static const Color accent = Color(0xFFFFB020); // miel
   static const Color violet = Color(0xFF8A4B2A); // noisette
-  static const Color night = Color(0xFF3A1A08); // brun chocolat (textes)
-  static const Color background = Color(0xFFFFF7F0); // crème
-  static const Color peach = Color(0xFFFFEADA); // cartes et champs doux
-  static const Color surface = Colors.white;
-  static const Color textDark = night;
+  static const Color brown = Color(0xFF3A1A08); // fonds sombres et ombres
+
+  /// Thème sombre actif. Les couleurs ci-dessous changent avec lui.
+  static bool dark = false;
+  static Color _pick(int light, int night) => Color(dark ? night : light);
+
+  static Color get night => _pick(0xFF3A1A08, 0xFFFBEADB); // textes
+  static Color get textDark => night;
+  static Color get background => _pick(0xFFFFF7F0, 0xFF1A120E);
+  static Color get surface => _pick(0xFFFFFFFF, 0xFF2A1E17); // cartes
+  static Color get peach => _pick(0xFFFFEADA, 0xFF3D2B20); // cartes et champs doux
+  static Color get soft => _pick(0xFFFFEFE0, 0xFF2F2119); // fonds des vues 3D
+  static Color get field => _pick(0xFFFFF0E4, 0xFF31221A);
+  static Color get muted => _pick(0xFF757575, 0xFFBDA797); // textes secondaires
+  static Color get hairline => _pick(0x1F000000, 0x2EFFFFFF);
+  static Color get frame => _pick(0xFFF7DCC3, 0xFF0E0907); // autour du téléphone (web)
+  static Color get waveLight => _pick(0xFFFFD0A0, 0xFF5A3418);
   static const Color error = Color(0xFFD32F2F);
   static const Color success = Color(0xFF14935A);
 }
@@ -49,8 +61,10 @@ class AppGradients {
 class AppTheme {
   AppTheme._();
 
-  static ThemeData get light {
+  /// Thème clair ou sombre selon [AppColors.dark].
+  static ThemeData get current {
     final scheme = ColorScheme.fromSeed(
+      brightness: AppColors.dark ? Brightness.dark : Brightness.light,
       seedColor: AppColors.primary,
       primary: AppColors.primary,
       secondary: AppColors.secondary,
@@ -59,10 +73,8 @@ class AppTheme {
       error: AppColors.error,
     );
 
-    final textTheme = GoogleFonts.poppinsTextTheme().apply(
-      bodyColor: AppColors.textDark,
-      displayColor: AppColors.textDark,
-    );
+    final textTheme = GoogleFonts.poppinsTextTheme(ThemeData(brightness: scheme.brightness).textTheme)
+        .apply(bodyColor: AppColors.textDark, displayColor: AppColors.textDark);
 
     final radius = BorderRadius.circular(30);
 
@@ -81,7 +93,7 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: const Color(0xFFFFF0E4),
+        fillColor: AppColors.field,
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         border: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide.none),
         enabledBorder: OutlineInputBorder(
@@ -110,18 +122,22 @@ class AppTheme {
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(backgroundColor: AppColors.primary, shape: const StadiumBorder()),
+        style: FilledButton.styleFrom(
+          backgroundColor: AppColors.primary,
+          foregroundColor: Colors.white,
+          shape: const StadiumBorder(),
+        ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: const Size.fromHeight(54),
-          backgroundColor: Colors.white,
+          backgroundColor: AppColors.surface,
           side: BorderSide(color: AppColors.primary.withValues(alpha: 0.30)),
           shape: RoundedRectangleBorder(borderRadius: radius),
         ),
       ),
       cardTheme: CardThemeData(
-        color: Colors.white,
+        color: AppColors.surface,
         elevation: 0,
         shadowColor: AppColors.primary.withValues(alpha: 0.16),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
@@ -137,9 +153,9 @@ class AppTheme {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
       ),
       navigationBarTheme: NavigationBarThemeData(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.surface,
         elevation: 12,
-        shadowColor: AppColors.night.withValues(alpha: 0.25),
+        shadowColor: AppColors.brown.withValues(alpha: 0.25),
         surfaceTintColor: Colors.transparent,
         height: 68,
         indicatorColor: Colors.transparent,
@@ -167,11 +183,11 @@ class AppTheme {
         backgroundColor: AppColors.background,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
       ),
-      bottomSheetTheme: const BottomSheetThemeData(backgroundColor: AppColors.background),
+      bottomSheetTheme: BottomSheetThemeData(backgroundColor: AppColors.background),
       progressIndicatorTheme: const ProgressIndicatorThemeData(color: AppColors.primary),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
-        backgroundColor: AppColors.night,
+        backgroundColor: AppColors.brown,
         contentTextStyle: textTheme.bodyMedium?.copyWith(color: Colors.white),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
       ),

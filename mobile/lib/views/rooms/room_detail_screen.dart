@@ -235,7 +235,7 @@ class _BudgetCard extends StatelessWidget {
       margin: const EdgeInsets.fromLTRB(16, 16, 16, 12),
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: AppColors.surface,
         borderRadius: BorderRadius.circular(24),
         boxShadow: [BoxShadow(color: color.withValues(alpha: 0.18), blurRadius: 18, offset: const Offset(0, 8))],
       ),
@@ -259,15 +259,12 @@ class _BudgetCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Budget engagé', style: TextStyle(color: Colors.grey.shade600, fontSize: 12.5)),
+                    Text('Budget engagé', style: TextStyle(color: AppColors.muted, fontSize: 12.5)),
                     Text(
                       _money.format(vm.plannedSpend),
                       style: TextStyle(fontSize: 26, fontWeight: FontWeight.w800, color: color),
                     ),
-                    Text(
-                      'sur ${_money.format(room.budget)}',
-                      style: TextStyle(color: Colors.grey.shade600, fontSize: 12.5),
-                    ),
+                    Text('sur ${_money.format(room.budget)}', style: TextStyle(color: AppColors.muted, fontSize: 12.5)),
                   ],
                 ),
               ),
@@ -300,7 +297,7 @@ class _BudgetCard extends StatelessWidget {
               duration: const Duration(milliseconds: 700),
               curve: Curves.easeOutCubic,
               builder: (_, v, _) =>
-                  LinearProgressIndicator(value: v, minHeight: 12, color: color, backgroundColor: Colors.grey.shade200),
+                  LinearProgressIndicator(value: v, minHeight: 12, color: color, backgroundColor: AppColors.peach),
             ),
           ),
           const SizedBox(height: 6),
@@ -373,7 +370,7 @@ class _MiniStat extends StatelessWidget {
               style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: 13),
             ),
             const SizedBox(height: 1),
-            Text(label, style: TextStyle(color: Colors.grey.shade700, fontSize: 11)),
+            Text(label, style: TextStyle(color: AppColors.muted, fontSize: 11)),
           ],
         ),
       ),
@@ -442,7 +439,7 @@ class _ItemTile extends StatelessWidget {
                       Text(item.name, style: const TextStyle(fontWeight: FontWeight.w600)),
                       Text(
                         '${item.category} · ${_money.format(item.price)}',
-                        style: TextStyle(color: Colors.grey.shade600, fontSize: 13),
+                        style: TextStyle(color: AppColors.muted, fontSize: 13),
                       ),
                       const SizedBox(height: 4),
                       Container(
