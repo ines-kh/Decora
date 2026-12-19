@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter/foundation.dart' show kIsWeb;
+import 'package:flutter/services.dart' show AssetBundle, rootBundle;
 
 /// Configuration lue au moment du build avec --dart-define
 /// (aucune clé secrète n'est écrite dans le code source).
@@ -24,7 +27,26 @@ class Env {
   /// on le remplace par `localhost`, qui désigne le PC qui sert la page.
   static String forPlatform(String url, {required bool web}) => web ? url.replaceFirst('10.0.2.2', 'localhost') : url;
 
-  static const String cloudinaryCloudName = String.fromEnvironment('CLOUDINARY_CLOUD_NAME', defaultValue: '');
+  static const String _definedCloudName = String.fromEnvironment('CLOUDINARY_CLOUD_NAME');
+  static const String _definedUploadPreset = String.fromEnvironment('CLOUDINARY_UPLOAD_PRESET');
 
-  static const String cloudinaryUploadPreset = String.fromEnvironment('CLOUDINARY_UPLOAD_PRESET', defaultValue: '');
+  /// Réglages lus dans assets/config/local.json (fichier local, ignoré par Git).
+  static Map<String, dynamic> _local = const {};
+
+  static String get cloudinaryCloudName => _pick(_definedCloudName, 'CLOUDINARY_CLOUD_NAME');
+
+  static String get cloudinaryUploadPreset => _pick(_definedUploadPreset, 'CLOUDINARY_UPLOAD_PRESET');
+
+  /// --dart-define est prioritaire ; sinon on prend la valeur du fichier local.
+  static String _pick(String defined, String key) => defined.isNotEmpty ? defined : (_local[key] as String? ?? '');
+
+  /// À appeler au démarrage : l'application reste configurée même lancée sans --dart-define.
+  static Future<void> loadLocal([AssetBundle? bundle]) async {
+    try {
+      final text = await (bundle ?? rootBundle).loadString('assets/config/local.json');
+      _local = jsonDecode(text) as Map<String, dynamic>;
+    } catch (_) {
+      _local = const {}; // fichier absent ou illisible : seuls les --dart-define comptent
+    }
+  }
 }

@@ -50,3 +50,4 @@ app.*.map.json
 # Configuration locale (valeurs réelles)
 /config/*.json
 !/config/dev.example.json
+/assets/config/local.json
