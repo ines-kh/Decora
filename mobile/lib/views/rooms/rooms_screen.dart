@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/app_drawer.dart';
 import '../../core/widgets/common_widgets.dart';
+import '../../core/routing/transitions.dart';
 import '../../core/widgets/room_cover.dart';
 import '../../models/room.dart';
 import '../../viewmodels/profile_viewmodel.dart';
@@ -49,6 +50,14 @@ class RoomsScreen extends StatelessWidget {
                     ),
                     UserAvatar(photoUrl: user?.photoUrl, initials: user?.initials ?? '?', radius: 24),
                   ],
+                ),
+              ),
+            ),
+            SliverToBoxAdapter(
+              child: _HeroBanner(
+                onStart: () => Navigator.push(
+                  context,
+                  fadeThroughRoute(ChangeNotifierProvider.value(value: vm, child: const RoomFormScreen())),
                 ),
               ),
             ),
@@ -136,6 +145,63 @@ class RoomsScreen extends StatelessWidget {
   }
 }
 
+/// Bannière d'accueil : la pièce en 3D et le bouton pour créer la sienne.
+class _HeroBanner extends StatelessWidget {
+  final VoidCallback onStart;
+  const _HeroBanner({required this.onStart});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      height: 168,
+      margin: const EdgeInsets.fromLTRB(20, 8, 20, 6),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        gradient: AppGradients.hero,
+        borderRadius: BorderRadius.circular(26),
+        boxShadow: [
+          BoxShadow(color: AppColors.primary.withValues(alpha: 0.35), blurRadius: 18, offset: const Offset(0, 8)),
+        ],
+      ),
+      child: Stack(
+        children: [
+          Positioned(right: -18, top: 8, bottom: 8, child: Image.asset('assets/images/room_art.png', width: 220)),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(18, 16, 0, 14),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Créez votre\nespace idéal',
+                  style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800, height: 1.15),
+                ),
+                const SizedBox(height: 4),
+                const Text('en 3D et en 360°', style: TextStyle(color: Colors.white, fontSize: 12.5)),
+                const Spacer(),
+                Material(
+                  color: Colors.white,
+                  shape: const StadiumBorder(),
+                  child: InkWell(
+                    customBorder: const StadiumBorder(),
+                    onTap: onStart,
+                    child: const Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      child: Text(
+                        'Commencer  →',
+                        style: TextStyle(color: AppColors.primaryDark, fontWeight: FontWeight.w800, fontSize: 12.5),
+                      ),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class _SummaryCard extends StatelessWidget {
   final RoomsViewModel vm;
   const _SummaryCard({required this.vm});
@@ -144,18 +210,18 @@ class _SummaryCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       margin: const EdgeInsets.fromLTRB(20, 8, 20, 8),
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.symmetric(vertical: 12),
       decoration: BoxDecoration(
-        gradient: AppGradients.hero,
-        borderRadius: BorderRadius.circular(24),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
         boxShadow: [
-          BoxShadow(color: AppColors.primary.withValues(alpha: 0.4), blurRadius: 18, offset: const Offset(0, 8)),
+          BoxShadow(color: AppColors.primary.withValues(alpha: 0.14), blurRadius: 16, offset: const Offset(0, 6)),
         ],
       ),
       child: Row(
         children: [
           Expanded(child: _stat('Pièces', '${vm.rooms.length}')),
-          Container(width: 1, height: 36, color: Colors.white38),
+          Container(width: 1, height: 30, color: AppColors.peach),
           Expanded(child: _stat('Budget total', _money.format(vm.totalBudget))),
         ],
       ),
@@ -166,9 +232,9 @@ class _SummaryCard extends StatelessWidget {
     children: [
       Text(
         value,
-        style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w700),
+        style: const TextStyle(color: AppColors.primary, fontSize: 19, fontWeight: FontWeight.w800),
       ),
-      Text(label, style: const TextStyle(color: Colors.white70, fontSize: 12)),
+      Text(label, style: TextStyle(color: AppColors.night.withValues(alpha: 0.6), fontSize: 12)),
     ],
   );
 }

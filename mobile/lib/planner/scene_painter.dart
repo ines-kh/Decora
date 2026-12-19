@@ -74,7 +74,7 @@ class RoomScenePainter extends CustomPainter {
     final W = room.width, L = room.length, H = RoomSpace.wallHeight;
 
     // --- Sol
-    fill([Vec3(0, 0, 0), Vec3(W, 0, 0), Vec3(W, 0, L), Vec3(0, 0, L)], const Color(0xFFF1D9B8));
+    fill([Vec3(0, 0, 0), Vec3(W, 0, 0), Vec3(W, 0, L), Vec3(0, 0, L)], const Color(0xFFEDC493));
     final plank = Paint()
       ..color = const Color(0x22000000)
       ..strokeWidth = 1;
@@ -94,7 +94,7 @@ class RoomScenePainter extends CustomPainter {
       ..sort((a, b) => _dist(cam, b.$2 + b.$4).compareTo(_dist(cam, a.$2 + a.$4)));
     for (final wl in visibleWalls) {
       final shade = 0.82 + 0.18 * math.max(0, wl.$6.dot(_light.normalized()));
-      fill([wl.$2, wl.$3, wl.$4, wl.$5], _scale(const Color(0xFFFFE9D6), shade), stroke: const Color(0x33000000));
+      fill([wl.$2, wl.$3, wl.$4, wl.$5], _scale(const Color(0xFFFFEBD6), shade), stroke: const Color(0x33000000));
       // plinthe
       final a = wl.$2, b = wl.$3;
       fill([a, b, b + Vec3(0, 9, 0), a + Vec3(0, 9, 0)], _scale(const Color(0xFFC98A63), shade));
@@ -159,7 +159,7 @@ class RoomScenePainter extends CustomPainter {
       ];
       if (!item.isRug) fill(quad, const Color(0x24000000));
       if (item.id == selectedId) {
-        fill(quad, const Color(0x55E2401F), stroke: const Color(0xFFE2401F), strokeWidth: 2.5);
+        fill(quad, const Color(0x55FF6B00), stroke: const Color(0xFFFF6B00), strokeWidth: 2.5);
       }
     }
 
@@ -214,7 +214,7 @@ class RoomScenePainter extends CustomPainter {
       text: TextSpan(
         text: text,
         style: TextStyle(
-          color: strong ? Colors.white : const Color(0xFF4A3F6B),
+          color: strong ? Colors.white : const Color(0xFF3A1A08),
           fontSize: strong ? 12.5 : 11.5,
           fontWeight: FontWeight.w700,
         ),
@@ -224,7 +224,7 @@ class RoomScenePainter extends CustomPainter {
     final r = Rect.fromCenter(center: at, width: tp.width + 14, height: tp.height + 6);
     canvas.drawRRect(
       RRect.fromRectAndRadius(r, const Radius.circular(10)),
-      Paint()..color = strong ? const Color(0xFFE2401F) : const Color(0xCCFFFFFF),
+      Paint()..color = strong ? const Color(0xFFFF6B00) : const Color(0xE6FFFFFF),
     );
     tp.paint(canvas, Offset(r.left + 7, r.top + 3));
   }

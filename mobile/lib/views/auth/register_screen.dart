@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/widgets/waves.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/validators.dart';
 import '../../core/widgets/app_text_field.dart';
@@ -65,92 +66,98 @@ class _RegisterScreenState extends State<RegisterScreen> {
     final loading = context.watch<AuthViewModel>().isLoading;
     return Scaffold(
       appBar: AppBar(title: const Text('Créer un compte')),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(24),
-          child: Form(
-            key: _formKey,
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text('Bienvenue sur Decora ✨',
-                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
-                const SizedBox(height: 4),
-                Text('Quelques infos et on commence.', style: TextStyle(color: Colors.grey.shade600)),
-                const SizedBox(height: 24),
-                AppTextField(
-                  controller: _name,
-                  label: 'Nom complet',
-                  icon: Icons.person_outline,
-                  validator: Validators.name,
-                ),
-                const SizedBox(height: 14),
-                AppTextField(
-                  controller: _email,
-                  label: 'Email',
-                  icon: Icons.mail_outline,
-                  keyboardType: TextInputType.emailAddress,
-                  validator: Validators.email,
-                ),
-                const SizedBox(height: 14),
-                AppTextField(
-                  controller: _password,
-                  label: 'Mot de passe',
-                  icon: Icons.lock_outline,
-                  isPassword: true,
-                  validator: Validators.password,
-                  onChanged: (v) => setState(() => _strength = Validators.passwordStrength(v)),
-                ),
-                const SizedBox(height: 8),
-                Row(
-                  children: [
-                    Expanded(
-                      child: ClipRRect(
-                        borderRadius: BorderRadius.circular(4),
-                        child: TweenAnimationBuilder<double>(
-                          tween: Tween(begin: 0, end: _strength),
-                          duration: const Duration(milliseconds: 300),
-                          builder: (_, value, _) => LinearProgressIndicator(
-                            value: value,
-                            minHeight: 6,
-                            color: _strengthColor,
-                            backgroundColor: Colors.grey.shade200,
+      body: WavesBackground(
+        child: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(24),
+            child: Form(
+              key: _formKey,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    'Bienvenue sur Decora ✨',
+                    style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+                  ),
+                  const SizedBox(height: 4),
+                  Text('Quelques infos et on commence.', style: TextStyle(color: Colors.grey.shade600)),
+                  const SizedBox(height: 24),
+                  AppTextField(
+                    controller: _name,
+                    label: 'Nom complet',
+                    icon: Icons.person_outline,
+                    validator: Validators.name,
+                  ),
+                  const SizedBox(height: 14),
+                  AppTextField(
+                    controller: _email,
+                    label: 'Email',
+                    icon: Icons.mail_outline,
+                    keyboardType: TextInputType.emailAddress,
+                    validator: Validators.email,
+                  ),
+                  const SizedBox(height: 14),
+                  AppTextField(
+                    controller: _password,
+                    label: 'Mot de passe',
+                    icon: Icons.lock_outline,
+                    isPassword: true,
+                    validator: Validators.password,
+                    onChanged: (v) => setState(() => _strength = Validators.passwordStrength(v)),
+                  ),
+                  const SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(4),
+                          child: TweenAnimationBuilder<double>(
+                            tween: Tween(begin: 0, end: _strength),
+                            duration: const Duration(milliseconds: 300),
+                            builder: (_, value, _) => LinearProgressIndicator(
+                              value: value,
+                              minHeight: 6,
+                              color: _strengthColor,
+                              backgroundColor: Colors.grey.shade200,
+                            ),
                           ),
                         ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    SizedBox(
-                      width: 48,
-                      child: Text(_strengthLabel,
-                          style: TextStyle(color: _strengthColor, fontWeight: FontWeight.w600, fontSize: 12)),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 14),
-                AppTextField(
-                  controller: _confirm,
-                  label: 'Confirmer le mot de passe',
-                  icon: Icons.lock_reset_outlined,
-                  isPassword: true,
-                  textInputAction: TextInputAction.done,
-                  validator: (v) => Validators.confirmPassword(v, _password.text),
-                  onSubmitted: (_) => _register(),
-                ),
-                const SizedBox(height: 28),
-                PrimaryButton(label: "S'inscrire", loading: loading, onPressed: _register),
-                const SizedBox(height: 16),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const Text('Déjà un compte ?'),
-                    TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: const Text('Se connecter', style: TextStyle(fontWeight: FontWeight.w700)),
-                    ),
-                  ],
-                ),
-              ].animate(interval: 50.ms).fadeIn(duration: 300.ms).slideX(begin: 0.08),
+                      const SizedBox(width: 10),
+                      SizedBox(
+                        width: 48,
+                        child: Text(
+                          _strengthLabel,
+                          style: TextStyle(color: _strengthColor, fontWeight: FontWeight.w600, fontSize: 12),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 14),
+                  AppTextField(
+                    controller: _confirm,
+                    label: 'Confirmer le mot de passe',
+                    icon: Icons.lock_reset_outlined,
+                    isPassword: true,
+                    textInputAction: TextInputAction.done,
+                    validator: (v) => Validators.confirmPassword(v, _password.text),
+                    onSubmitted: (_) => _register(),
+                  ),
+                  const SizedBox(height: 28),
+                  PrimaryButton(label: "S'inscrire", loading: loading, onPressed: _register),
+                  const SizedBox(height: 16),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const Text('Déjà un compte ?'),
+                      TextButton(
+                        onPressed: () => Navigator.pop(context),
+                        child: const Text('Se connecter', style: TextStyle(fontWeight: FontWeight.w700)),
+                      ),
+                    ],
+                  ),
+                ].animate(interval: 50.ms).fadeIn(duration: 300.ms).slideX(begin: 0.08),
+              ),
             ),
           ),
         ),

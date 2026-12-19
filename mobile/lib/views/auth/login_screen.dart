@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/widgets/waves.dart';
 import '../../core/routing/transitions.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/validators.dart';
@@ -52,72 +53,80 @@ class _LoginScreenState extends State<LoginScreen> {
   Widget build(BuildContext context) {
     final loading = context.watch<AuthViewModel>().isLoading;
     return Scaffold(
-      body: SafeArea(
-        child: Center(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-            child: Form(
-              key: _formKey,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const DecoraLogo(size: 76).animate().fadeIn().scale(curve: Curves.easeOutBack),
-                  const SizedBox(height: 28),
-                  Text('Bon retour 👋',
-                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
-                  const SizedBox(height: 4),
-                  Text('Connecte-toi pour retrouver tes pièces.', style: TextStyle(color: Colors.grey.shade600)),
-                  const SizedBox(height: 24),
-                  AppTextField(
-                    controller: _email,
-                    label: 'Email',
-                    icon: Icons.mail_outline,
-                    keyboardType: TextInputType.emailAddress,
-                    validator: Validators.email,
-                  ),
-                  const SizedBox(height: 14),
-                  AppTextField(
-                    controller: _password,
-                    label: 'Mot de passe',
-                    icon: Icons.lock_outline,
-                    isPassword: true,
-                    textInputAction: TextInputAction.done,
-                    validator: Validators.loginPassword,
-                    onSubmitted: (_) => _login(),
-                  ),
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: TextButton(
-                      onPressed: () => Navigator.push(context, sharedAxisRoute(const ForgotPasswordScreen())),
-                      child: const Text('Mot de passe oublié ?'),
+      body: WavesBackground(
+        child: SafeArea(
+          child: Center(
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const DecoraLogo(size: 76).animate().fadeIn().scale(curve: Curves.easeOutBack),
+                    const SizedBox(height: 28),
+                    Text(
+                      'Bon retour 👋',
+                      style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
                     ),
-                  ),
-                  const SizedBox(height: 8),
-                  PrimaryButton(label: 'Se connecter', loading: loading && !_googleLoading, onPressed: _login),
-                  const SizedBox(height: 20),
-                  Row(children: [
-                    const Expanded(child: Divider()),
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      child: Text('ou', style: TextStyle(color: Colors.grey.shade600)),
+                    const SizedBox(height: 4),
+                    Text('Connecte-toi pour retrouver tes pièces.', style: TextStyle(color: Colors.grey.shade600)),
+                    const SizedBox(height: 24),
+                    AppTextField(
+                      controller: _email,
+                      label: 'Email',
+                      icon: Icons.mail_outline,
+                      keyboardType: TextInputType.emailAddress,
+                      validator: Validators.email,
                     ),
-                    const Expanded(child: Divider()),
-                  ]),
-                  const SizedBox(height: 20),
-                  GoogleButton(loading: _googleLoading, onPressed: loading ? null : _google),
-                  const SizedBox(height: 24),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const Text('Pas encore de compte ?'),
-                      TextButton(
-                        onPressed: () => Navigator.push(context, sharedAxisRoute(const RegisterScreen())),
-                        child: const Text("S'inscrire",
-                            style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary)),
+                    const SizedBox(height: 14),
+                    AppTextField(
+                      controller: _password,
+                      label: 'Mot de passe',
+                      icon: Icons.lock_outline,
+                      isPassword: true,
+                      textInputAction: TextInputAction.done,
+                      validator: Validators.loginPassword,
+                      onSubmitted: (_) => _login(),
+                    ),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
+                        onPressed: () => Navigator.push(context, sharedAxisRoute(const ForgotPasswordScreen())),
+                        child: const Text('Mot de passe oublié ?'),
                       ),
-                    ],
-                  ),
-                ].animate(interval: 60.ms).fadeIn(duration: 350.ms).slideY(begin: 0.15),
+                    ),
+                    const SizedBox(height: 8),
+                    PrimaryButton(label: 'Se connecter', loading: loading && !_googleLoading, onPressed: _login),
+                    const SizedBox(height: 20),
+                    Row(
+                      children: [
+                        const Expanded(child: Divider()),
+                        Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: Text('ou', style: TextStyle(color: Colors.grey.shade600)),
+                        ),
+                        const Expanded(child: Divider()),
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    GoogleButton(loading: _googleLoading, onPressed: loading ? null : _google),
+                    const SizedBox(height: 24),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const Text('Pas encore de compte ?'),
+                        TextButton(
+                          onPressed: () => Navigator.push(context, sharedAxisRoute(const RegisterScreen())),
+                          child: const Text(
+                            "S'inscrire",
+                            style: TextStyle(fontWeight: FontWeight.w700, color: AppColors.primary),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ].animate(interval: 60.ms).fadeIn(duration: 350.ms).slideY(begin: 0.15),
+                ),
               ),
             ),
           ),

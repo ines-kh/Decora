@@ -1,18 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Palette « Decora vibrant » : corail intense, turquoise profond, violet nuit et soleil.
+/// Palette « Decora » : orange chaleureux, crème et brun chocolat.
 class AppColors {
   AppColors._();
 
-  static const Color primary = Color(0xFFE2401F); // corail vermillon
-  static const Color primaryDark = Color(0xFFB92A10);
-  static const Color orange = Color(0xFFFF7A1A);
-  static const Color secondary = Color(0xFF0E9AA7); // turquoise profond
-  static const Color accent = Color(0xFFFFB300); // soleil
-  static const Color violet = Color(0xFF6A2CA0);
-  static const Color night = Color(0xFF1E1033); // violet nuit (textes et menu)
-  static const Color background = Color(0xFFFFF4EA); // crème chaud
+  static const Color primary = Color(0xFFFF6B00); // orange Decora
+  static const Color primaryDark = Color(0xFFD95600);
+  static const Color orange = Color(0xFFFF9A2E);
+  static const Color secondary = Color(0xFFB5651D); // caramel
+  static const Color accent = Color(0xFFFFB020); // miel
+  static const Color violet = Color(0xFF8A4B2A); // noisette
+  static const Color night = Color(0xFF3A1A08); // brun chocolat (textes)
+  static const Color background = Color(0xFFFFF7F0); // crème
+  static const Color peach = Color(0xFFFFEADA); // cartes et champs doux
   static const Color surface = Colors.white;
   static const Color textDark = night;
   static const Color error = Color(0xFFD32F2F);
@@ -25,21 +26,21 @@ class AppGradients {
 
   /// Bandeaux, boutons et éléments mis en avant.
   static const LinearGradient hero = LinearGradient(
-    colors: [AppColors.primary, AppColors.orange],
+    colors: [AppColors.orange, AppColors.primary],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
 
-  /// Fond profond : menu latéral et écran de démarrage.
+  /// Orange profond (texte blanc lisible) : menu latéral, profil, résultats.
   static const LinearGradient deep = LinearGradient(
-    colors: [AppColors.night, Color(0xFF4A1D7A), AppColors.primary],
+    colors: [Color(0xFF8F3A06), Color(0xFFD95600), AppColors.primary],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
     stops: [0.0, 0.55, 1.0],
   );
 
   static const LinearGradient teal = LinearGradient(
-    colors: [AppColors.secondary, Color(0xFF3CC4A8)],
+    colors: [AppColors.secondary, Color(0xFFE39A54)],
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
   );
@@ -63,7 +64,7 @@ class AppTheme {
       displayColor: AppColors.textDark,
     );
 
-    final radius = BorderRadius.circular(16);
+    final radius = BorderRadius.circular(30);
 
     return ThemeData(
       useMaterial3: true,
@@ -80,12 +81,12 @@ class AppTheme {
       ),
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: Colors.white,
+        fillColor: const Color(0xFFFFF0E4),
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         border: OutlineInputBorder(borderRadius: radius, borderSide: BorderSide.none),
         enabledBorder: OutlineInputBorder(
           borderRadius: radius,
-          borderSide: BorderSide(color: AppColors.night.withValues(alpha: 0.12)),
+          borderSide: BorderSide(color: AppColors.primary.withValues(alpha: 0.10)),
         ),
         focusedBorder: OutlineInputBorder(
           borderRadius: radius,
@@ -109,30 +110,28 @@ class AppTheme {
         ),
       ),
       filledButtonTheme: FilledButtonThemeData(
-        style: FilledButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        ),
+        style: FilledButton.styleFrom(backgroundColor: AppColors.primary, shape: const StadiumBorder()),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: const Size.fromHeight(54),
-          side: BorderSide(color: AppColors.night.withValues(alpha: 0.18)),
+          backgroundColor: Colors.white,
+          side: BorderSide(color: AppColors.primary.withValues(alpha: 0.30)),
           shape: RoundedRectangleBorder(borderRadius: radius),
         ),
       ),
       cardTheme: CardThemeData(
         color: Colors.white,
         elevation: 0,
-        shadowColor: AppColors.night.withValues(alpha: 0.12),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shadowColor: AppColors.primary.withValues(alpha: 0.16),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(22)),
       ),
       chipTheme: ChipThemeData(
-        backgroundColor: Colors.white,
+        backgroundColor: AppColors.peach,
         selectedColor: AppColors.primary,
         secondarySelectedColor: AppColors.primary,
         checkmarkColor: Colors.white,
-        side: BorderSide(color: AppColors.night.withValues(alpha: 0.12)),
+        side: BorderSide.none,
         labelStyle: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w500),
         secondaryLabelStyle: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.w700, color: Colors.white),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(30)),
@@ -143,7 +142,7 @@ class AppTheme {
         shadowColor: AppColors.night.withValues(alpha: 0.25),
         surfaceTintColor: Colors.transparent,
         height: 68,
-        indicatorColor: AppColors.primary.withValues(alpha: 0.16),
+        indicatorColor: Colors.transparent,
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(
             color: states.contains(WidgetState.selected) ? AppColors.primary : AppColors.night.withValues(alpha: 0.55),
@@ -162,7 +161,13 @@ class AppTheme {
         backgroundColor: AppColors.primary,
         foregroundColor: Colors.white,
         elevation: 6,
+        shape: StadiumBorder(),
       ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: AppColors.background,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
+      ),
+      bottomSheetTheme: const BottomSheetThemeData(backgroundColor: AppColors.background),
       progressIndicatorTheme: const ProgressIndicatorThemeData(color: AppColors.primary),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,

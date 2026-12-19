@@ -74,7 +74,7 @@ class _PlannerViewState extends State<PlannerView> {
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0xFF2A1A4A), Color(0xFF4A2D7A)],
+                colors: [Color(0xFFFFF3E8), Color(0xFFFFDDBF)],
               ),
             ),
             child: LayoutBuilder(
@@ -132,10 +132,11 @@ class _PlannerViewState extends State<PlannerView> {
                         child: Text(
                           widget.hint,
                           textAlign: TextAlign.center,
-                          style: const TextStyle(color: Colors.white70, fontSize: 11.5),
+                          style: TextStyle(color: AppColors.night.withValues(alpha: 0.6), fontSize: 11.5),
                         ),
                       ),
                     ),
+                    const Positioned(left: 10, top: 10, child: _Badge360()),
                     Positioned(
                       right: 10,
                       top: 10,
@@ -171,6 +172,27 @@ class _PlannerViewState extends State<PlannerView> {
       _pinchDistance = 0;
     }
   }
+}
+
+class _Badge360 extends StatelessWidget {
+  const _Badge360();
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+    decoration: BoxDecoration(gradient: AppGradients.hero, borderRadius: BorderRadius.circular(20)),
+    child: const Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(Icons.threesixty_rounded, size: 18, color: Colors.white),
+        SizedBox(width: 4),
+        Text(
+          '360°',
+          style: TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 12.5),
+        ),
+      ],
+    ),
+  );
 }
 
 class _RoundButton extends StatelessWidget {

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../core/widgets/waves.dart';
 import '../../core/theme/app_theme.dart';
 
 class _Slide {
@@ -61,95 +62,105 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   Widget build(BuildContext context) {
     final isLast = _page == _slides.length - 1;
     return Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton(onPressed: _finish, child: const Text('Passer')),
-            ),
-            Expanded(
-              child: PageView.builder(
-                controller: _controller,
-                itemCount: _slides.length,
-                onPageChanged: (i) => setState(() => _page = i),
-                itemBuilder: (_, i) {
-                  final s = _slides[i];
-                  return Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 32),
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Container(
-                              width: 200,
-                              height: 200,
-                              decoration: BoxDecoration(
-                                gradient: LinearGradient(
-                                  colors: [s.color, Color.lerp(s.color, Colors.black, 0.28)!],
-                                  begin: Alignment.topLeft,
-                                  end: Alignment.bottomRight,
-                                ),
-                                shape: BoxShape.circle,
-                                boxShadow: [
-                                  BoxShadow(
-                                    color: s.color.withValues(alpha: 0.45),
-                                    blurRadius: 30,
-                                    offset: const Offset(0, 14),
-                                  ),
-                                ],
-                              ),
-                              child: Icon(s.icon, size: 96, color: Colors.white),
-                            )
-                            .animate(key: ValueKey(i))
-                            .scale(duration: 600.ms, curve: Curves.easeOutBack)
-                            .then()
-                            .moveY(begin: 0, end: -8, duration: 1200.ms, curve: Curves.easeInOut)
-                            .then()
-                            .moveY(begin: -8, end: 0, duration: 1200.ms),
-                        const SizedBox(height: 40),
-                        Text(
-                          s.title,
-                          textAlign: TextAlign.center,
-                          style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
-                        ).animate(key: ValueKey('t$i')).fadeIn(delay: 200.ms).slideY(begin: 0.3),
-                        const SizedBox(height: 14),
-                        Text(
-                          s.text,
-                          textAlign: TextAlign.center,
-                          style: TextStyle(color: Colors.grey.shade700, fontSize: 15, height: 1.5),
-                        ).animate(key: ValueKey('d$i')).fadeIn(delay: 350.ms),
-                      ],
-                    ),
-                  );
-                },
-              ),
-            ),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(
-                _slides.length,
-                (i) => AnimatedContainer(
-                  duration: const Duration(milliseconds: 300),
-                  margin: const EdgeInsets.symmetric(horizontal: 4),
-                  width: _page == i ? 26 : 8,
-                  height: 8,
-                  decoration: BoxDecoration(
-                    color: _page == i ? AppColors.primary : Colors.grey.shade300,
-                    borderRadius: BorderRadius.circular(4),
+      body: WavesBackground(
+        child: SafeArea(
+          child: Column(
+            children: [
+              Align(
+                alignment: Alignment.centerRight,
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(0, 8, 14, 0),
+                  child: TextButton(
+                    onPressed: _finish,
+                    style: TextButton.styleFrom(backgroundColor: Colors.white, shape: const StadiumBorder()),
+                    child: const Text('Passer'),
                   ),
                 ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(24),
-              child: ElevatedButton(
-                onPressed: isLast
-                    ? _finish
-                    : () => _controller.nextPage(duration: const Duration(milliseconds: 400), curve: Curves.easeOut),
-                child: Text(isLast ? 'Commencer' : 'Suivant'),
+              Expanded(
+                child: PageView.builder(
+                  controller: _controller,
+                  itemCount: _slides.length,
+                  onPageChanged: (i) => setState(() => _page = i),
+                  itemBuilder: (_, i) {
+                    final s = _slides[i];
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 32),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Container(
+                                width: 210,
+                                height: 210,
+                                decoration: BoxDecoration(
+                                  color: Colors.white,
+                                  shape: BoxShape.circle,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: AppColors.primary.withValues(alpha: 0.28),
+                                      blurRadius: 30,
+                                      offset: const Offset(0, 14),
+                                    ),
+                                  ],
+                                ),
+                                child: i == 0
+                                    ? Padding(
+                                        padding: const EdgeInsets.all(14),
+                                        child: Image.asset('assets/images/room_art.png'),
+                                      )
+                                    : Icon(s.icon, size: 96, color: AppColors.primary),
+                              )
+                              .animate(key: ValueKey(i))
+                              .scale(duration: 600.ms, curve: Curves.easeOutBack)
+                              .then()
+                              .moveY(begin: 0, end: -8, duration: 1200.ms, curve: Curves.easeInOut)
+                              .then()
+                              .moveY(begin: -8, end: 0, duration: 1200.ms),
+                          const SizedBox(height: 40),
+                          Text(
+                            s.title,
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+                          ).animate(key: ValueKey('t$i')).fadeIn(delay: 200.ms).slideY(begin: 0.3),
+                          const SizedBox(height: 14),
+                          Text(
+                            s.text,
+                            textAlign: TextAlign.center,
+                            style: TextStyle(color: Colors.grey.shade700, fontSize: 15, height: 1.5),
+                          ).animate(key: ValueKey('d$i')).fadeIn(delay: 350.ms),
+                        ],
+                      ),
+                    );
+                  },
+                ),
               ),
-            ),
-          ],
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(
+                  _slides.length,
+                  (i) => AnimatedContainer(
+                    duration: const Duration(milliseconds: 300),
+                    margin: const EdgeInsets.symmetric(horizontal: 4),
+                    width: _page == i ? 26 : 8,
+                    height: 8,
+                    decoration: BoxDecoration(
+                      color: _page == i ? AppColors.primary : Colors.grey.shade300,
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(24),
+                child: ElevatedButton(
+                  onPressed: isLast
+                      ? _finish
+                      : () => _controller.nextPage(duration: const Duration(milliseconds: 400), curve: Curves.easeOut),
+                  child: Text(isLast ? 'Commencer' : 'Suivant'),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

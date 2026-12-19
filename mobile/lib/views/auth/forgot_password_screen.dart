@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/widgets/waves.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/utils/validators.dart';
 import '../../core/widgets/app_text_field.dart';
@@ -44,12 +45,14 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
     final loading = context.watch<AuthViewModel>().isLoading;
     return Scaffold(
       appBar: AppBar(title: const Text('Mot de passe oublié')),
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: AnimatedSwitcher(
-            duration: const Duration(milliseconds: 400),
-            child: _sent ? _buildSent(context) : _buildForm(context, loading),
+      body: WavesBackground(
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: AnimatedSwitcher(
+              duration: const Duration(milliseconds: 400),
+              child: _sent ? _buildSent(context) : _buildForm(context, loading),
+            ),
           ),
         ),
       ),
@@ -62,10 +65,11 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const Icon(Icons.lock_reset_rounded, size: 80, color: AppColors.primary)
-              .animate()
-              .rotate(begin: -0.1, duration: 500.ms)
-              .fadeIn(),
+          const Icon(
+            Icons.lock_reset_rounded,
+            size: 80,
+            color: AppColors.primary,
+          ).animate().rotate(begin: -0.1, duration: 500.ms).fadeIn(),
           const SizedBox(height: 20),
           const Text(
             'Saisis ton email : nous t\'enverrons un lien pour choisir un nouveau mot de passe.',
@@ -94,13 +98,17 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Icon(Icons.mark_email_read_rounded, size: 96, color: AppColors.success)
-            .animate()
-            .scale(curve: Curves.easeOutBack, duration: 600.ms),
+        const Icon(
+          Icons.mark_email_read_rounded,
+          size: 96,
+          color: AppColors.success,
+        ).animate().scale(curve: Curves.easeOutBack, duration: 600.ms),
         const SizedBox(height: 20),
-        Text('Email envoyé !',
-            textAlign: TextAlign.center,
-            style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
+        Text(
+          'Email envoyé !',
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+        ),
         const SizedBox(height: 10),
         Text(
           'Si un compte existe pour ${_email.text.trim()}, tu recevras un lien de réinitialisation. '

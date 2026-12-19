@@ -17,8 +17,8 @@ extension RarityStyle on Rarity {
 
   List<Color> get gradient => switch (this) {
     Rarity.common => const [Color(0xFF6B7C93), Color(0xFF9FB0C6)],
-    Rarity.rare => const [AppColors.secondary, Color(0xFF3CC4A8)],
-    Rarity.epic => const [AppColors.violet, Color(0xFFB07CFF)],
+    Rarity.rare => const [AppColors.secondary, Color(0xFFE39A54)],
+    Rarity.epic => const [AppColors.violet, Color(0xFFD98B55)],
     Rarity.legendary => const [Color(0xFFE59A00), Color(0xFFFFD54F)],
   };
 }

@@ -64,11 +64,8 @@ class _AuthGateState extends State<AuthGate> {
 
         return PageTransitionSwitcher(
           duration: const Duration(milliseconds: 600),
-          transitionBuilder: (child, primary, secondary) => FadeThroughTransition(
-            animation: primary,
-            secondaryAnimation: secondary,
-            child: child,
-          ),
+          transitionBuilder: (child, primary, secondary) =>
+              FadeThroughTransition(animation: primary, secondaryAnimation: secondary, child: child),
           child: KeyedSubtree(key: ValueKey(key), child: page),
         );
       },

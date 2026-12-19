@@ -7,12 +7,12 @@ import 'common_widgets.dart';
 /// Couleurs de chaque type de pièce (utilisées quand la pièce n'a pas de photo).
 extension RoomTypeStyle on RoomType {
   List<Color> get colors => switch (this) {
-    RoomType.chambre => const [Color(0xFF6A2CA0), Color(0xFFE2569B)],
-    RoomType.salon => const [AppColors.primary, AppColors.orange],
-    RoomType.bureau => const [Color(0xFF0E7F9B), Color(0xFF3CC4A8)],
-    RoomType.cuisine => const [Color(0xFFE59A00), Color(0xFFFF7A1A)],
-    RoomType.salleDeBain => const [Color(0xFF2F6FDB), Color(0xFF3CC4E8)],
-    RoomType.autre => const [Color(0xFF4A3F6B), Color(0xFF8E7CC3)],
+    RoomType.chambre => const [Color(0xFFFFC48A), Color(0xFFFF8A3D)],
+    RoomType.salon => const [AppColors.orange, AppColors.primary],
+    RoomType.bureau => const [Color(0xFFD9A273), Color(0xFFB5651D)],
+    RoomType.cuisine => const [Color(0xFFFFD27A), Color(0xFFFFA22E)],
+    RoomType.salleDeBain => const [Color(0xFFF3C9A8), Color(0xFFDE9566)],
+    RoomType.autre => const [Color(0xFFC79A7E), Color(0xFF8A5A3C)],
   };
 }
 

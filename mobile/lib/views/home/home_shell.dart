@@ -2,6 +2,7 @@ import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/theme/app_theme.dart';
 import '../../core/di/locator.dart';
 import '../../core/widgets/app_drawer.dart';
 import '../../core/widgets/common_widgets.dart';
@@ -69,18 +70,44 @@ class _HomeShellState extends State<HomeShell> {
                 FadeThroughTransition(animation: primary, secondaryAnimation: secondary, child: child),
             child: KeyedSubtree(key: ValueKey(_index), child: _pages[_index]),
           ),
-          bottomNavigationBar: NavigationBar(
-            selectedIndex: _index,
-            onDestinationSelected: (i) => setState(() => _index = i),
-            destinations: [
-              for (final page in kNavPages)
-                NavigationDestination(icon: Icon(page.icon), selectedIcon: Icon(page.selectedIcon), label: page.label),
-            ],
+          bottomNavigationBar: _RoundedBar(
+            child: NavigationBar(
+              selectedIndex: _index,
+              onDestinationSelected: (i) => setState(() => _index = i),
+              destinations: [
+                for (final page in kNavPages)
+                  NavigationDestination(
+                    icon: Icon(page.icon),
+                    selectedIcon: Icon(page.selectedIcon),
+                    label: page.label,
+                  ),
+              ],
+            ),
           ),
         ),
       ),
     );
   }
+}
+
+/// Coins supérieurs arrondis et ombre douce autour de la barre de navigation.
+class _RoundedBar extends StatelessWidget {
+  final Widget child;
+  const _RoundedBar({required this.child});
+
+  @override
+  Widget build(BuildContext context) => DecoratedBox(
+    decoration: BoxDecoration(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+      boxShadow: [
+        BoxShadow(color: AppColors.primary.withValues(alpha: 0.18), blurRadius: 22, offset: const Offset(0, -4)),
+      ],
+    ),
+    child: ClipRRect(
+      borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
+      child: child,
+    ),
+  );
 }
 
 /// Contenu du menu latéral : lit le profil et les pièces fournis plus haut.

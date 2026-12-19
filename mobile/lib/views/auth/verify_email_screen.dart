@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 
+import '../../core/widgets/waves.dart';
 import '../../core/di/locator.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/common_widgets.dart';
@@ -65,48 +66,60 @@ class _VerifyEmailScreenState extends State<VerifyEmailScreen> {
   Widget build(BuildContext context) {
     final email = locator<AuthRepository>().currentUser?.email ?? '';
     return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              const Icon(Icons.mark_email_unread_rounded, size: 100, color: AppColors.primary)
-                  .animate(onPlay: (c) => c.repeat(reverse: true))
-                  .moveY(begin: 0, end: -10, duration: 1200.ms, curve: Curves.easeInOut),
-              const SizedBox(height: 24),
-              Text('Vérifie ton email',
+      body: WavesBackground(
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                const Icon(Icons.mark_email_unread_rounded, size: 100, color: AppColors.primary)
+                    .animate(onPlay: (c) => c.repeat(reverse: true))
+                    .moveY(begin: 0, end: -10, duration: 1200.ms, curve: Curves.easeInOut),
+                const SizedBox(height: 24),
+                Text(
+                  'Vérifie ton email',
                   textAlign: TextAlign.center,
-                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700)),
-              const SizedBox(height: 12),
-              Text.rich(
-                TextSpan(children: [
-                  const TextSpan(text: 'Un lien de confirmation a été envoyé à\n'),
-                  TextSpan(text: email, style: const TextStyle(fontWeight: FontWeight.w700)),
-                  const TextSpan(text: '\nClique dessus puis reviens ici.'),
-                ]),
-                textAlign: TextAlign.center,
-                style: TextStyle(color: Colors.grey.shade700, height: 1.5),
-              ),
-              const SizedBox(height: 24),
-              const Center(child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2))),
-              const SizedBox(height: 8),
-              Text('En attente de vérification…',
-                  textAlign: TextAlign.center, style: TextStyle(color: Colors.grey.shade600, fontSize: 12)),
-              const SizedBox(height: 28),
-              ElevatedButton(onPressed: () => _check(), child: const Text("J'ai vérifié mon email")),
-              const SizedBox(height: 12),
-              OutlinedButton(
-                onPressed: _cooldown > 0 ? null : _resend,
-                child: Text(_cooldown > 0 ? 'Renvoyer dans $_cooldown s' : "Renvoyer l'email"),
-              ),
-              const SizedBox(height: 12),
-              TextButton(
-                onPressed: () => context.read<AuthViewModel>().signOut(),
-                child: const Text('Utiliser un autre compte'),
-              ),
-            ],
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+                ),
+                const SizedBox(height: 12),
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      const TextSpan(text: 'Un lien de confirmation a été envoyé à\n'),
+                      TextSpan(
+                        text: email,
+                        style: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                      const TextSpan(text: '\nClique dessus puis reviens ici.'),
+                    ],
+                  ),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.grey.shade700, height: 1.5),
+                ),
+                const SizedBox(height: 24),
+                const Center(child: SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2))),
+                const SizedBox(height: 8),
+                Text(
+                  'En attente de vérification…',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+                ),
+                const SizedBox(height: 28),
+                ElevatedButton(onPressed: () => _check(), child: const Text("J'ai vérifié mon email")),
+                const SizedBox(height: 12),
+                OutlinedButton(
+                  onPressed: _cooldown > 0 ? null : _resend,
+                  child: Text(_cooldown > 0 ? 'Renvoyer dans $_cooldown s' : "Renvoyer l'email"),
+                ),
+                const SizedBox(height: 12),
+                TextButton(
+                  onPressed: () => context.read<AuthViewModel>().signOut(),
+                  child: const Text('Utiliser un autre compte'),
+                ),
+              ],
+            ),
           ),
         ),
       ),
