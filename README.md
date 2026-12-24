@@ -148,11 +148,6 @@ Node.js · Express · MySQL · Firebase Admin · Groq API
 Les modèles du catalogue de démonstration proviennent des
 [glTF Sample Assets de Khronos](https://github.com/KhronosGroup/glTF-Sample-Assets) (licences libres indiquées dans le dépôt d'origine).
 
-Huit meubles supplémentaires (fauteuil, tables, armoire, lampe, plantes…) viennent de
-[Sketchfab](https://sketchfab.com) sous licence CC BY ou CC0. Ils sont stockés dans `models3d/`,
-et les auteurs sont crédités dans [`models3d/CREDITS.md`](models3d/CREDITS.md).
-Pour les ajouter à une base déjà créée : `mysql -u root < database/ajout_meubles_3d.sql`.
-
 ## Documentation
 
 - [Rapport de projet (PDF)](docs/Rapport_Decora.pdf) · [version Word](docs/Rapport_Decora.docx) : but de l'application, architecture, code expliqué, tests, sécurité.
