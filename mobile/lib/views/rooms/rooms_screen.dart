@@ -12,6 +12,7 @@ import '../../core/widgets/room_cover.dart';
 import '../../models/room.dart';
 import '../../viewmodels/profile_viewmodel.dart';
 import '../../viewmodels/rooms_viewmodel.dart';
+import '../home/featured_carousel.dart';
 import '../inspiration/home_sections.dart';
 import 'room_detail_screen.dart';
 import 'room_form_screen.dart';
@@ -62,6 +63,7 @@ class RoomsScreen extends StatelessWidget {
                 ),
               ),
             ),
+            const SliverToBoxAdapter(child: FeaturedCarousel()),
             const SliverToBoxAdapter(child: HomeInspirations()),
             const SliverToBoxAdapter(
               child: Padding(

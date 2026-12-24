@@ -1,4 +1,3 @@
-import 'package:animations/animations.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
@@ -37,7 +36,14 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
+  // Les onglets déjà ouverts restent en mémoire (IndexedStack) ; les autres ne sont construits qu'à la première visite.
+  final _visited = <int>{0};
   final _scaffoldKey = GlobalKey<ScaffoldState>();
+
+  void _select(int i) => setState(() {
+    _index = i;
+    _visited.add(i);
+  });
 
   static const _pages = <Widget>[RoomsScreen(), CatalogScreen(), AssistantScreen(), GameScreen(), ProfileScreen()];
 
@@ -64,21 +70,21 @@ class _HomeShellState extends State<HomeShell> {
       ],
       child: HomeShellScope(
         index: _index,
-        select: (i) => setState(() => _index = i),
+        select: _select,
         openMenu: () => _scaffoldKey.currentState?.openDrawer(),
         child: Scaffold(
           key: _scaffoldKey,
-          drawer: _ShellDrawer(currentIndex: _index, onSelect: (i) => setState(() => _index = i)),
-          body: PageTransitionSwitcher(
-            duration: const Duration(milliseconds: 400),
-            transitionBuilder: (child, primary, secondary) =>
-                FadeThroughTransition(animation: primary, secondaryAnimation: secondary, child: child),
-            child: KeyedSubtree(key: ValueKey(_index), child: _pages[_index]),
+          drawer: _ShellDrawer(currentIndex: _index, onSelect: _select),
+          body: IndexedStack(
+            index: _index,
+            children: [
+              for (var i = 0; i < _pages.length; i++) _visited.contains(i) ? _pages[i] : const SizedBox.shrink(),
+            ],
           ),
           bottomNavigationBar: _RoundedBar(
             child: NavigationBar(
               selectedIndex: _index,
-              onDestinationSelected: (i) => setState(() => _index = i),
+              onDestinationSelected: _select,
               destinations: [
                 for (final page in kNavPages)
                   NavigationDestination(
