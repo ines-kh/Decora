@@ -32,6 +32,9 @@ class OrbitCamera {
   double pitch;
   double distance;
   Vec3 target;
+
+  /// Recul maximal : s'adapte à la taille de la pièce pour qu'une grande pièce tienne à l'écran.
+  double farLimit;
   final double fovY;
 
   static const minPitch = 0.22;
@@ -43,6 +46,7 @@ class OrbitCamera {
     this.yaw = 0.55,
     this.pitch = 0.8,
     this.distance = 700,
+    this.farLimit = maxDistance,
     this.target = const Vec3(0, 90, 0),
     this.fovY = 0.9,
   });
@@ -50,7 +54,9 @@ class OrbitCamera {
   /// Cadre une pièce de [width] × [length] cm, au centre de l'écran.
   factory OrbitCamera.framing(double width, double length) {
     final cam = OrbitCamera(target: Vec3(width / 2, 70, length / 2));
-    cam.distance = (math.max(width, length) * 1.55 + 220).clamp(minDistance, maxDistance);
+    final framed = math.max(width, length) * 1.55 + 220;
+    cam.farLimit = math.max(maxDistance, framed * 1.8);
+    cam.distance = framed.clamp(minDistance, cam.farLimit);
     return cam;
   }
 
@@ -68,7 +74,7 @@ class OrbitCamera {
   }
 
   void zoom(double factor) {
-    distance = (distance / factor).clamp(minDistance, maxDistance);
+    distance = (distance / factor).clamp(minDistance, farLimit);
   }
 
   double _focal(double viewHeight) => (viewHeight / 2) / math.tan(fovY / 2);

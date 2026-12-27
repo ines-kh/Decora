@@ -32,6 +32,15 @@ void main() {
       expect(cam.distance, OrbitCamera.maxDistance);
     });
 
+    test('une grande pièce peut être dézoomée en entier', () {
+      final cam = OrbitCamera.framing(1000, 2000);
+      expect(cam.distance, greaterThan(OrbitCamera.maxDistance));
+      cam.zoom(0.0001);
+      expect(cam.distance, cam.farLimit);
+      cam.zoom(1000);
+      expect(cam.distance, OrbitCamera.minDistance);
+    });
+
     test('le point visé apparaît au centre de l\'écran', () {
       final cam = OrbitCamera(target: const Vec3(200, 70, 250));
       final p = cam.project(cam.target, 400, 800)!;

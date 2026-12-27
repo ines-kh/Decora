@@ -145,6 +145,7 @@ class PlannerController extends ChangeNotifier {
     camera
       ..yaw = fresh.yaw
       ..pitch = fresh.pitch
+      ..farLimit = fresh.farLimit
       ..distance = fresh.distance;
     notifyListeners();
   }
