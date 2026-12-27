@@ -151,5 +151,7 @@ Les modèles du catalogue de démonstration proviennent des
 ## Documentation
 
 - [Rapport de projet (PDF)](docs/Rapport_Decora.pdf) · [version Word](docs/Rapport_Decora.docx) : but de l'application, architecture, code expliqué, tests, sécurité.
+- [Rapport technique condensé (PDF)](docs/Rapport_Technique_Decora.pdf) · [version Word](docs/Rapport_Technique_Decora.docx) : l'essentiel du rapport, sans les extraits de code.
+- [Guide de soutenance (PDF)](docs/Guide_Soutenance_Decora.pdf) · [version Word](docs/Guide_Soutenance_Decora.docx) : notions des TP, bibliothèques, questions probables.
 - [Script de démonstration (10 minutes)](docs/Script_Demo_Decora.md) · [version Word](docs/Script_Demo_Decora.docx) : plan minuté, plan B et questions probables.
 - Génération de l'APK : voir la section « Installation » (`flutter build apk --release --dart-define-from-file=config/phone.json`).
