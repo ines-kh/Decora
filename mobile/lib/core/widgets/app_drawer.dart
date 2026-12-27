@@ -118,7 +118,7 @@ class AppDrawer extends StatelessWidget {
               padding: const EdgeInsets.fromLTRB(16, 18, 16, 8),
               children: [
                 Padding(
-                  padding: EdgeInsets.only(left: 8, bottom: 10),
+                  padding: const EdgeInsets.only(left: 8, bottom: 10),
                   child: Text(
                     'NAVIGATION',
                     style: TextStyle(
@@ -132,8 +132,10 @@ class AppDrawer extends StatelessWidget {
                 for (var i = 0; i < kNavPages.length; i++)
                   _NavTile(page: kNavPages[i], selected: i == currentIndex, onTap: () => onSelect(i))
                       .animate()
-                      .fadeIn(delay: (70 * i).ms, duration: 260.ms)
-                      .slideX(begin: -0.25, curve: Curves.easeOutCubic),
+                      .fadeIn(delay: (140 + 80 * i).ms, duration: 300.ms)
+                      .slideX(begin: -0.5, delay: (140 + 80 * i).ms, duration: 520.ms, curve: Curves.easeOutBack)
+                      .then()
+                      .shimmer(duration: i == currentIndex ? 900.ms : 1.ms, color: Colors.white54),
               ],
             ),
           ),
@@ -141,23 +143,29 @@ class AppDrawer extends StatelessWidget {
             top: false,
             child: Padding(
               padding: const EdgeInsets.fromLTRB(20, 4, 20, 14),
-              child: Column(
-                children: [
-                  OutlinedButton.icon(
-                    onPressed: onLogout,
-                    icon: const Icon(Icons.logout_rounded, color: AppColors.error),
-                    label: const Text(
-                      'Se déconnecter',
-                      style: TextStyle(color: AppColors.error, fontWeight: FontWeight.w700),
-                    ),
-                    style: OutlinedButton.styleFrom(
-                      minimumSize: const Size.fromHeight(48),
-                      side: BorderSide(color: AppColors.error.withValues(alpha: 0.5)),
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Text('Decora · version 1.0', style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+              child: Animate(
+                effects: [
+                  FadeEffect(delay: 640.ms, duration: 350.ms),
+                  SlideEffect(begin: const Offset(0, 0.6), delay: 640.ms, duration: 450.ms, curve: Curves.easeOutCubic),
                 ],
+                child: Column(
+                  children: [
+                    OutlinedButton.icon(
+                      onPressed: onLogout,
+                      icon: const Icon(Icons.logout_rounded, color: AppColors.error),
+                      label: const Text(
+                        'Se déconnecter',
+                        style: TextStyle(color: AppColors.error, fontWeight: FontWeight.w700),
+                      ),
+                      style: OutlinedButton.styleFrom(
+                        minimumSize: const Size.fromHeight(48),
+                        side: BorderSide(color: AppColors.error.withValues(alpha: 0.5)),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Text('Decora · version 1.0', style: TextStyle(fontSize: 11.5, color: AppColors.muted)),
+                  ],
+                ),
               ),
             ),
           ),
@@ -201,11 +209,17 @@ class _Header extends StatelessWidget {
           Positioned(
             left: -50,
             top: -40,
-            child: Container(
-              width: 130,
-              height: 130,
-              decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.07)),
-            ),
+            child:
+                Container(
+                  width: 130,
+                  height: 130,
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withValues(alpha: 0.07)),
+                ).animate().move(
+                  begin: Offset.zero,
+                  end: const Offset(24, 16),
+                  duration: 3.seconds,
+                  curve: Curves.easeInOut,
+                ),
           ),
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -213,10 +227,13 @@ class _Header extends StatelessWidget {
               Row(
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(3),
-                    decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white),
-                    child: UserAvatar(photoUrl: photoUrl, initials: initials, radius: 32),
-                  ),
+                        padding: const EdgeInsets.all(3),
+                        decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white),
+                        child: UserAvatar(photoUrl: photoUrl, initials: initials, radius: 32),
+                      )
+                      .animate()
+                      .scale(begin: const Offset(0.2, 0.2), duration: 650.ms, curve: Curves.elasticOut)
+                      .fadeIn(duration: 200.ms),
                   const Spacer(),
                   IconButton(
                     tooltip: 'Fermer',
@@ -228,36 +245,46 @@ class _Header extends StatelessWidget {
               ),
               const SizedBox(height: 16),
               Text(
-                name.isEmpty ? 'Bienvenue' : name,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w800),
-              ),
+                    name.isEmpty ? 'Bienvenue' : name,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w800),
+                  )
+                  .animate()
+                  .fadeIn(delay: 120.ms, duration: 350.ms)
+                  .slideY(begin: 0.6, delay: 120.ms, duration: 450.ms, curve: Curves.easeOutCubic),
               const SizedBox(height: 2),
               Text(
-                email,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: const TextStyle(color: Colors.white70, fontSize: 12.5),
-              ),
+                    email,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(color: Colors.white70, fontSize: 12.5),
+                  )
+                  .animate()
+                  .fadeIn(delay: 220.ms, duration: 350.ms)
+                  .slideY(begin: 0.8, delay: 220.ms, duration: 450.ms, curve: Curves.easeOutCubic),
               const SizedBox(height: 16),
               Wrap(
                 spacing: 8,
                 runSpacing: 8,
-                children: [
-                  if (verified)
-                    const _Pill(icon: Icons.verified_rounded, text: 'Email vérifié', color: Color(0xFF5BE3A8)),
-                  _Pill(
-                    icon: Icons.meeting_room_rounded,
-                    text: '$roomCount pièce${roomCount > 1 ? 's' : ''}',
-                    color: AppColors.accent,
-                  ),
-                  _Pill(
-                    icon: Icons.savings_rounded,
-                    text: '${money.format(totalBudget)} DT',
-                    color: const Color(0xFFFFB199),
-                  ),
-                ],
+                children:
+                    [
+                          if (verified)
+                            const _Pill(icon: Icons.verified_rounded, text: 'Email vérifié', color: Color(0xFF5BE3A8)),
+                          _Pill(
+                            icon: Icons.meeting_room_rounded,
+                            text: '$roomCount pièce${roomCount > 1 ? 's' : ''}',
+                            color: AppColors.accent,
+                          ),
+                          _Pill(
+                            icon: Icons.savings_rounded,
+                            text: '${money.format(totalBudget)} DT',
+                            color: const Color(0xFFFFB199),
+                          ),
+                        ]
+                        .animate(interval: 90.ms, delay: 320.ms)
+                        .fadeIn(duration: 300.ms)
+                        .scale(begin: const Offset(0.6, 0.6), curve: Curves.easeOutBack),
               ),
             ],
           ),

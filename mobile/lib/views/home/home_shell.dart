@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_animate/flutter_animate.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
@@ -36,11 +37,13 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _index = 0;
+  int _previous = 0;
   // Les onglets déjà ouverts restent en mémoire (IndexedStack) ; les autres ne sont construits qu'à la première visite.
   final _visited = <int>{0};
   final _scaffoldKey = GlobalKey<ScaffoldState>();
 
   void _select(int i) => setState(() {
+    _previous = _index;
     _index = i;
     _visited.add(i);
   });
@@ -78,7 +81,10 @@ class _HomeShellState extends State<HomeShell> {
           body: IndexedStack(
             index: _index,
             children: [
-              for (var i = 0; i < _pages.length; i++) _visited.contains(i) ? _pages[i] : const SizedBox.shrink(),
+              for (var i = 0; i < _pages.length; i++)
+                _visited.contains(i)
+                    ? _TabEntrance(active: i == _index, fromRight: _index >= _previous, child: _pages[i])
+                    : const SizedBox.shrink(),
             ],
           ),
           bottomNavigationBar: _RoundedBar(
@@ -89,7 +95,9 @@ class _HomeShellState extends State<HomeShell> {
                 for (final page in kNavPages)
                   NavigationDestination(
                     icon: Icon(page.icon),
-                    selectedIcon: Icon(page.selectedIcon),
+                    selectedIcon: Icon(page.selectedIcon)
+                        .animate()
+                        .scale(begin: const Offset(0.5, 0.5), duration: 450.ms, curve: Curves.elasticOut),
                     label: page.label,
                   ),
               ],
@@ -157,6 +165,61 @@ class _ShellDrawer extends StatelessWidget {
         Navigator.pop(context);
         await profile.signOut();
       },
+    );
+  }
+}
+
+/// Fait entrer l'onglet choisi avec un fondu, un léger glissement et un petit zoom.
+/// Les onglets restent en mémoire : seule l'animation rejoue à chaque retour sur l'onglet.
+class _TabEntrance extends StatefulWidget {
+  final bool active;
+  final bool fromRight;
+  final Widget child;
+  const _TabEntrance({required this.active, required this.fromRight, required this.child});
+
+  @override
+  State<_TabEntrance> createState() => _TabEntranceState();
+}
+
+class _TabEntranceState extends State<_TabEntrance> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 420),
+    value: 1,
+  );
+  late final Animation<double> _curve = CurvedAnimation(parent: _c, curve: Curves.easeOutCubic);
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.active) _c.forward(from: 0);
+  }
+
+  @override
+  void didUpdateWidget(_TabEntrance old) {
+    super.didUpdateWidget(old);
+    if (widget.active && !old.active) _c.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dx = widget.fromRight ? 0.08 : -0.08;
+    return AnimatedBuilder(
+      animation: _curve,
+      builder: (context, child) => Opacity(
+        opacity: _curve.value.clamp(0.0, 1.0),
+        child: FractionalTranslation(
+          translation: Offset(dx * (1 - _curve.value), 0),
+          child: Transform.scale(scale: 0.96 + 0.04 * _curve.value, child: child),
+        ),
+      ),
+      child: widget.child,
     );
   }
 }
