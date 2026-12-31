@@ -16,8 +16,8 @@ class _Slide {
 const _slides = [
   _Slide(
     Icons.meeting_room_rounded,
-    'Achète selon ton budget',
-    'Donne les dimensions de ta chambre et ton budget, puis choisis tes meubles en ligne sans dépasser.',
+    'Choisis selon ton budget',
+    'Donne les dimensions de ta chambre et ton budget, puis choisis tes meubles sans jamais dépasser.',
     AppColors.primary,
   ),
   _Slide(
