@@ -16,14 +16,14 @@ class _Slide {
 const _slides = [
   _Slide(
     Icons.meeting_room_rounded,
-    'Organise tes pièces',
-    'Crée tes pièces, ajoute tes meubles et suis ton budget en temps réel.',
+    'Achète selon ton budget',
+    'Donne les dimensions de ta chambre et ton budget, puis choisis tes meubles en ligne sans dépasser.',
     AppColors.primary,
   ),
   _Slide(
     Icons.view_in_ar_rounded,
-    'Visualise en 3D',
-    'Fais tourner les meubles du catalogue en 3D avant de les choisir.',
+    'Vois s\'il rentre',
+    'Avant d\'ajouter un meuble, l\'application te dit s\'il rentre dans ta pièce et si ton budget le permet.',
     AppColors.secondary,
   ),
   _Slide(

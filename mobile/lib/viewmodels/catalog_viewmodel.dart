@@ -1,6 +1,7 @@
 import '../core/errors/app_exception.dart';
 import '../models/catalog_item.dart';
 import '../models/furniture_item.dart';
+import '../models/purchase_check.dart';
 import '../models/room.dart';
 import '../repositories/interfaces/auth_repository.dart';
 import '../repositories/interfaces/catalog_repository.dart';
@@ -38,6 +39,24 @@ class CatalogViewModel extends BaseViewModel {
   Future<void> search(String value) {
     query = value.trim();
     return load();
+  }
+
+  /// Dit si ce meuble tient dans la pièce et dans son budget (null si les meubles de la pièce sont illisibles).
+  Future<PurchaseCheck?> checkPurchase(CatalogItem item, Room room) async {
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) return null;
+    try {
+      final items = await _items.watchItems(uid, room.id).first;
+      return PurchaseCheck.evaluate(
+        room: room,
+        items: items,
+        price: item.price,
+        widthCm: item.widthCm.toDouble(),
+        depthCm: item.depthCm.toDouble(),
+      );
+    } catch (_) {
+      return null;
+    }
   }
 
   /// Ajoute le meuble du catalogue à la liste « À acheter » de la pièce.

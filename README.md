@@ -1,8 +1,8 @@
 # Decora 🛋️
 
-**Decora** est une application mobile Flutter d'aide à la décoration et à l'aménagement intérieur.
-L'utilisateur crée ses pièces, y ajoute ses meubles, suit son budget en temps réel, visualise des meubles en 3D,
-discute avec un assistant déco (texte, voix, photo, fichier) et joue à un mini-jeu d'aménagement.
+**Decora** est une application mobile Flutter pour **acheter ses meubles en ligne selon son budget et selon les dimensions de sa chambre**.
+Avant d'ajouter un meuble, l'application dit tout de suite s'il peut être ajouté ou non : le budget restant le permet-il, et le meuble rentre-t-il dans la pièce ?
+Le client suit ensuite son budget en temps réel, visualise ses meubles en 3D, discute avec un assistant déco (texte, voix, photo, fichier) et joue à un mini-jeu d'aménagement.
 
 ---
 

@@ -6,6 +6,7 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../models/catalog_item.dart';
+import '../../models/purchase_check.dart';
 import '../../models/room.dart';
 import '../../viewmodels/catalog_viewmodel.dart';
 import '../../viewmodels/rooms_viewmodel.dart';
@@ -44,32 +45,39 @@ class _CatalogDetailScreenState extends State<CatalogDetailScreen> {
       showAppSnack(context, 'Crée d\'abord une pièce dans l\'onglet Pièces.', error: true);
       return;
     }
+    // Pour chaque pièce : le budget permet-il cet achat, et le meuble tient-il dans l'espace ?
+    final catalog = context.read<CatalogViewModel>();
+    final checks = await Future.wait(rooms.map((r) => catalog.checkPurchase(item, r)));
+    if (!mounted) return;
     final room = await showModalBottomSheet<Room>(
       context: context,
       showDragHandle: true,
+      isScrollControlled: true,
       builder: (ctx) => SafeArea(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
-              child: Text('Ajouter à quelle pièce ?', style: Theme.of(ctx).textTheme.titleMedium),
-            ),
-            ...rooms.map(
-              (r) => ListTile(
-                leading: Text(r.type.emoji, style: const TextStyle(fontSize: 24)),
-                title: Text(r.name),
-                subtitle: Text('Budget ${_money.format(r.budget)} DT'),
-                onTap: () => Navigator.pop(ctx, r),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 4),
+                child: Text('Puis-je l\'ajouter ? Choisis la pièce', style: Theme.of(ctx).textTheme.titleMedium),
               ),
-            ),
-          ],
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 8),
+                child: Text(
+                  '${item.name} · ${_money.format(item.price)} DT · ${item.dimensionsLabel}',
+                  style: TextStyle(fontSize: 12.5, color: AppColors.muted),
+                ),
+              ),
+              for (var i = 0; i < rooms.length; i++) _RoomChoice(room: rooms[i], check: checks[i]),
+            ],
+          ),
         ),
       ),
     );
     if (room == null || !mounted) return;
 
-    final vm = context.read<CatalogViewModel>();
+    final vm = catalog;
     final ok = await vm.addToRoom(item, room);
     if (!mounted) return;
     showAppSnack(
@@ -227,5 +235,56 @@ class _RoundButton extends StatelessWidget {
     style: IconButton.styleFrom(backgroundColor: AppColors.surface, foregroundColor: AppColors.primary),
     onPressed: onTap,
     icon: Icon(icon),
+  );
+}
+
+/// Une pièce proposée à l'ajout, avec le verdict sur le budget et sur l'espace.
+class _RoomChoice extends StatelessWidget {
+  final Room room;
+  final PurchaseCheck? check;
+  const _RoomChoice({required this.room, required this.check});
+
+  @override
+  Widget build(BuildContext context) {
+    final c = check;
+    final ok = c?.canAdd ?? true;
+    return ListTile(
+      leading: Text(room.type.emoji, style: const TextStyle(fontSize: 24)),
+      title: Text(room.name),
+      subtitle: c == null
+          ? Text('Budget ${_money.format(room.budget)} DT')
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                _line(
+                  c.withinBudget,
+                  c.withinBudget
+                      ? 'Dans le budget : il restera ${_money.format(c.remainingBudget)} DT'
+                      : 'Dépasse le budget de ${_money.format(-c.remainingBudget)} DT',
+                ),
+                _line(
+                  c.fitsRoom && c.enoughSpace,
+                  !c.fitsRoom
+                      ? 'Ne rentre pas dans ${room.dimensionsLabel}'
+                      : c.enoughSpace
+                      ? 'Rentre dans ${room.dimensionsLabel}'
+                      : 'Pièce trop remplie (${(c.floorUse * 100).round()} % du sol)',
+                ),
+              ],
+            ),
+      trailing: Icon(
+        ok ? Icons.check_circle_rounded : Icons.warning_amber_rounded,
+        color: ok ? AppColors.success : AppColors.error,
+      ),
+      onTap: () => Navigator.pop(context, room),
+    );
+  }
+
+  Widget _line(bool good, String text) => Padding(
+    padding: const EdgeInsets.only(top: 2),
+    child: Text(
+      text,
+      style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: good ? AppColors.success : AppColors.error),
+    ),
   );
 }
