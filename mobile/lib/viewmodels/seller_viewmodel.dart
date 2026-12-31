@@ -131,11 +131,16 @@ class SellerViewModel extends BaseViewModel {
     return runBusy(() => _repo.updateStock(rental.id, next));
   }
 
-  /// Ajoute à son stock les décors de démonstration qu'il n'a pas encore (nom identique = déjà là).
+  /// Ajoute à son stock les décors de démonstration qu'il n'a pas encore (nom identique = déjà là)
+  /// et retire les anciens décors de démo.
   Future<bool> addDemoRentals() {
     return runBusy(() async {
       final uid = _auth.currentUser?.uid;
       if (uid == null) throw const AppException('Session expirée, reconnecte-toi.');
+      // Retire d'abord les anciens décors de démo (modèles du catalogue des meubles), sauf s'ils sont réservés.
+      for (final old in rentals.where((r) => kLegacyDemoNames.contains(r.name) && r.reserved == 0)) {
+        await _repo.delete(old.id);
+      }
       final existing = rentals.map((r) => r.name).toSet();
       for (final d in kDemoRentals.where((d) => !existing.contains(d.name))) {
         await _repo.add(

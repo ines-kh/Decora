@@ -35,6 +35,59 @@ void main() {
     }
   });
 
+  test('les décors à louer n\'utilisent aucun modèle du catalogue des meubles à vendre', () {
+    const catalogue = {
+      'SheenChair',
+      'ChairDamaskPurplegold',
+      'GlamVelvetSofa',
+      'SheenWoodLeatherSofa',
+      'Lantern',
+      'LightsPunctualLamp',
+      'IridescenceLamp',
+      'CommercialRefrigerator',
+      'AntiqueCamera',
+      'Fox',
+      'GlassVaseFlowers',
+      'GlassHurricaneCandleHolder',
+      'AnisotropyBarnLamp',
+      'SpecularSilkPouf',
+      'ClearcoatWicker',
+      'DiffuseTransmissionPlant',
+      'IridescentDishWithOlives',
+      'DiffuseTransmissionTeacup',
+      'ToyCar',
+      'BoomBox',
+      'DragonAttenuation',
+      'BarramundiFish',
+      'Duck',
+    };
+    expect(kDemoRentals.where((d) => catalogue.contains(d.asset)), isEmpty);
+  });
+
+  test('les anciens décors de démo sont retirés au prochain ajout, sauf s\'ils sont réservés', () async {
+    final db = FakeFirebaseFirestore();
+    final seller = SellerViewModel(FirestoreRentalRepository(db: db), _Auth(), CloudinaryService());
+    Future<void> legacy(String name, {int available = 5}) => db.collection('rentals').add({
+      'sellerId': 's1',
+      'sellerName': 'V',
+      'name': name,
+      'description': '',
+      'party': 'mariage',
+      'pricePerDay': 5,
+      'totalStock': 5,
+      'availableStock': available,
+    });
+    await legacy('Pouf en soie');
+    await legacy('Lanterne de cérémonie', available: 3);
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    await seller.addDemoRentals();
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    final names = seller.rentals.map((r) => r.name).toSet();
+    expect(names.contains('Pouf en soie'), isFalse);
+    expect(names.contains('Lanterne de cérémonie'), isTrue, reason: 'elle a 2 exemplaires réservés');
+    expect(seller.rentals.length, 19);
+  });
+
   test('ajouter les décors de démo remplit le stock sans doublon', () async {
     final db = FakeFirebaseFirestore();
     final seller = SellerViewModel(FirestoreRentalRepository(db: db), _Auth(), CloudinaryService());

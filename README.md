@@ -16,7 +16,7 @@ Le paiement en ligne n'est pas intégré (perspective). Le client suit ensuite s
 | Base de données (Cloud Firestore) | CRUD complet des **pièces**, des **meubles**, des **décors à louer** et des **réservations**, listes en temps réel, règles de sécurité par utilisateur et par rôle |
 | Rôles | Choix **Client** ou **Vendeur** à l'inscription (enregistré dans le profil, non modifiable ensuite). Chaque rôle a sa navigation : 6 onglets pour le client, 4 pour le vendeur (Stock, Réservations, Catalogue, Profil) |
 | Location de décors de fête | Le client parcourt les décors par type de fête, choisit le nombre d'exemplaires, la date et la durée, puis **réserve** ou **annule**. Le stock disponible est mis à jour par une **transaction Firestore** (impossible de réserver plus que le stock, ni de prendre le dernier exemplaire à deux) |
-| Espace vendeur | **18 décors de démonstration** (4 ou 5 par type de fête, avec photo et modèle 3D) ajoutables en un geste ; ajout, modification et suppression de ses décors (photo sur Cloudinary), stock avec boutons + / −, réservations reçues et confirmation du retour du matériel ; gestion du catalogue des meubles à vendre (fiches et stock, via le backend) |
+| Espace vendeur | **18 décors de démonstration** (4 ou 5 par type de fête, avec photo et modèle 3D, différents des meubles du catalogue) ajoutables en un geste ; ajout, modification et suppression de ses décors (photo sur Cloudinary), stock avec boutons + / −, réservations reçues et confirmation du retour du matériel ; gestion du catalogue des meubles à vendre (fiches et stock, via le backend) |
 | Profil | Modification du nom et de la photo (images stockées sur **Cloudinary**) |
 | Backend REST | Node.js / Express + **MySQL** : catalogue de meubles 3D, historique de l'assistant, analyses de pièces, scores du jeu |
 | Assistant déco | API **Groq** : chat (`openai/gpt-oss-120b`), analyse de photo (modèle vision), lecture de PDF, voix → texte |
@@ -140,7 +140,7 @@ Ces fichiers contiennent les valeurs réelles et ne sont pas versionnés.
 ### Lancer les tests
 ```bash
 cd mobile
-flutter test        # 222 tests
+flutter test        # 224 tests
 ```
 
 ### Générer l'APK
