@@ -15,9 +15,12 @@ Le paiement en ligne n'est pas intégré (perspective). Le client suit ensuite s
 | Profil | Modification du nom et de la photo (images stockées sur **Cloudinary**) |
 | Backend REST | Node.js / Express + **MySQL** : catalogue de meubles 3D, historique de l'assistant, analyses de pièces, scores du jeu |
 | Assistant déco | API **Groq** : chat (`openai/gpt-oss-120b`), analyse de photo (modèle vision), lecture de PDF, voix → texte |
-| 3D | Visualisation des meubles du catalogue (`flutter_3d_controller`, fichiers `.glb`) |
-| Jeu | Mini-jeu **Room Puzzle** réalisé avec **Flame** |
-| UX | Transitions animées (OpenContainer, SharedAxis, FadeThrough), indicateurs de chargement, mode hors connexion |
+| Catalogue 3D | Meubles du catalogue avec prix et dimensions, visualisés en 3D (`flutter_3d_controller`, fichiers `.glb`), favoris |
+| Budget et espace | Avant d'ajouter un meuble à une pièce, verdict par pièce : budget restant suffisant ? le meuble rentre-t-il ? (`PurchaseCheck`) |
+| Planificateur 3D | La pièce en 3D (moteur maison : caméra orbitale 360°, zoom à deux doigts), glisser-déposer des meubles, agencement automatique, idées de l'IA, couleurs des murs et du sol |
+| Accueil | Carrousel « Meubles du moment », catégories, inspirations avec favoris |
+| Jeu | **Room Puzzle** : niveaux **Flame** (glisser-déposer) et niveaux 3D avec règles de décoration, score, étoiles, rangs, trophées, classement |
+| UX | Navigation à 5 onglets et menu latéral animés, transitions de pages, thème clair / sombre, indicateurs de chargement, mode hors connexion |
 
 ## Architecture
 
@@ -34,7 +37,9 @@ decora/
 ```
 lib/
 ├── core/            thème, constantes, erreurs, validateurs, DI, transitions, widgets communs
-├── models/          AppUser, Room, FurnitureItem …
+├── models/          AppUser, Room, FurnitureItem, PurchaseCheck …
+├── planner/         moteur 3D du planificateur (caméra, placement, agencement)
+├── game/            niveaux, score, récompenses et moteur Flame
 ├── repositories/
 │   ├── interfaces/  contrats abstraits (AuthRepository, RoomRepository …)
 │   └── impl/        implémentations Firebase / API
@@ -73,11 +78,13 @@ puis filtre toutes les requêtes SQL par l'`uid` de l'utilisateur.
 | GET | `/api/catalog/:id` | Fiche d'un meuble |
 | POST | `/api/ai/chat` | Message à l'assistant (+ image / PDF optionnel) |
 | POST | `/api/ai/analyze-room` | Analyse d'une photo de pièce |
+| POST | `/api/ai/layout` | Idées d'agencement des meubles d'une pièce |
 | POST | `/api/ai/transcribe` | Transcription audio |
 | GET / DELETE | `/api/ai/analyses` | Historique des analyses |
-| GET / DELETE | `/api/chat/sessions` | Historique des conversations |
+| GET / DELETE | `/api/chat/sessions` | Historique des conversations (et `/:id` pour une conversation) |
 | POST | `/api/scores` | Enregistre un score |
 | GET | `/api/scores/leaderboard` | Classement |
+| GET | `/api/scores/me` | Meilleurs scores de l'utilisateur |
 | GET | `/api/cloudinary/signature` | Signature d'envoi Cloudinary |
 
 ## Installation
@@ -116,6 +123,12 @@ flutter run --dart-define-from-file=config/dev.json
 
 Ces fichiers contiennent les valeurs réelles et ne sont pas versionnés.
 
+### Lancer les tests
+```bash
+cd mobile
+flutter test        # 188 tests
+```
+
 ### Générer l'APK
 ```bash
 flutter build apk --release --dart-define-from-file=config/phone.json
@@ -140,7 +153,7 @@ flutter run -d chrome --dart-define-from-file=config/web.json
 ## Technologies
 
 Flutter · Provider · get_it · Firebase Auth · Cloud Firestore · Cloudinary · Dio · Flame ·
-flutter_3d_controller · animations · flutter_animate · speech_to_text · flutter_tts ·
+flutter_3d_controller · animations · flutter_animate · carousel_slider · shared_preferences · speech_to_text · flutter_tts ·
 Node.js · Express · MySQL · Firebase Admin · Groq API
 
 ## Modèles 3D
