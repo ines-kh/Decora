@@ -10,6 +10,7 @@ import { chatController } from '../controllers/chat.controller.js';
 import { scoreController } from '../controllers/score.controller.js';
 import { userController } from '../controllers/user.controller.js';
 import { requireAuth } from '../middleware/auth.js';
+import { requireSeller } from '../middleware/requireSeller.js';
 import { AppError } from '../middleware/error.js';
 import { syncUser } from '../middleware/syncUser.js';
 import { upload } from '../middleware/upload.js';
@@ -56,6 +57,7 @@ router.post(
   '/users/sync',
   body('displayName').optional({ values: 'null' }).isString().isLength({ max: 100 }),
   body('photoUrl').optional({ values: 'null' }).isURL().withMessage('URL de photo invalide.'),
+  body('role').optional().isIn(['client', 'seller']).withMessage('Rôle invalide.'),
   validate,
   userController.sync,
 );
@@ -72,6 +74,31 @@ router.get(
 );
 router.get('/catalog/categories', catalogController.categories);
 router.get('/catalog/:id', idParam, validate, catalogController.detail);
+
+// Catalogue : gestion par le vendeur (stock, fiches)
+const furnitureBody = [
+  body('categoryId').isInt({ min: 1 }).withMessage('Catégorie invalide.'),
+  body('name').isString().trim().isLength({ min: 1, max: 120 }).withMessage('Le nom est obligatoire (120 caractères max).'),
+  body('description').optional({ values: 'null' }).isString().isLength({ max: 2000 }),
+  body('price').isFloat({ gt: 0, max: 1000000 }).withMessage('Le prix doit être supérieur à 0.'),
+  body('widthCm').isInt({ min: 1, max: 1000 }).withMessage('Largeur invalide (1 à 1000 cm).'),
+  body('depthCm').isInt({ min: 1, max: 1000 }).withMessage('Profondeur invalide (1 à 1000 cm).'),
+  body('heightCm').isInt({ min: 1, max: 1000 }).withMessage('Hauteur invalide (1 à 1000 cm).'),
+  body('style').optional({ values: 'null' }).isString().isLength({ max: 50 }),
+  body('imageUrl').optional({ values: 'null' }).isURL().withMessage('URL de photo invalide.'),
+  body('stock').isInt({ min: 0, max: 100000 }).withMessage('Le stock doit être un entier positif ou nul.'),
+];
+router.post('/catalog', requireSeller, ...furnitureBody, validate, catalogController.create);
+router.put('/catalog/:id', requireSeller, idParam, ...furnitureBody, validate, catalogController.update);
+router.patch(
+  '/catalog/:id/stock',
+  requireSeller,
+  idParam,
+  body('stock').isInt({ min: 0, max: 100000 }).withMessage('Le stock doit être un entier positif ou nul.'),
+  validate,
+  catalogController.updateStock,
+);
+router.delete('/catalog/:id', requireSeller, idParam, validate, catalogController.remove);
 
 // Assistant IA
 router.post(

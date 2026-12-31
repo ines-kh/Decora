@@ -12,6 +12,7 @@ import '../../repositories/interfaces/catalog_repository.dart';
 import '../../repositories/interfaces/favorites_repository.dart';
 import '../../repositories/interfaces/item_repository.dart';
 import '../../repositories/interfaces/profile_repository.dart';
+import '../../repositories/interfaces/rental_repository.dart';
 import '../../repositories/interfaces/room_repository.dart';
 import '../../repositories/interfaces/score_repository.dart';
 import '../../services/cloudinary_service.dart';
@@ -20,14 +21,16 @@ import '../../viewmodels/chat_viewmodel.dart';
 import '../../viewmodels/favorites_viewmodel.dart';
 import '../../viewmodels/game_viewmodel.dart';
 import '../../viewmodels/profile_viewmodel.dart';
+import '../../viewmodels/rental_viewmodel.dart';
 import '../../viewmodels/rooms_viewmodel.dart';
 import '../assistant/assistant_screen.dart';
 import '../catalog/catalog_screen.dart';
 import '../game/game_screen.dart';
 import '../profile/profile_screen.dart';
+import '../rentals/rentals_screen.dart';
 import '../rooms/rooms_screen.dart';
 
-/// Écran principal avec la barre de navigation (5 onglets).
+/// Écran principal du client avec la barre de navigation (6 onglets).
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key});
 
@@ -48,7 +51,14 @@ class _HomeShellState extends State<HomeShell> {
     _visited.add(i);
   });
 
-  static const _pages = <Widget>[RoomsScreen(), CatalogScreen(), AssistantScreen(), GameScreen(), ProfileScreen()];
+  static const _pages = <Widget>[
+    RoomsScreen(),
+    CatalogScreen(),
+    RentalsScreen(),
+    AssistantScreen(),
+    GameScreen(),
+    ProfileScreen(),
+  ];
 
   @override
   Widget build(BuildContext context) {
@@ -62,6 +72,7 @@ class _HomeShellState extends State<HomeShell> {
           create: (_) =>
               CatalogViewModel(locator<CatalogRepository>(), locator<ItemRepository>(), locator<AuthRepository>()),
         ),
+        ChangeNotifierProvider(create: (_) => RentalViewModel(locator<RentalRepository>(), locator<AuthRepository>())),
         ChangeNotifierProvider(create: (_) => GameViewModel(locator<ScoreRepository>(), locator<CatalogRepository>())),
         ChangeNotifierProvider<FavoritesViewModel?>(
           create: (_) => FavoritesViewModel(locator<FavoritesRepository>(), locator<AuthRepository>()),

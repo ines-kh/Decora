@@ -17,6 +17,7 @@ class NavPage {
 const kNavPages = <NavPage>[
   NavPage(Icons.meeting_room_outlined, Icons.meeting_room, 'Pièces', 'Tes espaces et ton budget'),
   NavPage(Icons.view_in_ar_outlined, Icons.view_in_ar, 'Catalogue', 'Meubles à explorer en 3D'),
+  NavPage(Icons.celebration_outlined, Icons.celebration, 'Fêtes', 'Location de décors'),
   NavPage(Icons.auto_awesome_outlined, Icons.auto_awesome, 'Assistant', 'Conseils déco par IA'),
   NavPage(Icons.extension_outlined, Icons.extension, 'Jeu', 'Room Puzzle et classement'),
   NavPage(Icons.person_outline, Icons.person, 'Profil', 'Ton compte et ta photo'),

@@ -5,6 +5,7 @@ import '../../core/di/locator.dart';
 import '../../models/app_user.dart';
 import '../../repositories/interfaces/auth_repository.dart';
 import '../home/home_shell.dart';
+import '../seller/seller_shell.dart';
 import '../onboarding/onboarding_screen.dart';
 import '../splash/splash_screen.dart';
 import 'login_screen.dart';
@@ -58,7 +59,7 @@ class _AuthGateState extends State<AuthGate> {
           page = const VerifyEmailScreen();
           key = 'verify-${user.uid}';
         } else {
-          page = const HomeShell();
+          page = RoleGate(key: ValueKey('role-${user.uid}'), auth: _auth);
           key = 'home-${user.uid}';
         }
 
@@ -68,6 +69,32 @@ class _AuthGateState extends State<AuthGate> {
               FadeThroughTransition(animation: primary, secondaryAnimation: secondary, child: child),
           child: KeyedSubtree(key: ValueKey(key), child: page),
         );
+      },
+    );
+  }
+}
+
+/// Lit le rôle du compte puis ouvre l'espace adapté : vendeur ou client.
+class RoleGate extends StatefulWidget {
+  final AuthRepository auth;
+  const RoleGate({super.key, required this.auth});
+
+  @override
+  State<RoleGate> createState() => _RoleGateState();
+}
+
+class _RoleGateState extends State<RoleGate> {
+  late final Future<UserRole> _role = widget.auth.fetchRole();
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<UserRole>(
+      future: _role,
+      builder: (context, snapshot) {
+        if (snapshot.connectionState != ConnectionState.done) {
+          return const Scaffold(body: Center(child: CircularProgressIndicator()));
+        }
+        return (snapshot.data ?? UserRole.client).isSeller ? const SellerShell() : const HomeShell();
       },
     );
   }

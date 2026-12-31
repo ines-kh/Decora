@@ -26,6 +26,7 @@ class ProfileViewModel extends BaseViewModel {
             user = user!.copyWith(
               displayName: p.displayName.isNotEmpty ? p.displayName : user!.displayName,
               photoUrl: p.photoUrl ?? user!.photoUrl,
+              role: p.role,
             );
             safeNotify();
           },

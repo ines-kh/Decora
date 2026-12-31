@@ -123,6 +123,14 @@ class _CatalogDetailScreenState extends State<CatalogDetailScreen> {
                     if (item.style.isNotEmpty)
                       Chip(avatar: const Icon(Icons.palette_outlined, size: 18), label: Text(item.style)),
                     Chip(avatar: const Icon(Icons.straighten, size: 18), label: Text(item.dimensionsLabel)),
+                    Chip(
+                      avatar: Icon(
+                        item.inStock ? Icons.inventory_2_outlined : Icons.block,
+                        size: 18,
+                        color: item.inStock ? AppColors.success : AppColors.error,
+                      ),
+                      label: Text(item.inStock ? '${item.stock} en stock' : 'Épuisé'),
+                    ),
                   ],
                 ),
                 if (item.description.isNotEmpty) ...[
@@ -131,10 +139,10 @@ class _CatalogDetailScreenState extends State<CatalogDetailScreen> {
                 ],
                 const SizedBox(height: 24),
                 PrimaryButton(
-                  label: 'Ajouter à une pièce',
+                  label: item.inStock ? 'Ajouter à une pièce' : 'Épuisé chez le vendeur',
                   icon: Icons.add_home_outlined,
                   loading: adding,
-                  onPressed: _addToRoom,
+                  onPressed: item.inStock ? _addToRoom : null,
                 ),
               ],
             ),

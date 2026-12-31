@@ -10,12 +10,13 @@ DROP DATABASE IF EXISTS decora;
 CREATE DATABASE decora CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 USE decora;
 
--- Utilisateurs (miroir du compte Firebase : id = uid Firebase)
+-- Utilisateurs (miroir du compte Firebase : id = uid Firebase ; role = client ou vendeur)
 CREATE TABLE users (
   id            VARCHAR(128) PRIMARY KEY,
   email         VARCHAR(255) NOT NULL UNIQUE,
   display_name  VARCHAR(100),
   photo_url     VARCHAR(500),
+  role          ENUM('client','seller') NOT NULL DEFAULT 'client',
   created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   last_login_at TIMESTAMP NULL
 ) ENGINE=InnoDB;
@@ -26,7 +27,7 @@ CREATE TABLE categories (
   icon  VARCHAR(10)
 ) ENGINE=InnoDB;
 
--- Catalogue de meubles avec modèle 3D (.glb)
+-- Catalogue de meubles avec modèle 3D (.glb) et stock du vendeur
 CREATE TABLE furniture_catalog (
   id            INT AUTO_INCREMENT PRIMARY KEY,
   category_id   INT NOT NULL,
@@ -39,6 +40,7 @@ CREATE TABLE furniture_catalog (
   style         VARCHAR(50),
   image_url     VARCHAR(500),
   model_3d_url  VARCHAR(500),
+  stock         INT NOT NULL DEFAULT 10 CHECK (stock >= 0),
   created_at    TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_catalog_category FOREIGN KEY (category_id) REFERENCES categories(id),
   INDEX idx_catalog_style (style)

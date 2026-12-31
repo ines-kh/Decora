@@ -13,6 +13,9 @@ class FirebaseAuthRepository implements AuthRepository {
   final GoogleSignIn _google;
   bool _googleInitialized = false;
 
+  /// Rôle choisi pendant l'inscription, utilisable avant que le profil soit lisible.
+  UserRole? _pendingRole;
+
   FirebaseAuthRepository({FirebaseAuth? auth, FirebaseFirestore? db, GoogleSignIn? google})
     : _auth = auth ?? FirebaseAuth.instance,
       _db = db ?? FirebaseFirestore.instance,
@@ -37,26 +40,35 @@ class FirebaseAuthRepository implements AuthRepository {
   AppUser? get currentUser => _map(_auth.currentUser);
 
   /// Crée / met à jour le document de profil users/{uid}.
-  Future<void> _saveProfile(User user, {String? name}) {
+  Future<void> _saveProfile(User user, {String? name, UserRole? role}) {
     return _db.collection('users').doc(user.uid).set({
       'uid': user.uid,
       'email': user.email,
       'displayName': name ?? user.displayName ?? '',
       'photoUrl': user.photoURL,
+      'role': ?role?.name,
       'updatedAt': FieldValue.serverTimestamp(),
     }, SetOptions(merge: true));
   }
 
   @override
-  Future<void> signUp({required String name, required String email, required String password}) async {
+  Future<void> signUp({
+    required String name,
+    required String email,
+    required String password,
+    UserRole role = UserRole.client,
+  }) async {
+    _pendingRole = role;
     try {
       final cred = await _auth.createUserWithEmailAndPassword(email: email.trim(), password: password);
       final user = cred.user!;
       await user.updateDisplayName(name.trim());
       await user.sendEmailVerification();
-      await _saveProfile(user, name: name.trim());
+      await _saveProfile(user, name: name.trim(), role: role);
     } catch (e) {
       throw AppException.from(e);
+    } finally {
+      _pendingRole = null;
     }
   }
 
@@ -129,6 +141,20 @@ class FirebaseAuthRepository implements AuthRepository {
       return true;
     }
     return false;
+  }
+
+  @override
+  Future<UserRole> fetchRole() async {
+    final uid = _auth.currentUser?.uid;
+    if (uid == null) return UserRole.client;
+    try {
+      final doc = await _db.collection('users').doc(uid).get();
+      final stored = doc.data()?['role'] as String?;
+      if (stored != null) return UserRole.fromName(stored);
+    } catch (_) {
+      // Profil illisible (hors connexion…) : on retombe sur le rôle choisi à l'inscription, sinon client.
+    }
+    return _pendingRole ?? UserRole.client;
   }
 
   @override

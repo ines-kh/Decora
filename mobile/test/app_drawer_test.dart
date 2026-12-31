@@ -81,8 +81,8 @@ void main() {
     await _open(tester, selected, []);
     await tester.tap(find.text('Assistant'));
     await tester.pumpAndSettle();
-    expect(selected, [2]);
-    expect(find.text('page 2'), findsOneWidget);
+    expect(selected, [3]);
+    expect(find.text('page 3'), findsOneWidget);
   });
 
   testWidgets('le bouton de déconnexion prévient l\'application', (tester) async {

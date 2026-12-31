@@ -13,8 +13,18 @@ export const userRepository = {
   },
 
   async findById(uid) {
-    const rows = await query('SELECT id, email, display_name, photo_url, created_at FROM users WHERE id = ?', [uid]);
+    const rows = await query('SELECT id, email, display_name, photo_url, role, created_at FROM users WHERE id = ?', [uid]);
     return rows[0] ?? null;
+  },
+
+  /** Rôle du compte (« client » ou « seller »). Un compte inconnu est un client. */
+  async findRole(uid) {
+    const rows = await query('SELECT role FROM users WHERE id = ?', [uid]);
+    return rows[0]?.role ?? 'client';
+  },
+
+  async setRole(uid, role) {
+    await query('UPDATE users SET role = ? WHERE id = ?', [role, uid]);
   },
 
   /** Statistiques de l'utilisateur (sous-requêtes agrégées). */

@@ -116,7 +116,7 @@ void main() {
     }
 
     await tester.tap(find.text('Mes trophées'));
-    expect(selected, 3, reason: 'les trophées ouvrent l\'onglet Jeu');
+    expect(selected, 4, reason: 'les trophées ouvrent l\'onglet Jeu');
 
     await tester.tap(find.text('Mon budget total'));
     await tester.pumpAndSettle();

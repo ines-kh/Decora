@@ -13,7 +13,9 @@ import '../../viewmodels/catalog_viewmodel.dart';
 import '../../viewmodels/favorites_viewmodel.dart';
 import '../../viewmodels/game_viewmodel.dart';
 import '../../viewmodels/profile_viewmodel.dart';
+import '../../viewmodels/rental_viewmodel.dart';
 import '../../viewmodels/rooms_viewmodel.dart';
+import '../rentals/my_reservations_screen.dart';
 import 'favorites_screen.dart';
 import 'help_screen.dart';
 import 'menu_card.dart';
@@ -77,6 +79,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
+  /// Ouvre « Mes réservations » (décors de fête loués) avec les données de l'onglet Fêtes.
+  void _openReservations() {
+    final rentals = context.read<RentalViewModel>();
+    Navigator.push(
+      context,
+      fadeThroughRoute(ChangeNotifierProvider.value(value: rentals, child: const MyReservationsScreen())),
+    );
+  }
+
   void _openSettings() => Navigator.push(
     context,
     fadeThroughRoute(SettingsScreen(profile: context.read<ProfileViewModel>(), onFavorites: _openFavorites)),
@@ -92,7 +103,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ? null
               : () {
                   navigator.popUntil((r) => r.isFirst);
-                  scope.select(2);
+                  scope.select(3);
                 },
         ),
       ),
@@ -177,11 +188,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   entries: [
                     MenuEntry(Icons.meeting_room_outlined, 'Mes pièces', onTap: () => scope?.select(0)),
                     MenuEntry(Icons.favorite_border, 'Mes favoris', onTap: _openFavorites),
+                    MenuEntry(Icons.event_available_outlined, 'Mes réservations', onTap: _openReservations),
                     MenuEntry(
                       Icons.emoji_events_outlined,
                       'Mes trophées',
                       subtitle: '${game.rank.title} · ${game.trophiesUnlocked} / ${RewardsEngine.trophies.length}',
-                      onTap: () => scope?.select(3),
+                      onTap: () => scope?.select(4),
                     ),
                     MenuEntry(Icons.settings_outlined, 'Paramètres', onTap: _openSettings),
                     MenuEntry(Icons.help_outline, 'Aide & Support', onTap: _openHelp),

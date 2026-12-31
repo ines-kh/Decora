@@ -26,10 +26,51 @@ service cloud.firestore {
         && d.status in ['owned', 'wishlist', 'bought'];
     }
 
+    // Connecté avec un email vérifié (comptes Google inclus).
+    function isVerified() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    // Le rôle du compte est écrit dans son profil à l'inscription : « client » ou « seller ».
+    function isSeller() {
+      return isVerified()
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', 'client') == 'seller';
+    }
+
+    function validRental() {
+      let d = request.resource.data;
+      return d.name is string && d.name.size() > 0 && d.name.size() <= 60
+        && d.party in ['mariage', 'fiancailles', 'anniversaire', 'autre']
+        && d.pricePerDay is number && d.pricePerDay > 0
+        && d.totalStock is int && d.totalStock >= 0
+        && d.availableStock is int && d.availableStock >= 0 && d.availableStock <= d.totalStock;
+    }
+
+    // Seul le stock disponible change (réservation ou annulation faite par un client).
+    function onlyAvailableStockChanges() {
+      return request.resource.data.diff(resource.data).affectedKeys().hasOnly(['availableStock'])
+        && request.resource.data.availableStock >= 0
+        && request.resource.data.availableStock <= resource.data.totalStock;
+    }
+
+    function validReservation() {
+      let d = request.resource.data;
+      return d.clientId == request.auth.uid
+        && d.status == 'active'
+        && d.quantity is int && d.quantity >= 1
+        && d.days is int && d.days >= 1 && d.days <= 14
+        && d.pricePerDay is number && d.pricePerDay > 0;
+    }
+
     // Profil : users/{uid}
     // (créé à l'inscription, avant la vérification de l'email)
     match /users/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      // Le rôle se choisit à l'inscription puis ne change plus.
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.get('role', 'client') in ['client', 'seller'];
+      allow update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.get('role', 'client') == resource.data.get('role', 'client');
 
       // Pièces : users/{uid}/rooms/{roomId}
       match /rooms/{roomId} {
@@ -46,6 +87,30 @@ service cloud.firestore {
       match /favorites/{favId} {
         allow read, write: if isOwner(uid);
       }
+    }
+
+    // Décors de fête à louer : tout client connecté les voit, seul leur vendeur les gère.
+    match /rentals/{rentalId} {
+      allow read: if isVerified();
+      allow create: if isSeller() && request.resource.data.sellerId == request.auth.uid && validRental();
+      allow update: if (isSeller() && resource.data.sellerId == request.auth.uid
+          && request.resource.data.sellerId == resource.data.sellerId && validRental())
+        || (isVerified() && onlyAvailableStockChanges());
+      allow delete: if isSeller() && resource.data.sellerId == request.auth.uid;
+    }
+
+    // Réservations : visibles par le client et par le vendeur concernés.
+    // Le client peut seulement annuler, le vendeur seulement confirmer le retour.
+    match /reservations/{reservationId} {
+      allow read: if isVerified()
+        && (resource.data.clientId == request.auth.uid || resource.data.sellerId == request.auth.uid);
+      allow create: if isVerified() && validReservation();
+      allow update: if isVerified()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status'])
+        && resource.data.status == 'active'
+        && ((resource.data.clientId == request.auth.uid && request.resource.data.status == 'cancelled')
+          || (resource.data.sellerId == request.auth.uid && request.resource.data.status == 'returned'));
+      allow delete: if false;
     }
 
     // Tout le reste est interdit.

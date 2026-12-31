@@ -15,6 +15,9 @@ class CatalogItem {
   final String? categoryIcon;
   final String? reason; // explication de l'assistant quand il suggère ce meuble
 
+  /// Exemplaires en stock chez le vendeur (0 = épuisé).
+  final int stock;
+
   const CatalogItem({
     required this.id,
     required this.name,
@@ -30,7 +33,10 @@ class CatalogItem {
     required this.category,
     this.categoryIcon,
     this.reason,
+    this.stock = 10,
   });
+
+  bool get inStock => stock > 0;
 
   String get dimensionsLabel => '$widthCm × $depthCm × $heightCm cm';
 
@@ -52,6 +58,7 @@ class CatalogItem {
     category: j['category'] as String? ?? '',
     categoryIcon: j['category_icon'] as String?,
     reason: j['reason'] as String?,
+    stock: (j['stock'] as num?)?.toInt() ?? 10,
   );
 }
 

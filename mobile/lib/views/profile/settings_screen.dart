@@ -11,8 +11,8 @@ import 'profile_actions.dart';
 /// Paramètres : compte, contenus, informations et préférences.
 class SettingsScreen extends StatelessWidget {
   final ProfileViewModel profile;
-  final VoidCallback onFavorites;
-  const SettingsScreen({super.key, required this.profile, required this.onFavorites});
+  final VoidCallback? onFavorites;
+  const SettingsScreen({super.key, required this.profile, this.onFavorites});
 
   Future<void> _resetPassword(BuildContext context) async {
     final email = profile.user!.email;
@@ -74,11 +74,12 @@ class SettingsScreen extends StatelessWidget {
                           _Row(Icons.lock, 'Changer mon mot de passe', onTap: () => _resetPassword(context)),
                       ],
                     ),
-                    _Section(
-                      icon: Icons.favorite_border,
-                      title: 'Mes contenus',
-                      rows: [_Row(Icons.favorite_border, 'Mes favoris', onTap: onFavorites)],
-                    ),
+                    if (onFavorites != null)
+                      _Section(
+                        icon: Icons.favorite_border,
+                        title: 'Mes contenus',
+                        rows: [_Row(Icons.favorite_border, 'Mes favoris', onTap: onFavorites)],
+                      ),
                     _Section(
                       icon: Icons.info_outline,
                       title: 'À propos',

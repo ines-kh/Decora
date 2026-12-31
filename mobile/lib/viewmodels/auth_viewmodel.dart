@@ -1,4 +1,5 @@
 import '../core/errors/app_exception.dart';
+import '../models/app_user.dart';
 import '../repositories/interfaces/auth_repository.dart';
 import 'base_viewmodel.dart';
 
@@ -9,8 +10,8 @@ class AuthViewModel extends BaseViewModel {
 
   Future<bool> signIn(String email, String password) => runBusy(() => _repo.signIn(email: email, password: password));
 
-  Future<bool> signUp(String name, String email, String password) =>
-      runBusy(() => _repo.signUp(name: name, email: email, password: password));
+  Future<bool> signUp(String name, String email, String password, {UserRole role = UserRole.client}) =>
+      runBusy(() => _repo.signUp(name: name, email: email, password: password, role: role));
 
   Future<bool> signInWithGoogle() async {
     final ok = await runBusy(_repo.signInWithGoogle);

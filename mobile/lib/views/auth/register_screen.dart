@@ -7,6 +7,7 @@ import '../../core/theme/app_theme.dart';
 import '../../core/utils/validators.dart';
 import '../../core/widgets/app_text_field.dart';
 import '../../core/widgets/common_widgets.dart';
+import '../../models/app_user.dart';
 import '../../viewmodels/auth_viewmodel.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -23,6 +24,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _password = TextEditingController();
   final _confirm = TextEditingController();
   double _strength = 0;
+  UserRole _role = UserRole.client;
 
   @override
   void dispose() {
@@ -37,7 +39,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
     FocusScope.of(context).unfocus();
     if (!_formKey.currentState!.validate()) return;
     final vm = context.read<AuthViewModel>();
-    final ok = await vm.signUp(_name.text, _email.text, _password.text);
+    final ok = await vm.signUp(_name.text, _email.text, _password.text, role: _role);
     if (!mounted) return;
     if (ok) {
       showAppSnack(context, 'Compte créé ! Un email de vérification a été envoyé.');
@@ -83,6 +85,26 @@ class _RegisterScreenState extends State<RegisterScreen> {
                   const SizedBox(height: 4),
                   Text('Quelques infos et on commence.', style: TextStyle(color: AppColors.muted)),
                   const SizedBox(height: 24),
+                  Text(
+                    'Je suis…',
+                    style: TextStyle(color: AppColors.muted, fontWeight: FontWeight.w600),
+                  ),
+                  const SizedBox(height: 8),
+                  SegmentedButton<UserRole>(
+                    segments: [
+                      for (final r in UserRole.values)
+                        ButtonSegment(
+                          value: r,
+                          label: Text(r.label),
+                          icon: Icon(r.isSeller ? Icons.storefront_outlined : Icons.person_outline),
+                        ),
+                    ],
+                    selected: {_role},
+                    onSelectionChanged: (s) => setState(() => _role = s.first),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(_role.description, style: TextStyle(color: AppColors.muted, fontSize: 12)),
+                  const SizedBox(height: 18),
                   AppTextField(
                     controller: _name,
                     label: 'Nom complet',
