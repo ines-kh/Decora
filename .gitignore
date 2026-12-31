@@ -16,3 +16,7 @@ node_modules/
 
 # APK de rendu (distribué à part, trop lourd pour Git)
 /release/
+
+# Documents de travail gardés en local : seul le rapport technique (PDF) est publié
+docs/*
+!docs/Rapport_Technique_Decora.pdf
