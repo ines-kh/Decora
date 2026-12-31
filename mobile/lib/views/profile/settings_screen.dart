@@ -14,21 +14,6 @@ class SettingsScreen extends StatelessWidget {
   final VoidCallback? onFavorites;
   const SettingsScreen({super.key, required this.profile, this.onFavorites});
 
-  Future<void> _resetPassword(BuildContext context) async {
-    final email = profile.user!.email;
-    final ok = await confirmDialog(
-      context,
-      title: 'Changer le mot de passe ?',
-      message: 'Un lien de réinitialisation sera envoyé à $email.',
-      confirmLabel: 'Envoyer',
-    );
-    if (!ok) return;
-    final sent = await profile.sendPasswordReset();
-    if (context.mounted) {
-      showAppSnack(context, sent ? 'Email envoyé à $email.' : profile.errorMessage!, error: !sent);
-    }
-  }
-
   Future<void> _logout(BuildContext context) async {
     final ok = await confirmDialog(
       context,
@@ -44,7 +29,6 @@ class SettingsScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final google = profile.user?.isGoogleAccount ?? false;
     return Scaffold(
       body: Stack(
         children: [
@@ -58,59 +42,7 @@ class SettingsScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
-                    _Section(
-                      icon: Icons.person,
-                      title: 'Compte',
-                      rows: [
-                        _Row(Icons.person_outline, 'Modifier mon nom', onTap: () => editProfileName(context, profile)),
-                        _Row(
-                          Icons.photo_camera_outlined,
-                          'Changer ma photo',
-                          onTap: () => changeProfilePhoto(context, profile),
-                        ),
-                        if (google)
-                          const _Row(Icons.g_mobiledata_rounded, 'Connecté avec Google')
-                        else
-                          _Row(Icons.lock, 'Changer mon mot de passe', onTap: () => _resetPassword(context)),
-                      ],
-                    ),
-                    if (onFavorites != null)
-                      _Section(
-                        icon: Icons.favorite_border,
-                        title: 'Mes contenus',
-                        rows: [_Row(Icons.favorite_border, 'Mes favoris', onTap: onFavorites)],
-                      ),
-                    _Section(
-                      icon: Icons.info_outline,
-                      title: 'À propos',
-                      rows: [
-                        _Row(
-                          Icons.info_outline,
-                          'Version de l\'application',
-                          subtitle: '1.0',
-                          onTap: () => showAboutDialog(
-                            context: context,
-                            applicationName: 'Decora',
-                            applicationVersion: '1.0',
-                            children: const [Text('Aménagez, personnalisez et visualisez vos pièces en 3D.')],
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 14),
-                    const _Card(
-                      rows: [
-                        _NotificationsRow(),
-                        _ChoiceRow(
-                          icon: Icons.language,
-                          title: 'Langue',
-                          leading: _FrenchFlag(),
-                          value: 'Français',
-                          upcoming: 'Autres langues : bientôt',
-                        ),
-                        _ThemeRow(),
-                      ],
-                    ),
+                    SettingsSections(profile: profile, onFavorites: onFavorites),
                     const SizedBox(height: 14),
                     FilledButton.icon(
                       onPressed: () => _logout(context),
@@ -129,6 +61,87 @@ class SettingsScreen extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// Les réglages (compte, à propos, notifications, langue, thème), réutilisés dans le profil du vendeur.
+class SettingsSections extends StatelessWidget {
+  final ProfileViewModel profile;
+  final VoidCallback? onFavorites;
+  const SettingsSections({super.key, required this.profile, this.onFavorites});
+
+  Future<void> _resetPassword(BuildContext context) async {
+    final email = profile.user!.email;
+    final ok = await confirmDialog(
+      context,
+      title: 'Changer le mot de passe ?',
+      message: 'Un lien de réinitialisation sera envoyé à $email.',
+      confirmLabel: 'Envoyer',
+    );
+    if (!ok) return;
+    final sent = await profile.sendPasswordReset();
+    if (context.mounted) {
+      showAppSnack(context, sent ? 'Email envoyé à $email.' : profile.errorMessage!, error: !sent);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final google = profile.user?.isGoogleAccount ?? false;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _Section(
+          icon: Icons.person,
+          title: 'Compte',
+          rows: [
+            _Row(Icons.person_outline, 'Modifier mon nom', onTap: () => editProfileName(context, profile)),
+            _Row(Icons.photo_camera_outlined, 'Changer ma photo', onTap: () => changeProfilePhoto(context, profile)),
+            if (google)
+              const _Row(Icons.g_mobiledata_rounded, 'Connecté avec Google')
+            else
+              _Row(Icons.lock, 'Changer mon mot de passe', onTap: () => _resetPassword(context)),
+          ],
+        ),
+        if (onFavorites != null)
+          _Section(
+            icon: Icons.favorite_border,
+            title: 'Mes contenus',
+            rows: [_Row(Icons.favorite_border, 'Mes favoris', onTap: onFavorites)],
+          ),
+        _Section(
+          icon: Icons.info_outline,
+          title: 'À propos',
+          rows: [
+            _Row(
+              Icons.info_outline,
+              'Version de l\'application',
+              subtitle: '1.0',
+              onTap: () => showAboutDialog(
+                context: context,
+                applicationName: 'Decora',
+                applicationVersion: '1.0',
+                children: const [Text('Aménagez, personnalisez et visualisez vos pièces en 3D.')],
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 14),
+        const _Card(
+          rows: [
+            _NotificationsRow(),
+            _ChoiceRow(
+              icon: Icons.language,
+              title: 'Langue',
+              leading: _FrenchFlag(),
+              value: 'Français',
+              upcoming: 'Autres langues : bientôt',
+            ),
+            _ThemeRow(),
+          ],
+        ),
+      ],
     );
   }
 }

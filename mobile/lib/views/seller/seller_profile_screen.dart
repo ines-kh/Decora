@@ -92,6 +92,8 @@ class SellerProfileScreen extends StatelessWidget {
                     ],
                   ),
                 ),
+                const SizedBox(height: 8),
+                SettingsSections(profile: vm),
                 const SizedBox(height: 14),
                 FilledButton.icon(
                   onPressed: () => _logout(context),
