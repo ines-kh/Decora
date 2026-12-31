@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
+
 import 'package:provider/provider.dart';
 
+import '../../core/widgets/app_drawer.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../viewmodels/seller_viewmodel.dart';
 import '../rentals/rental_widgets.dart';
@@ -14,7 +16,7 @@ class SellerReservationsScreen extends StatelessWidget {
     final vm = context.watch<SellerViewModel>();
     final list = vm.reservations;
     return Scaffold(
-      appBar: AppBar(title: const Text('Réservations reçues')),
+      appBar: AppBar(leadingWidth: 64, leading: const AppMenuButton(), title: const Text('Réservations reçues')),
       body: list.isEmpty
           ? const EmptyState(
               icon: Icons.event_note_outlined,

@@ -8,6 +8,7 @@ import '../../core/widgets/common_widgets.dart';
 import '../../viewmodels/rental_viewmodel.dart';
 import 'my_reservations_screen.dart';
 import 'rental_detail_screen.dart';
+import 'rental_3d_screen.dart';
 import 'rental_widgets.dart';
 
 /// Onglet « Fêtes » : décors à louer pour un mariage, des fiançailles ou un anniversaire.
@@ -125,6 +126,8 @@ class _RentalsScreenState extends State<RentalsScreen> {
       itemBuilder: (context, i) => RentalCard(
         rental: items[i],
         onTap: () => _openDetail(vm, items[i].id),
+        onView3D: () =>
+            Navigator.push(context, MaterialPageRoute<void>(builder: (_) => Rental3DScreen(rental: items[i]))),
       ).animate().fadeIn(delay: (50 * (i % 6)).ms).slideY(begin: 0.08),
     );
   }

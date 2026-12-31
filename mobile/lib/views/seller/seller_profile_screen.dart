@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/routing/transitions.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/app_drawer.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../viewmodels/profile_viewmodel.dart';
 import '../../viewmodels/seller_viewmodel.dart';
@@ -41,7 +42,7 @@ class SellerProfileScreen extends StatelessWidget {
             initials: user.initials,
             google: user.isGoogleAccount,
             uploading: vm.uploadingPhoto,
-            onMenu: null,
+            onMenu: HomeShellScope.maybeOf(context)?.openMenu,
             onSettings: () => Navigator.push(context, fadeThroughRoute(SettingsScreen(profile: vm))),
             onPhoto: () => changeProfilePhoto(context, vm),
             onName: () => editProfileName(context, vm),

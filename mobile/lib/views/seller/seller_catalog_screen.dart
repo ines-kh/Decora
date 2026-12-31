@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../core/routing/transitions.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/app_drawer.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../models/catalog_item.dart';
 import '../../viewmodels/catalog_viewmodel.dart';
@@ -60,7 +61,7 @@ class _SellerCatalogScreenState extends State<SellerCatalogScreen> {
   Widget build(BuildContext context) {
     final vm = context.watch<CatalogViewModel>();
     return Scaffold(
-      appBar: AppBar(title: const Text('Catalogue des meubles')),
+      appBar: AppBar(leadingWidth: 64, leading: const AppMenuButton(), title: const Text('Catalogue des meubles')),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openForm(),
         icon: const Icon(Icons.add),

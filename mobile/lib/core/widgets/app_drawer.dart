@@ -14,6 +14,14 @@ class NavPage {
   const NavPage(this.icon, this.selectedIcon, this.label, this.subtitle);
 }
 
+/// Pages du menu du vendeur (même ordre que la barre du bas de l'espace vendeur).
+const kSellerNavPages = <NavPage>[
+  NavPage(Icons.inventory_2_outlined, Icons.inventory_2, 'Stock', 'Tes décors à louer'),
+  NavPage(Icons.event_note_outlined, Icons.event_note, 'Réservations', 'Demandes de tes clients'),
+  NavPage(Icons.chair_outlined, Icons.chair, 'Catalogue', 'Meubles à vendre'),
+  NavPage(Icons.person_outline, Icons.person, 'Profil', 'Ton compte et ta photo'),
+];
+
 const kNavPages = <NavPage>[
   NavPage(Icons.meeting_room_outlined, Icons.meeting_room, 'Pièces', 'Tes espaces et ton budget'),
   NavPage(Icons.view_in_ar_outlined, Icons.view_in_ar, 'Catalogue', 'Meubles à explorer en 3D'),
@@ -52,19 +60,21 @@ class AppMenuButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final scope = HomeShellScope.maybeOf(context);
     if (scope == null) return const SizedBox.shrink();
-    return Padding(
-      padding: padding,
-      child: Material(
-        color: AppColors.primary.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(14),
-        child: InkWell(
+    return Center(
+      child: Padding(
+        padding: padding,
+        child: Material(
+          color: AppColors.primary.withValues(alpha: 0.12),
           borderRadius: BorderRadius.circular(14),
-          onTap: scope.openMenu,
-          child: const Tooltip(
-            message: 'Menu',
-            child: Padding(
-              padding: EdgeInsets.all(9),
-              child: Icon(Icons.menu_rounded, color: AppColors.primary, size: 24),
+          child: InkWell(
+            borderRadius: BorderRadius.circular(14),
+            onTap: scope.openMenu,
+            child: const Tooltip(
+              message: 'Menu',
+              child: Padding(
+                padding: EdgeInsets.all(9),
+                child: Icon(Icons.menu_rounded, color: AppColors.primary, size: 24),
+              ),
             ),
           ),
         ),
@@ -85,17 +95,25 @@ class AppDrawer extends StatelessWidget {
   final ValueChanged<int> onSelect;
   final VoidCallback onLogout;
 
+  /// Pages du menu (celles du client par défaut ; le vendeur donne les siennes).
+  final List<NavPage> pages;
+
+  /// Pastilles du bandeau du haut. Si elles sont données, elles remplacent « pièces » et « budget ».
+  final List<DrawerPill>? pills;
+
   const AppDrawer({
     super.key,
     required this.name,
     required this.email,
     this.photoUrl,
     required this.verified,
-    required this.roomCount,
-    required this.totalBudget,
+    this.roomCount = 0,
+    this.totalBudget = 0,
     required this.currentIndex,
     required this.onSelect,
     required this.onLogout,
+    this.pages = kNavPages,
+    this.pills,
   });
 
   @override
@@ -113,6 +131,7 @@ class AppDrawer extends StatelessWidget {
             verified: verified,
             roomCount: roomCount,
             totalBudget: totalBudget,
+            pills: pills,
           ),
           Expanded(
             child: ListView(
@@ -130,8 +149,8 @@ class AppDrawer extends StatelessWidget {
                     ),
                   ),
                 ),
-                for (var i = 0; i < kNavPages.length; i++)
-                  _NavTile(page: kNavPages[i], selected: i == currentIndex, onTap: () => onSelect(i))
+                for (var i = 0; i < pages.length; i++)
+                  _NavTile(page: pages[i], selected: i == currentIndex, onTap: () => onSelect(i))
                       .animate()
                       .fadeIn(delay: (140 + 80 * i).ms, duration: 300.ms)
                       .slideX(begin: -0.5, delay: (140 + 80 * i).ms, duration: 520.ms, curve: Curves.easeOutBack)
@@ -183,6 +202,7 @@ class _Header extends StatelessWidget {
   final bool verified;
   final int roomCount;
   final double totalBudget;
+  final List<DrawerPill>? pills;
 
   const _Header({
     required this.name,
@@ -191,6 +211,7 @@ class _Header extends StatelessWidget {
     required this.verified,
     required this.roomCount,
     required this.totalBudget,
+    this.pills,
   });
 
   @override
@@ -228,13 +249,15 @@ class _Header extends StatelessWidget {
               Row(
                 children: [
                   Container(
-                        padding: const EdgeInsets.all(3),
-                        decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white),
-                        child: UserAvatar(photoUrl: photoUrl, initials: initials, radius: 32),
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+                        child: Image.asset('assets/images/logo.png', height: 46, semanticLabel: 'Decora'),
                       )
                       .animate()
-                      .scale(begin: const Offset(0.2, 0.2), duration: 650.ms, curve: Curves.elasticOut)
-                      .fadeIn(duration: 200.ms),
+                      .fadeIn(duration: 350.ms)
+                      .slideX(begin: -0.4, duration: 550.ms, curve: Curves.easeOutBack)
+                      .then(delay: 400.ms)
+                      .shimmer(duration: 1100.ms, color: AppColors.accent.withValues(alpha: 0.6)),
                   const Spacer(),
                   IconButton(
                     tooltip: 'Fermer',
@@ -245,16 +268,32 @@ class _Header extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 16),
-              Text(
-                    name.isEmpty ? 'Bienvenue' : name,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(color: Colors.white, fontSize: 21, fontWeight: FontWeight.w800),
-                  )
-                  .animate()
-                  .fadeIn(delay: 120.ms, duration: 350.ms)
-                  .slideY(begin: 0.6, delay: 120.ms, duration: 450.ms, curve: Curves.easeOutCubic),
-              const SizedBox(height: 2),
+              Row(
+                children: [
+                  Container(
+                        padding: const EdgeInsets.all(3),
+                        decoration: const BoxDecoration(shape: BoxShape.circle, color: Colors.white),
+                        child: UserAvatar(photoUrl: photoUrl, initials: initials, radius: 32),
+                      )
+                      .animate()
+                      .scale(begin: const Offset(0.2, 0.2), duration: 650.ms, curve: Curves.elasticOut)
+                      .fadeIn(duration: 200.ms),
+                  const SizedBox(width: 14),
+                  Expanded(
+                    child:
+                        Text(
+                              name.isEmpty ? 'Bienvenue' : name,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800),
+                            )
+                            .animate()
+                            .fadeIn(delay: 120.ms, duration: 350.ms)
+                            .slideY(begin: 0.6, delay: 120.ms, duration: 450.ms, curve: Curves.easeOutCubic),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 12),
               Text(
                     email,
                     maxLines: 1,
@@ -269,20 +308,25 @@ class _Header extends StatelessWidget {
                 spacing: 8,
                 runSpacing: 8,
                 children:
-                    [
-                          if (verified)
-                            const _Pill(icon: Icons.verified_rounded, text: 'Email vérifié', color: Color(0xFF5BE3A8)),
-                          _Pill(
-                            icon: Icons.meeting_room_rounded,
-                            text: '$roomCount pièce${roomCount > 1 ? 's' : ''}',
-                            color: AppColors.accent,
-                          ),
-                          _Pill(
-                            icon: Icons.savings_rounded,
-                            text: '${money.format(totalBudget)} DT',
-                            color: const Color(0xFFFFB199),
-                          ),
-                        ]
+                    (pills ??
+                            [
+                              if (verified)
+                                const DrawerPill(
+                                  icon: Icons.verified_rounded,
+                                  text: 'Email vérifié',
+                                  color: Color(0xFF5BE3A8),
+                                ),
+                              DrawerPill(
+                                icon: Icons.meeting_room_rounded,
+                                text: '$roomCount pièce${roomCount > 1 ? 's' : ''}',
+                                color: AppColors.accent,
+                              ),
+                              DrawerPill(
+                                icon: Icons.savings_rounded,
+                                text: '${money.format(totalBudget)} DT',
+                                color: const Color(0xFFFFB199),
+                              ),
+                            ])
                         .animate(interval: 90.ms, delay: 320.ms)
                         .fadeIn(duration: 300.ms)
                         .scale(begin: const Offset(0.6, 0.6), curve: Curves.easeOutBack),
@@ -295,11 +339,12 @@ class _Header extends StatelessWidget {
   }
 }
 
-class _Pill extends StatelessWidget {
+/// Petite pastille d'information du bandeau du menu.
+class DrawerPill extends StatelessWidget {
   final IconData icon;
   final String text;
   final Color color;
-  const _Pill({required this.icon, required this.text, required this.color});
+  const DrawerPill({super.key, required this.icon, required this.text, required this.color});
 
   @override
   Widget build(BuildContext context) {

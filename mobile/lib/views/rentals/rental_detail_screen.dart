@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_3d_controller/flutter_3d_controller.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
@@ -7,6 +6,7 @@ import '../../core/widgets/common_widgets.dart';
 import '../../models/rental_item.dart';
 import '../../models/reservation.dart';
 import '../../viewmodels/rental_viewmodel.dart';
+import 'rental_3d_screen.dart';
 import 'rental_widgets.dart';
 
 /// Fiche d'un décor : choix du nombre d'exemplaires, de la date et de la durée, puis réservation.
@@ -56,32 +56,6 @@ class _RentalDetailScreenState extends State<RentalDetailScreen> {
     }
   }
 
-  bool _modelFailed = false;
-
-  /// Modèle 3D à faire tourner du doigt ; la photo sert de repli (pas de modèle ou hors connexion).
-  Widget _viewer(RentalItem rental) {
-    final url = rental.model3dUrl;
-    if (url == null || url.isEmpty || _modelFailed) {
-      return NetImage(rental.imageUrl, fallbackIcon: Icons.celebration_outlined);
-    }
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [AppColors.soft, AppColors.peach],
-        ),
-      ),
-      child: Flutter3DViewer(
-        src: url,
-        progressBarColor: AppColors.primary,
-        onError: (_) {
-          if (mounted) setState(() => _modelFailed = true);
-        },
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<RentalViewModel>();
@@ -105,7 +79,7 @@ class _RentalDetailScreenState extends State<RentalDetailScreen> {
       body: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [
-          SizedBox(height: 260, child: _viewer(rental)),
+          SizedBox(height: 260, child: Rental3DView(rental: rental)),
           Padding(
             padding: const EdgeInsets.all(20),
             child: Column(

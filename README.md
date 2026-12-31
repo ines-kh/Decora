@@ -140,7 +140,7 @@ Ces fichiers contiennent les valeurs réelles et ne sont pas versionnés.
 ### Lancer les tests
 ```bash
 cd mobile
-flutter test        # 224 tests
+flutter test        # 225 tests
 ```
 
 ### Générer l'APK

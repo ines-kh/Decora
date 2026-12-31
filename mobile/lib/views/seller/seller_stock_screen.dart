@@ -4,10 +4,12 @@ import 'package:provider/provider.dart';
 
 import '../../core/routing/transitions.dart';
 import '../../core/theme/app_theme.dart';
+import '../../core/widgets/app_drawer.dart';
 import '../../core/widgets/common_widgets.dart';
 import '../../models/rental_demo.dart';
 import '../../models/rental_item.dart';
 import '../../viewmodels/seller_viewmodel.dart';
+import '../rentals/rental_3d_screen.dart';
 import '../rentals/rental_widgets.dart';
 import 'rental_form_screen.dart';
 
@@ -49,6 +51,8 @@ class SellerStockScreen extends StatelessWidget {
     final vm = context.watch<SellerViewModel>();
     return Scaffold(
       appBar: AppBar(
+        leadingWidth: 64,
+        leading: const AppMenuButton(),
         title: const Text('Mes décors à louer'),
         actions: [
           IconButton(
@@ -103,6 +107,10 @@ class SellerStockScreen extends StatelessWidget {
                             return RentalCard(
                               rental: r,
                               height: 132,
+                              onView3D: () => Navigator.push(
+                                context,
+                                MaterialPageRoute<void>(builder: (_) => Rental3DScreen(rental: r)),
+                              ),
                               onTap: () => _openForm(context, vm, rental: r),
                               trailing: _StockControl(rental: r, vm: vm),
                             ).animate().fadeIn(delay: (50 * (i % 6)).ms);

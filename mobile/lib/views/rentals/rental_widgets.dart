@@ -59,7 +59,17 @@ class RentalCard extends StatelessWidget {
   final Widget? trailing;
   final double height;
 
-  const RentalCard({super.key, required this.rental, required this.onTap, this.trailing, this.height = 112});
+  /// Si renseigné, toucher la photo ouvre le modèle 3D.
+  final VoidCallback? onView3D;
+
+  const RentalCard({
+    super.key,
+    required this.rental,
+    required this.onTap,
+    this.trailing,
+    this.height = 112,
+    this.onView3D,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -75,7 +85,38 @@ class RentalCard extends StatelessWidget {
               SizedBox(
                 width: 112,
                 height: height,
-                child: NetImage(rental.imageUrl, fallbackIcon: Icons.celebration_outlined),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    NetImage(rental.imageUrl, fallbackIcon: Icons.celebration_outlined),
+                    if (onView3D != null && (rental.model3dUrl ?? '').isNotEmpty)
+                      Positioned(
+                        left: 6,
+                        bottom: 6,
+                        child: Material(
+                          color: AppColors.primary,
+                          borderRadius: BorderRadius.circular(20),
+                          child: InkWell(
+                            borderRadius: BorderRadius.circular(20),
+                            onTap: onView3D,
+                            child: const Padding(
+                              padding: EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Icon(Icons.view_in_ar, size: 14, color: Colors.white),
+                                  Text(
+                                    ' Voir en 3D',
+                                    style: TextStyle(color: Colors.white, fontSize: 11, fontWeight: FontWeight.w700),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
               Expanded(
                 child: Padding(
