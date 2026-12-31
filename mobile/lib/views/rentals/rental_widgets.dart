@@ -57,8 +57,9 @@ class RentalCard extends StatelessWidget {
   final RentalItem rental;
   final VoidCallback onTap;
   final Widget? trailing;
+  final double height;
 
-  const RentalCard({super.key, required this.rental, required this.onTap, this.trailing});
+  const RentalCard({super.key, required this.rental, required this.onTap, this.trailing, this.height = 112});
 
   @override
   Widget build(BuildContext context) {
@@ -68,12 +69,12 @@ class RentalCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: SizedBox(
-          height: 112,
+          height: height,
           child: Row(
             children: [
               SizedBox(
                 width: 112,
-                height: 112,
+                height: height,
                 child: NetImage(rental.imageUrl, fallbackIcon: Icons.celebration_outlined),
               ),
               Expanded(

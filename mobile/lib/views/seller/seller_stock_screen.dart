@@ -102,6 +102,7 @@ class SellerStockScreen extends StatelessWidget {
                             final r = vm.rentals[i];
                             return RentalCard(
                               rental: r,
+                              height: 132,
                               onTap: () => _openForm(context, vm, rental: r),
                               trailing: _StockControl(rental: r, vm: vm),
                             ).animate().fadeIn(delay: (50 * (i % 6)).ms);
@@ -160,7 +161,9 @@ class _StockControl extends StatelessWidget {
         children: [
           IconButton(
             tooltip: 'Ajouter un exemplaire',
-            visualDensity: VisualDensity.compact,
+            iconSize: 22,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints.tightFor(width: 34, height: 34),
             onPressed: () => _change(context, 1),
             icon: const Icon(Icons.add_circle_outline),
           ),
@@ -168,7 +171,9 @@ class _StockControl extends StatelessWidget {
           Text('en stock', style: TextStyle(color: AppColors.muted, fontSize: 10)),
           IconButton(
             tooltip: 'Retirer un exemplaire',
-            visualDensity: VisualDensity.compact,
+            iconSize: 22,
+            padding: EdgeInsets.zero,
+            constraints: const BoxConstraints.tightFor(width: 34, height: 34),
             onPressed: () => _change(context, -1),
             icon: const Icon(Icons.remove_circle_outline),
           ),
