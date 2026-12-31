@@ -4,6 +4,7 @@ import 'package:cross_file/cross_file.dart';
 
 import '../core/errors/app_exception.dart';
 import '../models/app_user.dart';
+import '../models/rental_demo.dart';
 import '../models/rental_item.dart';
 import '../models/reservation.dart';
 import '../repositories/interfaces/auth_repository.dart';
@@ -128,6 +129,33 @@ class SellerViewModel extends BaseViewModel {
       return Future.value(false);
     }
     return runBusy(() => _repo.updateStock(rental.id, next));
+  }
+
+  /// Ajoute à son stock les décors de démonstration qu'il n'a pas encore (nom identique = déjà là).
+  Future<bool> addDemoRentals() {
+    return runBusy(() async {
+      final uid = _auth.currentUser?.uid;
+      if (uid == null) throw const AppException('Session expirée, reconnecte-toi.');
+      final existing = rentals.map((r) => r.name).toSet();
+      for (final d in kDemoRentals.where((d) => !existing.contains(d.name))) {
+        await _repo.add(
+          RentalItem(
+            id: '',
+            sellerId: uid,
+            sellerName: sellerName,
+            name: d.name,
+            description: d.description,
+            party: d.party,
+            pricePerDay: d.pricePerDay,
+            totalStock: d.stock,
+            availableStock: d.stock,
+            imageUrl: d.imageUrl,
+            model3dUrl: d.model3dUrl,
+            createdAt: DateTime.now(),
+          ),
+        );
+      }
+    });
   }
 
   Future<bool> deleteRental(RentalItem rental) => runBusy(() => _repo.delete(rental.id));

@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import '../../core/routing/transitions.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/widgets/common_widgets.dart';
+import '../../models/rental_demo.dart';
 import '../../models/rental_item.dart';
 import '../../viewmodels/seller_viewmodel.dart';
 import '../rentals/rental_widgets.dart';
@@ -25,11 +26,38 @@ class SellerStockScreen extends StatelessWidget {
     );
   }
 
+  Future<void> _addDemo(BuildContext context, SellerViewModel vm) async {
+    final ok = await confirmDialog(
+      context,
+      title: 'Ajouter les décors de démo ?',
+      message:
+          '${kDemoRentals.length} décors (mariage, fiançailles, anniversaire, autre fête) avec photo et modèle 3D. Ceux que tu as déjà ne sont pas dupliqués.',
+      confirmLabel: 'Ajouter',
+    );
+    if (!ok || !context.mounted) return;
+    final done = await vm.addDemoRentals();
+    if (!context.mounted) return;
+    showAppSnack(
+      context,
+      done ? 'Décors de démonstration ajoutés.' : (vm.errorMessage ?? 'Ajout impossible.'),
+      error: !done,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<SellerViewModel>();
     return Scaffold(
-      appBar: AppBar(title: const Text('Mes décors à louer')),
+      appBar: AppBar(
+        title: const Text('Mes décors à louer'),
+        actions: [
+          IconButton(
+            tooltip: 'Ajouter les décors de démonstration',
+            onPressed: () => _addDemo(context, vm),
+            icon: const Icon(Icons.playlist_add),
+          ),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openForm(context, vm),
         icon: const Icon(Icons.add),
@@ -57,10 +85,15 @@ class SellerStockScreen extends StatelessWidget {
                 ),
                 Expanded(
                   child: vm.rentals.isEmpty
-                      ? const EmptyState(
+                      ? EmptyState(
                           icon: Icons.inventory_2_outlined,
                           title: 'Aucun décor',
-                          message: 'Ajoute ton premier décor de fête (arche, chaises, tables, ballons…) pour le proposer en location.',
+                          message: 'Ajoute ton premier décor de fête, ou remplis ton stock avec les décors de démonstration.',
+                          action: FilledButton.icon(
+                            onPressed: () => _addDemo(context, vm),
+                            icon: const Icon(Icons.playlist_add),
+                            label: const Text('Ajouter 18 décors de démo'),
+                          ),
                         )
                       : ListView.builder(
                           padding: const EdgeInsets.fromLTRB(16, 0, 16, 96),

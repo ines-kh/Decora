@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_3d_controller/flutter_3d_controller.dart';
 import 'package:provider/provider.dart';
 
 import '../../core/theme/app_theme.dart';
@@ -55,6 +56,32 @@ class _RentalDetailScreenState extends State<RentalDetailScreen> {
     }
   }
 
+  bool _modelFailed = false;
+
+  /// Modèle 3D à faire tourner du doigt ; la photo sert de repli (pas de modèle ou hors connexion).
+  Widget _viewer(RentalItem rental) {
+    final url = rental.model3dUrl;
+    if (url == null || url.isEmpty || _modelFailed) {
+      return NetImage(rental.imageUrl, fallbackIcon: Icons.celebration_outlined);
+    }
+    return Container(
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [AppColors.soft, AppColors.peach],
+        ),
+      ),
+      child: Flutter3DViewer(
+        src: url,
+        progressBarColor: AppColors.primary,
+        onError: (_) {
+          if (mounted) setState(() => _modelFailed = true);
+        },
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<RentalViewModel>();
@@ -78,7 +105,7 @@ class _RentalDetailScreenState extends State<RentalDetailScreen> {
       body: ListView(
         padding: const EdgeInsets.only(bottom: 24),
         children: [
-          SizedBox(height: 220, child: NetImage(rental.imageUrl, fallbackIcon: Icons.celebration_outlined)),
+          SizedBox(height: 260, child: _viewer(rental)),
           Padding(
             padding: const EdgeInsets.all(20),
             child: Column(

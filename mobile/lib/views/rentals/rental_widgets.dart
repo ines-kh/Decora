@@ -97,7 +97,19 @@ class RentalCard extends StatelessWidget {
                         '${dt(rental.pricePerDay)} / jour',
                         style: const TextStyle(color: AppColors.primary, fontWeight: FontWeight.w700),
                       ),
-                      StockBadge(rental: rental),
+                      Row(
+                        children: [
+                          StockBadge(rental: rental),
+                          if (rental.model3dUrl != null) ...[
+                            const SizedBox(width: 6),
+                            const Icon(Icons.view_in_ar, size: 16, color: AppColors.primary),
+                            const Text(
+                              ' 3D',
+                              style: TextStyle(color: AppColors.primary, fontSize: 11, fontWeight: FontWeight.w700),
+                            ),
+                          ],
+                        ],
+                      ),
                     ],
                   ),
                 ),

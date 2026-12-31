@@ -30,6 +30,9 @@ class RentalItem {
   final int totalStock;
   final int availableStock;
   final String? imageUrl;
+
+  /// Modèle 3D (.glb) facultatif, visible sur la fiche du décor.
+  final String? model3dUrl;
   final DateTime createdAt;
 
   /// Durée maximale d'une location, en jours.
@@ -46,6 +49,7 @@ class RentalItem {
     required this.totalStock,
     required this.availableStock,
     this.imageUrl,
+    this.model3dUrl,
     required this.createdAt,
   });
 
@@ -97,6 +101,7 @@ class RentalItem {
     totalStock: totalStock ?? this.totalStock,
     availableStock: availableStock ?? this.availableStock,
     imageUrl: imageUrl ?? this.imageUrl,
+    model3dUrl: model3dUrl,
     createdAt: createdAt,
   );
 
@@ -110,6 +115,7 @@ class RentalItem {
     'totalStock': totalStock,
     'availableStock': availableStock,
     'imageUrl': imageUrl,
+    'model3dUrl': model3dUrl,
     'createdAt': Timestamp.fromDate(createdAt),
   };
 
@@ -124,6 +130,7 @@ class RentalItem {
     totalStock: (m['totalStock'] as num?)?.toInt() ?? 0,
     availableStock: (m['availableStock'] as num?)?.toInt() ?? 0,
     imageUrl: m['imageUrl'] as String?,
+    model3dUrl: m['model3dUrl'] as String?,
     createdAt: (m['createdAt'] as Timestamp?)?.toDate() ?? DateTime.now(),
   );
 
